@@ -56,6 +56,7 @@ class Obs:
     luma: float = None
     noise: float = None
     raw_persons: int = None  # detector boxes before tracking/pose filtering
+    tracks: tuple = ()       # tracker metadata dicts ({id, box, coasting})
 
 
 @dataclass

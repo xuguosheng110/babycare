@@ -70,6 +70,7 @@ class CryMonitor:
         self.scene_tracker = SoundSceneTracker(self.cfg.get('scenes'))
         self.stats = {
             'windows': 0, 'skipped_quiet': 0, 'fires': 0, 'refused': 0, 'open': False,
+            'open_since': None,
             'last_score': None, 'invoke_ms_p50': None, 'noise_floor_db': None, 'error': None,
             'active_scheme': self.active_scheme,
             'scheme_scores': {k: 0.0 for k in CRY_SCHEMES},
@@ -194,6 +195,8 @@ class CryMonitor:
                     self._open_id, self._open_t = eid, now
                     self._quiet = 0
                     self.stats['open'] = True
+                    self.stats['open_since'] = now
+                    self._write_status()
                     self.on_action(('cry_start', eid, now, score))
             if self._open_id is not None:
                 if score >= self.cfg['threshold']:
@@ -220,4 +223,6 @@ class CryMonitor:
         self._open_id = self._open_t = None
         self._quiet = 0
         self.stats['open'] = False
+        self.stats['open_since'] = None
+        self._write_status()
         self.on_action(('cry_end', eid, t0, t))

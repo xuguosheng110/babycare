@@ -484,6 +484,10 @@ code{
   position:relative;overflow:hidden;
 }
 .scene-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sc,#0d9488)}
+.snap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:9px}
+.snap-card{background:var(--card-soft);border:1px solid var(--line);border-radius:11px;overflow:hidden;text-decoration:none;color:var(--ink);display:block}
+.snap-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.snap-card .cap{padding:5px 8px;font-size:11.5px;display:flex;justify-content:space-between;color:var(--ink-2);font-variant-numeric:tabular-nums}
 @media(max-width:600px){
   main{padding:12px 10px 44px;gap:12px}
   .card{padding:14px}
@@ -512,6 +516,12 @@ code{
       <button class="btn sm" id="themeBtn" onclick="toggleTheme()" title="切换夜间护眼模式">🌙 夜间</button>
       <button class="btn sm" onclick="openAuditModal()">🩺 系统自检</button>
       <button class="btn sm" id="soundBtn" onclick="toggleSound()">🔔 响铃：关</button>
+      <select id="alertPolicySel" onchange="setAlertPolicy(this.value)" title="飞书哭声推送频率（与每日成长日报通道隔离）" style="padding:5px 8px;font-size:12px">
+        <option value="300">🔔 飞书报警：5分/次</option>
+        <option value="600">🔕 飞书报警：10分/次</option>
+        <option value="120">⚡ 飞书报警：2分/次</option>
+        <option value="off">🌐 仅网页提醒（不推飞书）</option>
+      </select>
       <button class="btn sm" onclick="mute15()">🔕 静音15分</button>
       <a class="btn sm" href="/wifi" target="_blank" title="离线热点与 Wi-Fi 配网">📶 配网</a>
       <a class="btn sm" href="/kiosk" target="_blank" title="480×320 SPI 触控屏模式">📱 3.5寸屏</a>
@@ -838,7 +848,7 @@ const ROLE_ZH={mom:'妈妈',dad:'爸爸',grandma_maternal:'外婆',grandpa_mater
 const ROLE_COLOR={mom:'#e11d48',dad:'#0284c7',grandma_maternal:'#d97706',grandpa_maternal:'#0d9488',grandma_paternal:'#ea580c',grandpa_paternal:'#4f46e5',nanny:'#059669',parent:'#7c3aed'};
 const TL_DOT={care_log:'#0284c7',clip:'#0d9488',cry:'#e11d48',caregiver:'#7c3aed',sleep:'#4f46e5',sound:'#d97706'};
 
-let soundOn=false, sse=null, liveStreamOn=true, overlayOn=true, ovTimer=null, cachedTlItems=[], cachedContSegs=[], cachedRawLogs=[], tlFilter='all', rawFilter='all';
+let soundOn=false, sse=null, liveStreamOn=true, overlayOn=true, ovTimer=null, cachedTlItems=[], cachedContSegs=[], cachedSnaps=[], cachedRawLogs=[], tlFilter='all', rawFilter='all';
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function todayISO(){const d=new Date(Date.now()+8*3600e3);return d.toISOString().slice(0,10);}
@@ -1156,11 +1166,13 @@ async function pollOverlay(){
       els+=`<rect x="${(rx1*W).toFixed(1)}" y="${(ry1*H).toFixed(1)}" width="${((rx2-rx1)*W).toFixed(1)}" height="${((ry2-ry1)*H).toFixed(1)}" fill="rgba(99,102,241,0.08)" stroke="#818cf8" stroke-width="2" stroke-dasharray="6 4"/>`;
       els+=`<text x="${(rx1*W+4).toFixed(1)}" y="${(ry1*H+14).toFixed(1)}" fill="#c7d2fe" font-size="12" font-weight="700">婴儿床 ROI</text>`;
     }
-    (ov.boxes||[]).forEach((b,idx)=>{
-      const [x1,y1,x2,y2]=b;
-      const col=ov.gate_state==='ACTIVE'?'#fbbf24':'#34d399';
-      els+=`<rect x="${x1}" y="${y1}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,y2-y1)}" fill="none" stroke="${col}" stroke-width="2.2" rx="4"/>`;
-      els+=`<text x="${x1+3}" y="${Math.max(14,y1-4)}" fill="${col}" font-size="12" font-weight="800">人#${idx+1}</text>`;
+    const trks=(ov.tracks&&ov.tracks.length)?ov.tracks:(ov.boxes||[]).map((b,idx)=>({id:idx+1,box:b,coasting:false}));
+    trks.forEach((tr,idx)=>{
+      const [x1,y1,x2,y2]=tr.box||[0,0,0,0];
+      const col=tr.coasting?'#38bdf8':(ov.gate_state==='ACTIVE'?'#fbbf24':'#34d399');
+      const dash=tr.coasting?' stroke-dasharray="5 3"':'';
+      els+=`<rect x="${x1}" y="${y1}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,y2-y1)}" fill="none" stroke="${col}" stroke-width="2.2" rx="4"${dash}/>`;
+      els+=`<text x="${x1+3}" y="${Math.max(14,y1-4)}" fill="${col}" font-size="12" font-weight="800">人#${tr.id||idx+1}${tr.coasting?' (追踪保持)':''}</text>`;
     });
     (ov.faces||[]).forEach(f=>{
       const [x1,y1,x2,y2]=f.box||[0,0,0,0];
@@ -1210,10 +1222,19 @@ async function loadStatus(){
 
 function renderTimeline(){
   const filters=[
-    ['all','全部'],['clip','🎬 事件剪辑'],['cont','🎞️ 24h连续底片'],['care_log','🍼 打点'],
+    ['all','全部'],['clip','🎬 事件无损录像'],['snap','📸 静态定时抓拍'],['cont','🎞️ 24h连续底片'],['care_log','🍼 打点'],
     ['sleep','💤 睡眠'],['cry','😭 哭闹'],['sound','🎙️ 声学场景'],['caregiver','👤 家人']
   ];
-  const fbar=`<div class="filter-bar">${filters.map(([k,lbl])=>`<button class="chip ${tlFilter===k?'active':''}" onclick="tlFilter='${k}';renderTimeline()">${lbl}${k==='cont'&&cachedContSegs.length?' ('+cachedContSegs.length+')':''}</button>`).join('')}</div>`;
+  const fbar=`<div class="filter-bar">${filters.map(([k,lbl])=>`<button class="chip ${tlFilter===k?'active':''}" onclick="tlFilter='${k}';renderTimeline()">${lbl}${k==='snap'&&cachedSnaps.length?' ('+cachedSnaps.length+')':''}${k==='cont'&&cachedContSegs.length?' ('+cachedContSegs.length+')':''}</button>`).join('')}</div>`;
+  if(tlFilter==='snap'){
+    if(!cachedSnaps.length){
+      document.getElementById('tab-tl').innerHTML=fbar+'<div class="empty-box">当日暂无静态定时抓拍（非激活/安睡状态下每 60 秒自动留存 1 张高清巡检图，极省硬盘且随时可回溯）。</div>';
+      return;
+    }
+    const sh=cachedSnaps.slice(0,96).map(s=>`<a class="snap-card" href="${esc(s.url)}" target="_blank" title="点击查看大图"><img loading="lazy" src="${esc(s.url)}" alt="定时抓拍"><div class="cap"><span>${fmtTime(s.ts).slice(0,5)}</span><span>${esc(STATE_ZH[s.state]||s.state)} · ${s.size_kb}KB</span></div></a>`).join('');
+    document.getElementById('tab-tl').innerHTML=fbar+`<div class="snap-grid">${sh}</div>`;
+    return;
+  }
   if(tlFilter==='cont'){
     if(!cachedContSegs.length){
       document.getElementById('tab-tl').innerHTML=fbar+'<div class="empty-box">当日暂无 24h 连续底片分段（开启 babycare-continuous 后每 10 分钟生成一段无损底片，滚动保留 14 天）。</div>';
@@ -1312,6 +1333,7 @@ async function loadDay(){
 
   cachedTlItems=tl.items||[];
   cachedContSegs=tl.continuous||[];
+  cachedSnaps=tl.snapshots||[];
   cachedRawLogs=tl.event_logs||[];
   renderTimeline();
   renderRawLogs();
@@ -1419,7 +1441,7 @@ async function loadSystem(){
     const diskVal=dd?`已用 ${diskUsedLabel}`:'-';
     const diskSub=dd
       ? (bk
-        ? `余 ${dd.free_gib}G · 底片 ${bk.continuous_count}段(${bk.continuous_human}) · 剪辑 ${bk.clips_count}段 · 内存环 ${bk.shm_ring_human}`
+        ? `余 ${dd.free_gib}G · 事件录像 ${bk.clips_count}段(${bk.clips_human}) · 抓拍 ${bk.snapshots_count}张(${bk.snapshots_human})${bk.continuous_count?` · 底片 ${bk.continuous_count}段`:''}`
         : `余 ${dd.free_gib}G`+(rd?` · 系统盘 ${rd.used_pct}%`:''))
       : '无数据';
 
@@ -1668,6 +1690,28 @@ async function loadAudioScenes(){
   }catch(e){}
 }
 
+async function loadAlertPolicy(){
+  try{
+    const p=await (await fetch('/api/alerts/policy')).json();
+    const sel=document.getElementById('alertPolicySel');
+    if(!p.cry_push_enabled)sel.value='off';
+    else if(p.cry_cooldown_s>=540)sel.value='600';
+    else if(p.cry_cooldown_s<=150)sel.value='120';
+    else sel.value='300';
+  }catch(e){}
+}
+async function setAlertPolicy(val){
+  const body=val==='off'
+    ? {cry_push_enabled:false}
+    : {cry_push_enabled:true,cry_cooldown_s:Number(val),cry_min_duration_s:3.0,cry_max_per_hour:6};
+  try{
+    const r=await fetch('/api/alerts/policy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(j.ok)toast(val==='off'?'✅ 已切为「仅网页提醒」，哭声不再推送飞书':'✅ 飞书哭声防打扰间隔已更新为 '+(Number(val)/60)+' 分钟（立即生效）');
+    else toast('保存失败：'+(j.error||''));
+  }catch(e){toast('保存失败');}
+}
+
 document.addEventListener('DOMContentLoaded',()=>{
   applyTheme(document.documentElement.getAttribute('data-theme')==='dark');
   try{
@@ -1678,7 +1722,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   dp.value=todayISO();
   dp.addEventListener('change',onDayChange);
   document.getElementById('panelLink').href=`${location.protocol}//${location.hostname}:8090/`;
-  refreshSnap();loadStatus();loadSystem();loadDay();loadAiReport();loadActionCandidates();loadAudioScenes();pollOverlay();connectSSE();
+  refreshSnap();loadStatus();loadSystem();loadDay();loadAiReport();loadActionCandidates();loadAudioScenes();loadAlertPolicy();pollOverlay();connectSSE();
   setInterval(loadStatus,8000);
   setInterval(loadSystem,8000);
   setInterval(loadAudioScenes,4500);

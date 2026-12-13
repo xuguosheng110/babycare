@@ -33,11 +33,13 @@ install -m 0755 "$ACC_DIR/kiosk_app.py" "$PREFIX/kiosk_app.py"
 install -m 0644 "$ACC_DIR/babycare-kiosk.service.example" /etc/systemd/system/babycare-kiosk.service
 systemctl daemon-reload
 
-# Step 3: Create 1-tap XFCE desktop shortcut for sunrise user
+# Step 3: Create 1-tap trusted XFCE desktop shortcut for sunrise user
 if [ -d /home/sunrise/Desktop ]; then
   install -m 0755 -o sunrise -g sunrise \
     "$ACC_DIR/babycare-kiosk.desktop.example" \
     /home/sunrise/Desktop/Babycare触控看板.desktop
+  sudo -u sunrise DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u sunrise)/bus" \
+    gio set /home/sunrise/Desktop/Babycare触控看板.desktop metadata::trusted true 2>/dev/null || true
 fi
 
 if [ "$ENABLE_KIOSK" = "1" ]; then

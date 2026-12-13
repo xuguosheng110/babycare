@@ -457,7 +457,72 @@ class PortalApp:
         items.extend(clips)
         items.sort(key=lambda x: x.get('ts') or 0.0, reverse=True)
         return {'day': day, 'items': items[:limit], 'clips': clips[:100],
+                'snapshots': self.get_day_snapshots(day),
                 'continuous': self.get_continuous_segments(day), 'event_logs': raw_logs}
+
+    def get_day_snapshots(self, day_str=None, limit=300):
+        """List static periodic JPEG snapshots captured for a given day (timelapse audit trail)."""
+        day = day_str if (day_str and DAY_RE.fullmatch(day_str)) else today_str()
+        win_s = datetime.strptime(day, '%Y-%m-%d').replace(tzinfo=timezone(timedelta(hours=8))).timestamp()
+        win_e = win_s + 86400.0
+        seen = set()
+        snaps = []
+        with self.lock:
+            db = self._connect()
+            try:
+                rows = db.execute(
+                    'SELECT ts, state, path FROM snapshots WHERE ts >= ? AND ts < ? ORDER BY ts DESC LIMIT ?',
+                    (win_s, win_e, limit),
+                ).fetchall()
+            finally:
+                db.close()
+        for ts, state, rel_path in rows:
+            fname = os.path.basename(str(rel_path or ''))
+            if not fname or fname in seen or not SAFE_FILE_RE.fullmatch(fname):
+                continue
+            p = self.snaps_dir / fname
+            try:
+                st = p.stat()
+            except OSError:
+                continue
+            if st.st_size <= 0:
+                continue
+            seen.add(fname)
+            snaps.append({
+                'file': fname,
+                'ts': float(ts),
+                'state': str(state or 'STILL'),
+                'size_kb': round(st.st_size / 1024.0, 1),
+                'url': '/snapshots/' + urllib.parse.quote(fname),
+            })
+        if self.snaps_dir.is_dir() and len(snaps) < limit:
+            for p in sorted(self.snaps_dir.glob('*.jpg'), reverse=True):
+                if len(snaps) >= limit:
+                    break
+                if p.name in seen or not SAFE_FILE_RE.fullmatch(p.name):
+                    continue
+                m = re.fullmatch(r'(\d+)-([A-Z]+)\.jpg', p.name)
+                if not m:
+                    continue
+                ts = float(int(m.group(1)))
+                if not (win_s <= ts < win_e):
+                    continue
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                if st.st_size <= 0:
+                    continue
+                seen.add(p.name)
+                snaps.append({
+                    'file': p.name,
+                    'ts': ts,
+                    'state': m.group(2),
+                    'size_kb': round(st.st_size / 1024.0, 1),
+                    'url': '/snapshots/' + urllib.parse.quote(p.name),
+                })
+        snaps.sort(key=lambda x: x['ts'], reverse=True)
+        return snaps[:limit]
 
     def get_continuous_segments(self, day_str=None):
         """List 24/7 continuous lossless 10-min archive segments for a given day."""
@@ -539,6 +604,56 @@ class PortalApp:
         mins = max(0, min(int(minutes), 180))
         self.muted_until = time.time() + mins * 60.0 if mins > 0 else 0.0
         return {'ok': True, 'muted_until': self.muted_until, 'minutes': mins}
+
+    def get_alert_policy(self):
+        """Return non-secret alert throttling & digest-separation policy from alerts.json."""
+        from .alerts.engine import load_alerts_config
+        cfg = load_alerts_config(str(self.etc_dir / 'alerts.json'))
+        return {
+            'cry_push_enabled': bool(cfg.get('cry_push_enabled', True)),
+            'cry_min_duration_s': float(cfg.get('cry_min_duration_s', 0.0)),
+            'cry_cooldown_s': float(cfg.get('cry_cooldown_s', 300.0)),
+            'cry_max_per_hour': int(cfg.get('cry_max_per_hour', 6)),
+            'digest_enabled': bool(cfg.get('digest_enabled', True)),
+            'digest_fallback_to_alerts': bool(cfg.get('digest_fallback_to_alerts', False)),
+            'alerts_webhook_configured': bool(cfg.get('feishu_webhook')),
+            'digest_webhook_configured': bool(cfg.get('digest_feishu_webhook')),
+        }
+
+    def update_alert_policy(self, body):
+        """Persist non-secret alert frequency & channel separation settings to alerts.json."""
+        if not isinstance(body, dict):
+            raise ValueError('JSON object required')
+        path = self.etc_dir / 'alerts.json'
+        cur = _read_json(path) or {}
+        if 'cry_push_enabled' in body:
+            cur['cry_push_enabled'] = bool(body['cry_push_enabled'])
+        if 'cry_cooldown_s' in body:
+            cur['cry_cooldown_s'] = round(max(30.0, min(3600.0, float(body['cry_cooldown_s']))), 1)
+        if 'cry_min_duration_s' in body:
+            cur['cry_min_duration_s'] = round(max(0.0, min(120.0, float(body['cry_min_duration_s']))), 1)
+        if 'cry_max_per_hour' in body:
+            cur['cry_max_per_hour'] = max(1, min(60, int(body['cry_max_per_hour'])))
+        if 'digest_enabled' in body:
+            cur['digest_enabled'] = bool(body['digest_enabled'])
+        if 'digest_fallback_to_alerts' in body:
+            cur['digest_fallback_to_alerts'] = bool(body['digest_fallback_to_alerts'])
+        os.makedirs(str(self.etc_dir), exist_ok=True)
+        payload = json.dumps(cur, ensure_ascii=False, indent=2) + '\n'
+        tmp = str(path) + '.tmp'
+        try:
+            with open(tmp, 'w', encoding='utf-8') as f:
+                f.write(payload)
+            try:
+                os.chmod(tmp, 0o600)
+            except OSError:
+                pass
+            os.replace(tmp, str(path))
+        except PermissionError:
+            # Parent /etc/babycare may be root-owned while alerts.json is babycare-writable
+            with open(str(path), 'w', encoding='utf-8') as f:
+                f.write(payload)
+        return {'ok': True, **self.get_alert_policy()}
 
     def get_ai_daily_report(self, day_str=None):
         day = day_str if (day_str and DAY_RE.fullmatch(day_str)) else today_str()
@@ -1105,6 +1220,8 @@ def make_handler(app: PortalApp):
                     self._json(200, app.get_timeline((qs.get('day') or [None])[0]))
                 elif path == '/api/alerts':
                     self._json(200, {'alerts': app.get_alerts(), 'muted_until': app.muted_until})
+                elif path == '/api/alerts/policy':
+                    self._json(200, app.get_alert_policy())
                 elif path == '/api/ai/daily_report':
                     self._json(200, app.get_ai_daily_report((qs.get('day') or [None])[0]))
                 elif path == '/api/soak_audit':
@@ -1200,6 +1317,8 @@ def make_handler(app: PortalApp):
                     self._json(200, app.ack_alert(body.get('alert_id')))
                 elif path == '/api/alerts/mute':
                     self._json(200, app.mute_alerts(body.get('minutes', 15)))
+                elif path == '/api/alerts/policy':
+                    self._json(200, app.update_alert_policy(body))
                 elif path == '/api/ai/daily_report/generate':
                     res = app.generate_ai_daily_report(body.get('day'))
                     self._json(200 if res.get('ok') else 400, res)

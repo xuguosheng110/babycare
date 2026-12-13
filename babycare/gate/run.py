@@ -137,6 +137,36 @@ def fetch_frame(url, timeout=2.0):
     return data, cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
 
 
+class _RtspFrameReader:
+    """Persistent low-delay 3 fps RTSP frame reader so babycare-gate never stalls
+    on go2rtc's 2-second HTTP JPEG GOP wait (~0.5 fps). Falls back transparently
+    to HTTP ``fetch_frame`` whenever RTSP is warming up or unavailable."""
+
+    def __init__(self, rtsp_url, http_url, fps=3):
+        from ..live_stream import LiveStreamHub
+        self.http_url = http_url
+        self.hub = LiveStreamHub(rtsp_url=rtsp_url, fps=fps, idle_stop_s=30.0) if rtsp_url else None
+        if self.hub is not None:
+            with self.hub._cond:
+                self.hub._viewers = 1
+                self.hub._last_viewer_ts = time.monotonic()
+                self.hub._ensure_worker()
+
+    def read(self):
+        import cv2
+        if self.hub is not None:
+            jpg = self.hub.latest_frame(max_age_s=2.5)
+            if jpg:
+                img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+                if img is not None:
+                    return jpg, img
+        return fetch_frame(self.http_url)
+
+    def close(self):
+        if self.hub is not None:
+            self.hub.close()
+
+
 def live(args, detect, healthy):
     from ..capture.spooler import Spooler
     from ..capture.clips import ClipPlanner
@@ -185,6 +215,8 @@ def live(args, detect, healthy):
         log.info('faceid enabled=%s', face is not None)
     _write_face_status(time.time())
     url = pcfg.get('frame_url') or 'http://127.0.0.1:1984/api/frame.jpeg?src=pixy'
+    rtsp_sub = pcfg.get('frame_rtsp') or 'rtsp://127.0.0.1:8554/ipc_sub'
+    frame_reader = _RtspFrameReader(rtsp_sub, url, fps=int(FPS))
     cry_cfg = load_cry_config(args.cry_config)
     if args.cry is False:
         cry_cfg['enabled'] = False
@@ -251,7 +283,7 @@ def live(args, detect, healthy):
         while t_end is None or time.time() < t_end:
             t = time.time()
             try:
-                jpg, frame = fetch_frame(url)
+                jpg, frame = frame_reader.read()
             except Exception:
                 stats['fetch_fail'] += 1
                 jpg, frame = None, None
@@ -401,6 +433,7 @@ def live(args, detect, healthy):
                         'motion': round(float(o.motion or 0.0), 4),
                         'persons': int(o.persons or 0),
                         'boxes': [[round(float(v), 1) for v in b[:4]] for b in (o.boxes or ())],
+                        'tracks': list(o.tracks or ()),
                         'sleep_roi': sleep_cfg.get('sleep_roi'),
                         'faces': f_boxes,
                     }, of)
@@ -411,6 +444,7 @@ def live(args, detect, healthy):
             next_t = now + 1 / FPS if next_t < now - 1.0 else next_t + 1 / FPS
             time.sleep(max(0, next_t - now))
     finally:
+        frame_reader.close()
         cry.stop()
         while cry_q:
             a = cry_q.pop(0)

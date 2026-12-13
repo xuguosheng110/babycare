@@ -30,11 +30,21 @@ log = logging.getLogger('babycare.alerts')
 
 DEFAULTS = {
     'enabled': True,
+    # Real-time emergency alert channel (cry / stream-drop / disk / camera shift)
     'feishu_webhook': '',
     'feishu_secret': '',
+    # Separate daily growth digest channel (keeps daily summary out of emergency alert group)
+    'digest_enabled': True,
+    'digest_feishu_webhook': '',
+    'digest_feishu_secret': '',
+    'digest_fallback_to_alerts': False,
     'lan_portal_url': '',
     'poll_s': 2.0,
-    'cry_cooldown_s': 60.0,
+    # Anti-spam cry alert policy
+    'cry_push_enabled': True,
+    'cry_min_duration_s': 0.0,
+    'cry_cooldown_s': 300.0,
+    'cry_max_per_hour': 6,
     'fault_cooldown_s': 300.0,
     'heartbeat_stall_s': 45.0,
     'min_free_gib': 50.0,
@@ -68,19 +78,46 @@ def _read_json(path):
 
 
 class AlertEngine:
-    def __init__(self, data_root, run_dir='/run/babycare', cfg=None, bot=None, frame_probe=None):
+    def __init__(self, data_root, run_dir='/run/babycare', cfg=None, bot=None,
+                 frame_probe=None, cfg_path=None):
         self.data_root = Path(data_root)
         self.db_path = self.data_root / 'babycare.sqlite'
         self.logs_dir = self.data_root / 'logs'
         self.run_dir = Path(run_dir)
+        self._cfg_path = cfg_path
+        self._cfg_mtime = 0.0
+        self._custom_bot = bot is not None
         self.cfg = dict(DEFAULTS, **(cfg or {}))
         self.bot = bot or FeishuWebhookBot(
             self.cfg.get('feishu_webhook', ''), self.cfg.get('feishu_secret', ''))
+        if cfg_path and os.path.isfile(cfg_path):
+            try:
+                self._cfg_mtime = os.path.getmtime(cfg_path)
+            except OSError:
+                pass
         self._frame_probe = frame_probe or self._default_probe
         self._last_fired = {}     # kind -> ts
+        self._cry_fire_times = [] # sliding 1-hour timestamps for cry_max_per_hour cap
         self._open_faults = {}    # kind -> started_ts (for auto-recovery notification & auto-ack)
-        self._cry_was_open = False
+        self._cry_seen_since = None
+        self._cry_notified_wave = False
         self._cam_fails = 0
+
+    def _maybe_reload_cfg(self):
+        if not self._cfg_path or not os.path.isfile(self._cfg_path):
+            return
+        try:
+            mt = os.path.getmtime(self._cfg_path)
+            if mt != self._cfg_mtime:
+                self._cfg_mtime = mt
+                self.cfg = load_alerts_config(self._cfg_path)
+                if not self._custom_bot:
+                    self.bot = FeishuWebhookBot(
+                        self.cfg.get('feishu_webhook', ''), self.cfg.get('feishu_secret', ''))
+                log.info('Hot-reloaded alerts.json (cry_cooldown=%ss, cry_push=%s)',
+                         self.cfg.get('cry_cooldown_s'), self.cfg.get('cry_push_enabled'))
+        except OSError:
+            pass
 
     def _default_probe(self):
         url = self.cfg.get('go2rtc_frame_url')
@@ -96,10 +133,10 @@ class AlertEngine:
         last = self._last_fired.get(kind, -1e9)
         return (now - last) >= float(cooldown_s)
 
-    def _emit(self, db, kind, severity, title, body, now, event_id=None):
+    def _emit(self, db, kind, severity, title, body, now, event_id=None, push_feishu=True):
         self._last_fired[kind] = now
-        fs_status = 'unconfigured'
-        if self.bot.configured:
+        fs_status = 'muted_by_policy' if not push_feishu else 'unconfigured'
+        if push_feishu and self.bot.configured:
             res = self.bot.send_card(title, body, severity=severity, lan_url=self.cfg.get('lan_portal_url', ''))
             fs_status = res.get('status', 'failed')
         cur = db.execute(
@@ -133,21 +170,40 @@ class AlertEngine:
                 'duration_s': dur_s, 'feishu_status': fs_status}
 
     def check_once(self, now=None):
+        self._maybe_reload_cfg()
         t = time.time() if now is None else float(now)
         emitted = []
         os.makedirs(self.data_root, exist_ok=True)
         db = intervals.connect(str(self.db_path))
         try:
-            # 1. Confirmed cry edge detection
+            # 1. Sustained cry detection with wave dedup + cooldown + hourly cap
             cry = _read_json(self.run_dir / 'cry-status.json')
             cry_open = bool(cry and cry.get('open'))
-            if cry_open and not self._cry_was_open:
-                if self._can_fire('cry', self.cfg['cry_cooldown_s'], t):
+            if cry_open:
+                if self._cry_seen_since is None:
+                    open_since = cry.get('open_since')
+                    self._cry_seen_since = float(open_since) if open_since else t
+                dur = max(0.0, t - self._cry_seen_since)
+                min_dur = float(self.cfg.get('cry_min_duration_s', 4.0))
+                cooldown = float(self.cfg.get('cry_cooldown_s', 300.0))
+                max_hr = int(self.cfg.get('cry_max_per_hour', 6))
+                self._cry_fire_times = [ts for ts in self._cry_fire_times if (t - ts) < 3600.0]
+                if (not self._cry_notified_wave and dur >= min_dur
+                        and self._can_fire('cry', cooldown, t)
+                        and len(self._cry_fire_times) < max(1, max_hr)):
+                    self._cry_notified_wave = True
+                    self._cry_fire_times.append(t)
                     score = cry.get('last_score')
+                    push_on = bool(self.cfg.get('cry_push_enabled', True))
+                    cd_min = round(cooldown / 60.0, 1)
                     emitted.append(self._emit(
                         db, 'cry', 'high', '😭 检测到宝宝持续哭闹',
-                        f'YAMNet 连续窗口确认婴儿哭声（得分 {score}），已自动触发录像与本地提醒。', t))
-            self._cry_was_open = cry_open
+                        f'YAMNet 确认婴儿哭声（已持续 {int(round(dur))} 秒 · 得分 {score}），已自动触发无损录像。'
+                        f'（防打扰冷却 {cd_min} 分钟）',
+                        t, push_feishu=push_on))
+            else:
+                self._cry_seen_since = None
+                self._cry_notified_wave = False
 
             # 2. Audio / Gate heartbeat stall detection
             stall = float(self.cfg['heartbeat_stall_s'])
@@ -230,7 +286,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s %(levelname)s %(message)s')
     cfg = load_alerts_config(a.config)
-    eng = AlertEngine(a.data_root, run_dir=a.run_dir, cfg=cfg)
+    eng = AlertEngine(a.data_root, run_dir=a.run_dir, cfg=cfg, cfg_path=a.config)
     if a.once:
         print(json.dumps(eng.check_once(), ensure_ascii=False))
         return 0

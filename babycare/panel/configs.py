@@ -14,9 +14,10 @@ EDITABLE = {            # name -> (file, service that must restart to pick it up
     'cry': ('cry.json', 'babycare-gate'),
     'sleep': ('sleep.json', 'babycare-gate'),
     'faceid': ('faceid.json', 'babycare-gate'),
+    'alerts': ('alerts.json', 'babycare-alerts'),
 }
 GO2RTC = 'go2rtc.yaml'
-SERVICES = ('babycare-gate', 'babycare-go2rtc')
+SERVICES = ('babycare-gate', 'babycare-go2rtc', 'babycare-alerts')
 SRC_RE = re.compile(r'^(?P<ind>\s+)pixy:\s*(?P<src>\S.*)$', re.M)
 
 

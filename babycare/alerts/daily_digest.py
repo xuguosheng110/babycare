@@ -82,7 +82,23 @@ def run_daily_digest(data_root, *, day_str=None, alerts_cfg_path='/etc/babycare/
     if dry_run:
         return {'ok': True, 'dry_run': True, 'title': title, 'markdown': md}
 
-    sender = bot or FeishuWebhookBot(acfg.get('feishu_webhook', ''), acfg.get('feishu_secret', ''))
+    if not acfg.get('digest_enabled', True):
+        return {'ok': True, 'day': day, 'send_result': {'ok': True, 'status': 'digest_disabled'}}
+
+    # Prefer dedicated daily-digest Feishu webhook so daily reports never mix with emergency alerts.
+    d_hook = (acfg.get('digest_feishu_webhook') or '').strip()
+    d_sec = (acfg.get('digest_feishu_secret') or '').strip()
+    if not d_hook and acfg.get('digest_fallback_to_alerts', False):
+        d_hook = (acfg.get('feishu_webhook') or '').strip()
+        d_sec = (acfg.get('feishu_secret') or '').strip()
+
+    sender = bot or FeishuWebhookBot(d_hook, d_sec)
+    if not sender.configured:
+        return {
+            'ok': True, 'day': day,
+            'send_result': {'ok': False, 'status': 'digest_channel_unconfigured'},
+            'note': '日报专属 Webhook 未配置（已与实时报警隔离，请在 alerts.json 填写 digest_feishu_webhook 或将 digest_fallback_to_alerts 设为 true）',
+        }
     send_res = sender.send_card(title, md, severity='info', lan_url=acfg.get('lan_portal_url', ''))
     return {'ok': bool(send_res.get('ok')), 'day': day, 'send_result': send_res}
 

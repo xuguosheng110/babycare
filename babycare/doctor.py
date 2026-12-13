@@ -110,8 +110,8 @@ def run_doctor(data_root='/mnt/babycare-data/babycare/gate-clips',
     else:
         add('核心守护服务', 'WARN', '非 systemd 主机（跳过服务检查）')
 
-    # 8. Optional accessories
-    opt_units = ('rdk-lcd35f.service', 'rdk-touch35f.service', 'babycare-kiosk.service', 'babycare-wifi-ap.service')
+    # 8. Optional accessories & recording add-ons
+    opt_units = ('babycare-continuous.service', 'rdk-lcd35f.service', 'rdk-touch35f.service', 'babycare-kiosk.service', 'babycare-wifi-ap.service')
     if shutil.which('systemctl'):
         import subprocess
         acc_st = []

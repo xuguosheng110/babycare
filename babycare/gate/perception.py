@@ -18,6 +18,7 @@ Layers (all camera-agnostic, every threshold in perception.json):
                    (fed to Gate's ACTIVE->STILL fallback).
 Never a single-frame decision: promotion/background use time windows.
 """
+import copy
 import json
 import logging
 import os
@@ -36,9 +37,10 @@ SHOULDER_KP = (5, 6)
 DEFAULTS = {
     'enabled': True,
     'frame_url': 'http://127.0.0.1:1984/api/frame.jpeg?src=pixy',
+    'frame_rtsp': 'rtsp://127.0.0.1:8554/ipc_sub',
     'tracker': {
-        'match_iou': 0.3, 'max_miss_s': 3.0,
-        'static_iou': 0.9, 'static_after_s': 300.0, 'static_max_kp': 5,
+        'match_iou': 0.25, 'max_miss_s': 6.0, 'coast_s': 4.5,
+        'static_iou': 0.9, 'reverify_iou': 0.55, 'static_after_s': 300.0, 'static_max_kp': 5,
         'bg_memory_s': 21600.0, 'bg_unlock_motion': 0.25,
     },
     'pose': {
@@ -47,7 +49,7 @@ DEFAULTS = {
         'zoo_root': '/opt/babycare/models/pose/rdk_model_zoo',
         'expected_model_sha256': '797ec7cd8cc378770bb9443f15ee0954a6e5739a99ff49c4eaa9fbd3b8af776f',
         'expected_source_sha256': 'ceabb0d926fcaf315350d095e3850d6606979a1da8630b6b0eb9b1bc36be1776',
-        'score_thres': 0.25, 'kp_thres': 0.5, 'match_iou': 0.3,
+        'score_thres': 0.25, 'kp_thres': 0.45, 'min_torso_kp': 4, 'match_iou': 0.25,
         'interval_s': 0.0, 'window_s': 10.0, 'min_checks': 2, 'min_ok_ratio': 0.5,
         'fail_open': True,
     },
@@ -56,15 +58,18 @@ DEFAULTS = {
         'noisy_floor': 0.005, 'diff_threshold': 18, 'dark_diff_threshold': 28,
         'noise_window_s': 60.0, 'noise_k': 3.0,
     },
-    'gate': {'stuck_enabled': True, 'stuck_active_s': 1200.0, 'stuck_disp_frac': 0.1},
+    'gate': {
+        'stuck_enabled': True, 'stuck_active_s': 1200.0, 'stuck_disp_frac': 0.1,
+        'snapshot_empty_s': 60.0, 'snapshot_still_s': 60.0,
+    },
 }
 DEFAULT_PATHS = (os.environ.get('BABYCARE_PERCEPTION_CONFIG'), '/etc/babycare/perception.json')
 
 
 def _merge(base, over):
-    out = dict(base)
+    out = copy.deepcopy(base)
     for k, v in (over or {}).items():
-        out[k] = _merge(base[k], v) if isinstance(base.get(k), dict) and isinstance(v, dict) else v
+        out[k] = _merge(out[k], v) if isinstance(out.get(k), dict) and isinstance(v, dict) else copy.deepcopy(v)
     return out
 
 
@@ -75,7 +80,7 @@ def load_perception_config(path=None):
             return _merge(DEFAULTS, json.loads(open(p).read()))
         except (OSError, json.JSONDecodeError, TypeError):
             continue
-    return dict(DEFAULTS, enabled=False)
+    return _merge(DEFAULTS, {'enabled': False})
 
 
 def iou(a, b):
@@ -94,12 +99,22 @@ def _diag(b):
     return max(1.0, ((b[2] - b[0]) ** 2 + (b[3] - b[1]) ** 2) ** 0.5)
 
 
-def kp_verdict(kpts, thr):
-    """(head_and_shoulder_ok, n_keypoints) for one Kx3 keypoint array."""
+def kp_verdict(kpts, thr, min_torso_kp=None):
+    """(human_ok, n_keypoints) for one Kx3 keypoint array.
+
+    Accepts standard head+shoulder OR (when ``min_torso_kp`` is set, e.g. 4)
+    a back-turned/seated human with shoulder + >= min_torso_kp total body
+    keypoints (shoulders + elbows/hips/wrists), while still rejecting chairs.
+    """
     s = np.asarray(kpts)[:, 2]
     head = bool((s[list(HEAD_KP)] >= thr).any())
     sh = bool((s[list(SHOULDER_KP)] >= thr).any())
-    return head and sh, int((s >= thr).sum())
+    nkp = int((s >= thr).sum())
+    if head and sh:
+        return True, nkp
+    if min_torso_kp is not None and sh and nkp >= int(min_torso_kp):
+        return True, nkp
+    return False, nkp
 
 
 class Track:
@@ -110,10 +125,21 @@ class Track:
         self.id = Track._seq
         self.box = self.anchor = tuple(box)
         self.first_t = self.anchor_t = self.last_t = t
+        self.vx = 0.0                # EMA velocity (px/s) for SORT/ByteTrack-style prediction
+        self.vy = 0.0
         self.pose = deque()          # (t, ok, nkp) since the current anchor
         self.hist = deque()          # (t, cx, cy, diag)
         self.background = False
         self.confirmed = False
+
+    def predict(self, t):
+        """Predict bounding box at time ``t`` using damped velocity (clamped to <= 1.5s)."""
+        dt = max(0.0, min(1.5, t - self.last_t))
+        if dt <= 0.0 or (self.vx == 0.0 and self.vy == 0.0):
+            return self.box
+        dx, dy = self.vx * dt, self.vy * dt
+        x1, y1, x2, y2 = self.box
+        return (x1 + dx, y1 + dy, x2 + dx, y2 + dy)
 
 
 class Perception:
@@ -132,11 +158,14 @@ class Perception:
         self.stats = {'frames': 0, 'det_boxes': 0, 'trusted_frames': 0, 'background_tracks': 0,
                       'pose_rejected': 0, 'dark_frames': 0}
 
-    # ---- tracker -------------------------------------------------------
+    # ---- tracker (ByteTrack/SORT-style velocity prediction + coasting) --
     def _match(self, boxes, t):
         mi = self.tc['match_iou']
-        pairs = sorted(((iou(tr.box, b), i, j) for i, tr in enumerate(self.tracks) for j, b in enumerate(boxes)),
-                       reverse=True)
+        pairs = sorted(
+            ((max(iou(tr.box, b), iou(tr.predict(t), b)), i, j)
+             for i, tr in enumerate(self.tracks) for j, b in enumerate(boxes)),
+            reverse=True,
+        )
         used_t, used_b, out = set(), set(), {}
         for v, i, j in pairs:
             if v < mi or i in used_t or j in used_b:
@@ -154,19 +183,33 @@ class Perception:
 
     def _update_track(self, tr, box, t, motion_in_box):
         tc = self.tc
+        old_cx, old_cy = _center(tr.box)
+        dt = t - tr.last_t
         tr.box, tr.last_t = tuple(box), t
         cx, cy = _center(box)
+        if 0.05 <= dt <= 2.5:
+            tr.vx = 0.5 * tr.vx + 0.5 * ((cx - old_cx) / dt)
+            tr.vy = 0.5 * tr.vy + 0.5 * ((cy - old_cy) / dt)
+        else:
+            tr.vx = tr.vy = 0.0
         tr.hist.append((t, cx, cy, _diag(box)))
         while tr.hist and tr.hist[0][0] < t - self.stuck_window:
             tr.hist.popleft()
-        if iou(box, tr.anchor) < tc['static_iou']:
-            # shape/position changed: new anchor, re-verify, leave background
+        # Confirmed humans tolerate normal posture shifts (reverify_iou=0.55) without losing
+        # track confirmation; unconfirmed objects still use strict static_iou=0.90 for bg lock.
+        anchor_iou = iou(box, tr.anchor)
+        reverify_thr = float(tc.get('reverify_iou', 0.55)) if tr.confirmed else float(tc['static_iou'])
+        if anchor_iou < reverify_thr:
+            # large position/shape jump: new anchor, re-verify, leave background
             tr.anchor, tr.anchor_t = tuple(box), t
             tr.pose.clear()
             tr.confirmed = False
             if tr.background:
                 tr.background = False
                 self._forget_bg(box)
+        elif tr.confirmed and anchor_iou < float(tc['static_iou']):
+            # Confirmed person shifted posture slightly -> smoothly follow anchor while staying confirmed
+            tr.anchor, tr.anchor_t = tuple(box), t
         elif tr.background and motion_in_box >= tc['bg_unlock_motion']:
             tr.background = False
             tr.anchor_t = t
@@ -198,7 +241,7 @@ class Perception:
                 if v > best:
                     best, bi = v, k
             if best >= pc['match_iou']:
-                ok, n = kp_verdict(pk[bi], pc['kp_thres'])
+                ok, n = kp_verdict(pk[bi], pc['kp_thres'], min_torso_kp=pc.get('min_torso_kp'))
             else:
                 ok, n = False, 0
             tr.pose.append((t, ok, n))
@@ -287,13 +330,27 @@ class Perception:
             mb = self._region(changed, [boxes[j]], w, h, pad=0.0) if changed is not None else 0.0
             self._update_track(tr, boxes[j], t, mb)
         self._pose_step(frame, t, matched)
-        self.tracks = [tr for tr in self.tracks if t - tr.last_t <= self.tc['max_miss_s']]
-        trusted = [tr for tr in self.tracks if tr.last_t == t and self._verify(tr, t)]
+        max_miss = float(self.tc['max_miss_s'])
+        coast_s = float(self.tc.get('coast_s', 0.0))
+        self.tracks = [tr for tr in self.tracks if t - tr.last_t <= max_miss]
+        trusted = []
+        for tr in self.tracks:
+            if tr.last_t == t:
+                if self._verify(tr, t):
+                    trusted.append(tr)
+            elif coast_s > 0.0 and tr.confirmed and not tr.background and (t - tr.last_t) <= coast_s:
+                # Coast confirmed person across momentary back-turn / occlusion / single-frame miss
+                trusted.append(tr)
         if trusted:
             self.stats['trusted_frames'] += 1
         if len(trusted) < len(boxes):
             self.stats['pose_rejected'] += len(boxes) - len(trusted)
-        tb = tuple(tr.box for tr in trusted)
+        tb = tuple(tr.box if tr.last_t == t else tr.predict(t) for tr in trusted)
+        tmeta = tuple({
+            'id': tr.id,
+            'box': [round(float(v), 1) for v in (tr.box if tr.last_t == t else tr.predict(t))],
+            'coasting': tr.last_t != t,
+        } for tr in trusted)
         raw = self._region(changed, tb, w, h)
         eff = max(0.0, raw - self.lc['noise_k'] * noise) if self.lc['enabled'] else raw
         disp = 0.0
@@ -302,4 +359,4 @@ class Perception:
                 x0, y0 = tr.hist[0][1], tr.hist[0][2]
                 disp = max(disp, max(((x - x0) ** 2 + (y - y0) ** 2) ** 0.5 / dg for _, x, y, dg in tr.hist))
         return Obs(t, True, len(trusted), eff, tb, (w, h),
-                   max_disp=disp, luma=luma, noise=noise, raw_persons=len(boxes))
+                   max_disp=disp, luma=luma, noise=noise, raw_persons=len(boxes), tracks=tmeta)

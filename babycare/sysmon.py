@@ -40,7 +40,6 @@ MONITORED_SERVICES = (
     'babycare-go2rtc.service',
     'babycare-audio.service',
     'babycare-gate.service',
-    'babycare-continuous.service',
     'babycare-portal.service',
     'babycare-panel.service',
     'babycare-alerts.service',
