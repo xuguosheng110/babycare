@@ -1,0 +1,50 @@
+{
+  "scope": "Previously unused project files, not proof of model-training independence or household performance",
+  "upstream_commit": "33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+  "metadata_sha256": "ca660da60191a97de289983a05821c9382d852a38a2ba8428980816b68cf6246",
+  "fold": 3,
+  "categories": [
+    "crying_baby",
+    "cat",
+    "dog",
+    "laughing",
+    "coughing",
+    "sneezing",
+    "breathing",
+    "snoring",
+    "clock_alarm"
+  ],
+  "selection": "all rows in fold 3 for preselected categories; no score-based selection",
+  "rules": [
+    {
+      "name": "baseline",
+      "kind": "baby",
+      "threshold": 0.5,
+      "consecutive_windows": 2
+    },
+    {
+      "name": "baby_0.3",
+      "kind": "baby",
+      "threshold": 0.3,
+      "consecutive_windows": 2
+    },
+    {
+      "name": "baby_0.2",
+      "kind": "baby",
+      "threshold": 0.2,
+      "consecutive_windows": 2
+    },
+    {
+      "name": "broad_0.3",
+      "kind": "broad",
+      "threshold": 0.3,
+      "consecutive_windows": 2
+    },
+    {
+      "name": "broad_0.1",
+      "kind": "broad",
+      "threshold": 0.1,
+      "consecutive_windows": 2
+    }
+  ]
+}

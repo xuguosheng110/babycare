@@ -1,0 +1,12 @@
+[Unit]
+Description=Babycare 2.0 Automated Storage Retention (60d clips / 30d snaps / 50 GiB guard, skip pinned)
+RequiresMountsFor=/mnt/babycare-data
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.retention --data-root /mnt/babycare-data/babycare/gate-clips --clip-days 60 --snap-days 30 --min-free-gib 50
+User=babycare
+Group=babycare
+NoNewPrivileges=yes

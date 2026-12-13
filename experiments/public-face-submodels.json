@@ -1,0 +1,222 @@
+{
+  "bundle_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  "tflite_runtime": "2.14.0",
+  "numpy": "1.26.4",
+  "input_kind": "synthetic_all_zero_tensors",
+  "submodels": [
+    {
+      "file": "face_detector.tflite",
+      "sha256": "b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f",
+      "bytes": 229746,
+      "synthetic_cpu_invoke_passed": true,
+      "accelerator_validated": false,
+      "operators": {
+        "DEQUANTIZE": 74,
+        "CONV_2D": 21,
+        "RELU": 17,
+        "DEPTHWISE_CONV_2D": 16,
+        "ADD": 16,
+        "PAD": 11,
+        "MAX_POOL_2D": 3,
+        "RESHAPE": 4,
+        "CONCATENATION": 2
+      },
+      "inputs": [
+        {
+          "name": "input",
+          "shape": [
+            1,
+            128,
+            128,
+            3
+          ],
+          "dtype": "float32",
+          "quantization": [
+            0.0,
+            0
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "regressors",
+          "shape": [
+            1,
+            896,
+            16
+          ],
+          "dtype": "float32",
+          "quantization": [
+            0.0,
+            0
+          ]
+        },
+        {
+          "name": "classificators",
+          "shape": [
+            1,
+            896,
+            1
+          ],
+          "dtype": "float32",
+          "quantization": [
+            0.0,
+            0
+          ]
+        }
+      ],
+      "outputs_finite": [
+        true,
+        true
+      ]
+    },
+    {
+      "file": "face_landmarks_detector.tflite",
+      "sha256": "c7d54204ce0448474c7f3fa9af494787c0965cbdd6f20fc72867e43046bd43d5",
+      "bytes": 2553590,
+      "synthetic_cpu_invoke_passed": true,
+      "accelerator_validated": false,
+      "operators": {
+        "DEQUANTIZE": 251,
+        "CONV_2D": 72,
+        "PRELU": 69,
+        "DEPTHWISE_CONV_2D": 34,
+        "ADD": 34,
+        "MAX_POOL_2D": 6,
+        "PAD": 3,
+        "LOGISTIC": 1,
+        "RESHAPE": 1
+      },
+      "inputs": [
+        {
+          "name": "input_12",
+          "shape": [
+            1,
+            256,
+            256,
+            3
+          ],
+          "dtype": "float32",
+          "quantization": [
+            0.0,
+            0
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Identity",
+          "shape": [
+            1,
+            1,
+            1,
+            1434
+          ],
+          "dtype": "float32",
+          "quantization": [
+            0.0,
+            0
+          ]
+        },
+        {
+          "name": "Identity_1",
+          "shape": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "dtype": "float32",
+          "quantization": [
+            0.0,
+            0
+          ]
+        },
+        {
+          "name": "Identity_2",
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float32",
+          "quantization": [
+            0.0,
+            0
+          ]
+        }
+      ],
+      "outputs_finite": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "file": "face_blendshapes.tflite",
+      "sha256": "4f36dded049db18d76048567439b2a7f58f1daabc00d78bfe8f3ad396a2d2082",
+      "bytes": 955312,
+      "synthetic_cpu_invoke_passed": false,
+      "accelerator_validated": false,
+      "operators": {
+        "MEAN": 18,
+        "SUB": 1,
+        "MUL": 26,
+        "SUM": 1,
+        "SQRT": 1,
+        "DIV": 1,
+        "RESHAPE": 2,
+        "STRIDED_SLICE": 4,
+        "DEQUANTIZE": 49,
+        "TRANSPOSE": 10,
+        "CONV_2D": 19,
+        "CONCATENATION": 1,
+        "NEG": 8,
+        "SQUARED_DIFFERENCE": 8,
+        "ADD": 24,
+        "RSQRT": 8,
+        "LOGISTIC": 1
+      },
+      "inputs": [
+        {
+          "name": "serving_default_input_points:0",
+          "shape": [
+            1,
+            146,
+            2
+          ],
+          "dtype": "float32",
+          "quantization": [
+            0.0,
+            0
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "StatefulPartitionedCall:0",
+          "shape": [
+            52
+          ],
+          "dtype": "float32",
+          "quantization": [
+            0.0,
+            0
+          ]
+        }
+      ],
+      "outputs_finite": [
+        false
+      ],
+      "nondegenerate_synthetic_control": {
+        "kind": "linspace_0_1_points_not_anatomical",
+        "outputs_finite": [
+          true
+        ]
+      }
+    }
+  ],
+  "task_graph_parity_validated": false,
+  "semantic_quality_validated": false,
+  "accelerator_validated": false,
+  "code_sha256": "728a88b788d7ac92f847c3911a1fdcb5b4a2314dc8e525dc3efb5b189841479d"
+}

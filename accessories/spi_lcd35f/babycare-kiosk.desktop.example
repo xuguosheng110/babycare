@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Babycare 触控看板
+Comment=启动 480x320 Babycare 实时守护与配置触控面板
+Exec=/usr/bin/python3 /opt/rdk-lcd35f/kiosk_app.py --url http://127.0.0.1:8088/kiosk
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Utility;

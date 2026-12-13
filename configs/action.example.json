@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "still_too_long_s": 1800.0,
+  "leaving_min_present_s": 5.0,
+  "status_path": "/run/babycare/action-status.json",
+  "note": "待宝宝数据校准 — leaving=whole-frame person→empty, no geometric ROI yet"
+}

@@ -1,0 +1,115 @@
+"""Coarse action events from gate transitions (pending baby-data calibration).
+
+* still_too_long — STILL dwell >= threshold (default 30 min)
+* leaving — transition into EMPTY from STILL/ACTIVE (person was in frame → gone).
+  Limitation: no geometric ROI yet; uses whole-frame person presence from YOLO.
+"""
+import json
+import os
+
+DEFAULT_PATHS = (
+    os.environ.get('BABYCARE_ACTION_CONFIG'),
+    '/etc/babycare/action.json',
+)
+
+
+def load_action_config(path=None):
+    cfg = {
+        'enabled': True,
+        'still_too_long_s': 1800.0,   # 30 min
+        'leaving_min_present_s': 5.0, # must have been non-EMPTY at least this long
+        'status_path': '/run/babycare/action-status.json',
+        'note': '待宝宝数据校准 — leaving=画面有人→无人，无精确 ROI',
+    }
+    paths = [path] if path else [p for p in DEFAULT_PATHS if p]
+    for p in paths:
+        try:
+            data = json.loads(open(p).read())
+        except (OSError, json.JSONDecodeError, TypeError):
+            continue
+        cfg.update({k: data[k] for k in cfg if k in data})
+        if 'enabled' not in data:
+            cfg['enabled'] = True
+        return cfg
+    return cfg
+
+
+class ActionTracker:
+    def __init__(self, cfg=None):
+        self.cfg = cfg or load_action_config()
+        self._still_since = None
+        self._non_empty_since = None
+        self._still_long_fired = False
+        self._seq = 0
+        self.stats = {'still_too_long': 0, 'leaving': 0}
+
+    @property
+    def enabled(self):
+        return bool(self.cfg.get('enabled'))
+
+    def on_gate_transition(self, old, new, t):
+        """Gate transition; returns action tuples for persistence."""
+        if not self.enabled:
+            return []
+        out = []
+        c = self.cfg
+        if new == 'STILL':
+            self._still_since = t
+            self._still_long_fired = False
+            if self._non_empty_since is None:
+                self._non_empty_since = t
+        elif new == 'ACTIVE':
+            self._still_since = None
+            self._still_long_fired = False
+            if self._non_empty_since is None:
+                self._non_empty_since = t
+        elif new == 'EMPTY':
+            # leaving: was present in frame, now empty
+            if old in ('STILL', 'ACTIVE') and self._non_empty_since is not None:
+                present_s = t - self._non_empty_since
+                if present_s >= c['leaving_min_present_s']:
+                    self._seq += 1
+                    eid = 'leave-%d-%03d' % (int(t), self._seq)
+                    out.append(('action_start', 'leaving', eid, self._non_empty_since, t, present_s))
+                    # close immediately (duration = present span ending now)
+                    out.append(('action_end', 'leaving', eid, t))
+                    self.stats['leaving'] += 1
+            self._still_since = None
+            self._non_empty_since = None
+            self._still_long_fired = False
+        self._write_status(t)
+        return out
+
+    def tick(self, t, gate_state):
+        """Periodic check while dwelling in STILL."""
+        if not self.enabled:
+            return []
+        out = []
+        if gate_state == 'STILL' and self._still_since is not None and not self._still_long_fired:
+            dwell = t - self._still_since
+            if dwell >= self.cfg['still_too_long_s']:
+                self._seq += 1
+                eid = 'stilllong-%d-%03d' % (int(t), self._seq)
+                out.append(('action_start', 'still_too_long', eid, self._still_since, None, dwell))
+                self._still_long_fired = True
+                self.stats['still_too_long'] += 1
+        self._write_status(t)
+        return out
+
+    def _write_status(self, t):
+        path = self.cfg.get('status_path') or '/run/babycare/action-status.json'
+        try:
+            payload = {
+                'ts': t,
+                'still_since': self._still_since,
+                'non_empty_since': self._non_empty_since,
+                'still_long_fired': self._still_long_fired,
+                'stats': dict(self.stats),
+                'note': self.cfg.get('note'),
+            }
+            tmp = path + '.tmp'
+            with open(tmp, 'w') as f:
+                json.dump(payload, f)
+            os.replace(tmp, path)
+        except OSError:
+            pass

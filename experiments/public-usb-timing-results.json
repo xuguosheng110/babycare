@@ -1,0 +1,192 @@
+{
+  "segments_in_snapshot": 334,
+  "code_sha256": "a069deb973c59daa11989a75c5c297edb3322df1b5bf9152d2a9eaec35e4ccf0",
+  "full_coverage_validated": false,
+  "semantic_quality_validated": false,
+  "production_index_modified": false,
+  "samples": [
+    {
+      "status": "passed",
+      "reason": "sample_decoded",
+      "duration_s": 60.028,
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 1
+        }
+      ],
+      "packet_timing": {
+        "status": "passed",
+        "issues": [],
+        "tracks": {
+          "video": {
+            "packet_count": 900,
+            "invalid_packet_count": 0,
+            "nonincreasing_dts_count": 0,
+            "start_s": 0.021029,
+            "end_s": 60.0,
+            "gap_count": 0,
+            "max_gap_s": 0,
+            "overlap_count": 0
+          },
+          "audio": {
+            "packet_count": 2814,
+            "invalid_packet_count": 0,
+            "nonincreasing_dts_count": 0,
+            "start_s": 0.0,
+            "end_s": 60.027166,
+            "gap_count": 0,
+            "max_gap_s": 0,
+            "overlap_count": 0
+          }
+        },
+        "endpoint_offsets": {
+          "start_audio_minus_video_s": -0.021029,
+          "end_audio_minus_video_s": 0.027166000000001134
+        },
+        "tolerance_s": 0.1,
+        "audio_required": true,
+        "physical_sync_validated": false,
+        "capture_clock_validated": false,
+        "semantic_quality_validated": false
+      },
+      "elapsed_s": 3.323694,
+      "decoded_video_frames": 900,
+      "decoder_exit": 0,
+      "decoder_error_bytes": 0,
+      "source_unchanged": true
+    },
+    {
+      "status": "passed",
+      "reason": "sample_decoded",
+      "duration_s": 60.012,
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 1
+        }
+      ],
+      "packet_timing": {
+        "status": "passed",
+        "issues": [],
+        "tracks": {
+          "video": {
+            "packet_count": 900,
+            "invalid_packet_count": 0,
+            "nonincreasing_dts_count": 0,
+            "start_s": 0.0,
+            "end_s": 60.0,
+            "gap_count": 0,
+            "max_gap_s": 0,
+            "overlap_count": 0
+          },
+          "audio": {
+            "packet_count": 2813,
+            "invalid_packet_count": 0,
+            "nonincreasing_dts_count": 0,
+            "start_s": 0.0,
+            "end_s": 60.010708,
+            "gap_count": 0,
+            "max_gap_s": 0,
+            "overlap_count": 0
+          }
+        },
+        "endpoint_offsets": {
+          "start_audio_minus_video_s": 0.0,
+          "end_audio_minus_video_s": 0.01070800000000105
+        },
+        "tolerance_s": 0.1,
+        "audio_required": true,
+        "physical_sync_validated": false,
+        "capture_clock_validated": false,
+        "semantic_quality_validated": false
+      },
+      "elapsed_s": 3.566782,
+      "decoded_video_frames": 900,
+      "decoder_exit": 0,
+      "decoder_error_bytes": 0,
+      "source_unchanged": true
+    },
+    {
+      "status": "passed",
+      "reason": "sample_decoded",
+      "duration_s": 60.022,
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 1
+        }
+      ],
+      "packet_timing": {
+        "status": "passed",
+        "issues": [],
+        "tracks": {
+          "video": {
+            "packet_count": 900,
+            "invalid_packet_count": 0,
+            "nonincreasing_dts_count": 0,
+            "start_s": 0.0,
+            "end_s": 60.0,
+            "gap_count": 0,
+            "max_gap_s": 0,
+            "overlap_count": 0
+          },
+          "audio": {
+            "packet_count": 2813,
+            "invalid_packet_count": 0,
+            "nonincreasing_dts_count": 0,
+            "start_s": 0.008,
+            "end_s": 60.012375000000006,
+            "gap_count": 0,
+            "max_gap_s": 0,
+            "overlap_count": 0
+          }
+        },
+        "endpoint_offsets": {
+          "start_audio_minus_video_s": 0.008,
+          "end_audio_minus_video_s": 0.012375000000005798
+        },
+        "tolerance_s": 0.1,
+        "audio_required": true,
+        "physical_sync_validated": false,
+        "capture_clock_validated": false,
+        "semantic_quality_validated": false
+      },
+      "elapsed_s": 3.51146,
+      "decoded_video_frames": 900,
+      "decoder_exit": 0,
+      "decoder_error_bytes": 0,
+      "source_unchanged": true
+    }
+  ]
+}

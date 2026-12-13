@@ -1,0 +1,161 @@
+{
+  "scope": "15-frame development diagnostic, no event labels or quantization acceptance",
+  "bpu_forward_executed_this_run": false,
+  "binary_heads": [
+    {
+      "file": "yolo26s_detect_bayese_640x640_nv12.bin",
+      "sha256": "fb31906ed8968d6fc84c79d7b9951b5d83521022cb0853b78a3923f8ab29de02",
+      "one2one_nodes": [
+        "/model.23/one2one_cv2.0/one2one_cv2.0.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv2.1/one2one_cv2.1.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv2.2/one2one_cv2.2.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv3.0/one2one_cv3.0.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv3.1/one2one_cv3.1.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv3.2/one2one_cv3.2.2/Conv_output_0_quantized"
+      ]
+    },
+    {
+      "file": "yolo26m_detect_bayese_640x640_nv12.bin",
+      "sha256": "5c727aa1ba6adee75fd802d7d05845b77c987df9ec3b907b98a9d0dbffb56269",
+      "one2one_nodes": [
+        "/model.23/one2one_cv2.0/one2one_cv2.0.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv2.1/one2one_cv2.1.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv2.2/one2one_cv2.2.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv3.0/one2one_cv3.0.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv3.1/one2one_cv3.1.2/Conv_output_0_quantized",
+        "/model.23/one2one_cv3.2/one2one_cv3.2.2/Conv_output_0_quantized"
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "model": "yolo26s",
+      "frames": 15,
+      "cpu_default_end2end": false,
+      "official_export_raw_max_abs_differences": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "person_frames": {
+        "one2many": 14,
+        "one2one": 15
+      },
+      "old_cpu_to_official_decode_many": {
+        "matched": 100,
+        "unmatched_reference": 0,
+        "unmatched_candidate": 0,
+        "mean_iou": 0.9999989681689111,
+        "mean_absolute_score_delta": 1.0356307029724121e-06
+      },
+      "many_to_one": {
+        "matched": 85,
+        "unmatched_reference": 15,
+        "unmatched_candidate": 12,
+        "mean_iou": 0.9667498925465267,
+        "mean_absolute_score_delta": 0.03842114104944117
+      },
+      "many_to_bpu": {
+        "matched": 37,
+        "unmatched_reference": 63,
+        "unmatched_candidate": 9,
+        "mean_iou": 0.9508885123026692,
+        "mean_absolute_score_delta": 0.10238917292775335
+      },
+      "one_to_bpu": {
+        "matched": 33,
+        "unmatched_reference": 64,
+        "unmatched_candidate": 13,
+        "mean_iou": 0.9485964726479266,
+        "mean_absolute_score_delta": 0.09955362478892009
+      },
+      "quantization_quality_validated": false,
+      "bpu_forward_executed_this_run": false
+    },
+    {
+      "model": "yolo26m",
+      "frames": 15,
+      "cpu_default_end2end": false,
+      "official_export_raw_max_abs_differences": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "person_frames": {
+        "one2many": 15,
+        "one2one": 15
+      },
+      "old_cpu_to_official_decode_many": {
+        "matched": 68,
+        "unmatched_reference": 0,
+        "unmatched_candidate": 0,
+        "mean_iou": 0.9999993010407884,
+        "mean_absolute_score_delta": 1.0711305281695197e-06
+      },
+      "many_to_one": {
+        "matched": 64,
+        "unmatched_reference": 4,
+        "unmatched_candidate": 1,
+        "mean_iou": 0.9869331801440462,
+        "mean_absolute_score_delta": 0.05789818940684199
+      },
+      "many_to_bpu": {
+        "matched": 55,
+        "unmatched_reference": 13,
+        "unmatched_candidate": 12,
+        "mean_iou": 0.9668495685396394,
+        "mean_absolute_score_delta": 0.16333542953838
+      },
+      "one_to_bpu": {
+        "matched": 54,
+        "unmatched_reference": 11,
+        "unmatched_candidate": 13,
+        "mean_iou": 0.9655241421461668,
+        "mean_absolute_score_delta": 0.1337629109621048
+      },
+      "quantization_quality_validated": false,
+      "bpu_forward_executed_this_run": false
+    }
+  ],
+  "conversion_source": {
+    "commit": "d1b24f65b7307e38e747fe39829e794c455a6a22",
+    "files": [
+      {
+        "path": "samples/vision/ultralytics_yolo26/conversion/README.md",
+        "sha256": "5e27523eeaf86b8a79568e272c3abc2ce0dc74e1b7a1c48147a6e59e49e20dcc"
+      },
+      {
+        "path": "samples/vision/ultralytics_yolo26/conversion/mapper.py",
+        "sha256": "74a0bbf83cc7ff695a86ddf1f9d33f2fe6a31b83e4ad2fb1c89b765b10b0fc98"
+      },
+      {
+        "path": "samples/vision/ultralytics_yolo26/conversion/onnx_export/export_yolo26_detect_bpu.py",
+        "sha256": "ea36626001bab950f87febec2520125555ebb9f94b237b92c854586388ea4585"
+      },
+      {
+        "path": "samples/vision/ultralytics_yolo26/model/README.md",
+        "sha256": "b2b42ff6d4cb462d7ff71d08af75dde5440ae2646591a1c927e378018df04b79"
+      },
+      {
+        "path": "samples/vision/ultralytics_yolo26/evaluator/README.md",
+        "sha256": "fc47807332c70f66716428e68b264b28bd749678bca98111256873d026815acd"
+      }
+    ]
+  },
+  "cpu_model_sha256": {
+    "s": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "m": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+  },
+  "code_sha256": {
+    "compare_detection_heads.py": "15ac90191af2041d0e7a083658d284c7a227321d6563d4306bb641b07fe06cc7",
+    "aligned_preprocess.py": "8d95978a22fd892d1981967688cb4274e2ea6c98b12bee58b2660d0eb1911d0a",
+    "pts_replay.py": "b46ee0f1a1652afbc082ddaa78b9b1b9fb0c19bcd69c219044ab630221852f40",
+    "cpu_baseline.py": "8a90e910b9892110495dd5b0dc96eb14c57ae6543a27cf449452792b99e429dd"
+  }
+}

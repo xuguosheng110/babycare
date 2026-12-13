@@ -1,0 +1,4 @@
+{
+  "enabled": false,
+  "note": "人脸插件（默认关闭）。enabled=true 后重启 gate 生效；数据只存板上 db_path。删除本文件或 enabled=false 即与现在行为一致。"
+}

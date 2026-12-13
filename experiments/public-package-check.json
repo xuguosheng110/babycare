@@ -1,0 +1,9 @@
+{
+  "algorithm_modules_import_independently": true,
+  "asset_hashes_match": true,
+  "unreviewed_templates": 3,
+  "code_sha256": {
+    "hand_probe.py": "53a4c08ddc584845924696623bb37e188a43c65b9f4c2ff07e13226d91016101",
+    "prepare_annotations.py": "2b0745e4ee99b8e54bb2c71abb7570ff30e0f946d37cc77a40b5b3ab74e260b4"
+  }
+}

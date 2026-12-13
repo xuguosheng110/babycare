@@ -1,0 +1,42 @@
+{
+  "api": "hbDNNRoiInfer",
+  "roi": [
+    0,
+    0,
+    127,
+    127
+  ],
+  "output_bytes": 32768,
+  "elapsed_ms": [
+    1.8388,
+    1.12246,
+    1.043
+  ],
+  "successful_invocations": 3,
+  "semantic_quality_validated": false,
+  "model_sha256": "768873724ca96a1b1d1cdca4c44edb0582bc36e7e5d201ea15721bdcec8d8a9c",
+  "input_sha256": "8c8362c09e7c37cf08d4d8d2b5b308f9d187a07803516cf2331e15661653ebdb",
+  "input_kind": "synthetic_uniform_gray_nv12",
+  "production_enabled": false,
+  "task_graph_parity_validated": false,
+  "artifacts_sha256": {
+    "x5_hand_roi.cpp": "89131a8b348a2e3993dfc34caec770dd610e2b33c67d477d4afb1fa9aace40da",
+    "probe": "9374923098ab69f216c0dd6025d51e3f3719ef6ff82699840e44d704ff1802d8",
+    "output-0.bin": "e89e0a445c834919552c179d87c908333cc3e5b4894d08c64eb680a3d5b6ce67",
+    "output-1.bin": "e89e0a445c834919552c179d87c908333cc3e5b4894d08c64eb680a3d5b6ce67",
+    "output-2.bin": "e89e0a445c834919552c179d87c908333cc3e5b4894d08c64eb680a3d5b6ce67"
+  },
+  "output_unique_values": [
+    24,
+    24,
+    24
+  ],
+  "header_sha256": {
+    "hb_dnn.h": "9ff988a229979613cf323316fb51114b3bc715ba7665bbf5251f6f39ea473016",
+    "hb_sys.h": "72d3e3794a192ecd6badef8d62f5b9c803cb7fa47ef0c6c003f1a08fa8f9f6dc"
+  },
+  "runtime_warning": {
+    "hbrt_runtime": "3.15.55.0",
+    "model_build": "3.15.47.0"
+  }
+}

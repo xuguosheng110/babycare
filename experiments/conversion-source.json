@@ -1,0 +1,25 @@
+{
+  "commit": "d1b24f65b7307e38e747fe39829e794c455a6a22",
+  "files": [
+    {
+      "path": "samples/vision/ultralytics_yolo26/conversion/README.md",
+      "sha256": "5e27523eeaf86b8a79568e272c3abc2ce0dc74e1b7a1c48147a6e59e49e20dcc"
+    },
+    {
+      "path": "samples/vision/ultralytics_yolo26/conversion/mapper.py",
+      "sha256": "74a0bbf83cc7ff695a86ddf1f9d33f2fe6a31b83e4ad2fb1c89b765b10b0fc98"
+    },
+    {
+      "path": "samples/vision/ultralytics_yolo26/conversion/onnx_export/export_yolo26_detect_bpu.py",
+      "sha256": "ea36626001bab950f87febec2520125555ebb9f94b237b92c854586388ea4585"
+    },
+    {
+      "path": "samples/vision/ultralytics_yolo26/model/README.md",
+      "sha256": "b2b42ff6d4cb462d7ff71d08af75dde5440ae2646591a1c927e378018df04b79"
+    },
+    {
+      "path": "samples/vision/ultralytics_yolo26/evaluator/README.md",
+      "sha256": "fc47807332c70f66716428e68b264b28bd749678bca98111256873d026815acd"
+    }
+  ]
+}

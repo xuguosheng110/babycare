@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "asleep_after_s": 600.0,
+  "awake_after_s": 30.0,
+  "cry_recent_s": 60.0,
+  "status_path": "/run/babycare/sleep-status.json",
+  "note": "v2: ASLEEP 需 人+ROI+静止10min；EMPTY 60s→NO_PERSON；ROI 待标定",
+  "no_person_after_s": 60.0,
+  "min_person_ratio": 0.8,
+  "require_roi": true,
+  "sleep_roi": null,
+  "min_roi_ratio": 0.8
+}

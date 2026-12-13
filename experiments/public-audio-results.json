@@ -1,0 +1,210 @@
+[
+  {
+    "file": "1-187207-A-20.wav",
+    "category": "crying_baby",
+    "src_file": "187207",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.08203125,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 8.222838994697668,
+      "p95_ms": 8.902706002118066
+    }
+  },
+  {
+    "file": "1-211527-A-20.wav",
+    "category": "crying_baby",
+    "src_file": "211527",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.26171875,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 8.651853000628762,
+      "p95_ms": 9.009977403911762
+    }
+  },
+  {
+    "file": "1-22694-A-20.wav",
+    "category": "crying_baby",
+    "src_file": "22694",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.91796875,
+    "candidate_at_clip_s": 3.855,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 8.260349000920542,
+      "p95_ms": 8.769639194360934
+    }
+  },
+  {
+    "file": "1-60997-A-20.wav",
+    "category": "crying_baby",
+    "src_file": "60997",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.91796875,
+    "candidate_at_clip_s": 1.455,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 8.615993996500038,
+      "p95_ms": 8.895799797028303
+    }
+  },
+  {
+    "file": "2-107351-A-20.wav",
+    "category": "crying_baby",
+    "src_file": "107351",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.890625,
+    "candidate_at_clip_s": 2.415,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 8.47506600257475,
+      "p95_ms": 8.673608396202326
+    }
+  },
+  {
+    "file": "2-151079-A-20.wav",
+    "category": "crying_baby",
+    "src_file": "151079",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.890625,
+    "candidate_at_clip_s": 1.455,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 8.532894993550144,
+      "p95_ms": 10.500758601119742
+    }
+  },
+  {
+    "file": "2-50665-A-20.wav",
+    "category": "crying_baby",
+    "src_file": "50665",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.73828125,
+    "candidate_at_clip_s": 2.415,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 8.223148994147778,
+      "p95_ms": 8.42998439038638
+    }
+  },
+  {
+    "file": "2-50666-A-20.wav",
+    "category": "crying_baby",
+    "src_file": "50666",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.73828125,
+    "candidate_at_clip_s": 1.455,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 8.607254014350474,
+      "p95_ms": 8.947924998938106
+    }
+  },
+  {
+    "file": "1-34094-A-5.wav",
+    "category": "cat",
+    "src_file": "34094",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.08203125,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 8.709361994988285,
+      "p95_ms": 13.69726559787523
+    }
+  },
+  {
+    "file": "1-100032-A-0.wav",
+    "category": "dog",
+    "src_file": "100032",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.0,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 6.840579997515306,
+      "p95_ms": 11.9895903946599
+    }
+  },
+  {
+    "file": "1-1791-A-26.wav",
+    "category": "laughing",
+    "src_file": "1791",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.0,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 5.558207994909026,
+      "p95_ms": 12.590803802595472
+    }
+  },
+  {
+    "file": "1-19111-A-24.wav",
+    "category": "coughing",
+    "src_file": "19111",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.00390625,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 6.137099990155548,
+      "p95_ms": 47.006827202858396
+    }
+  },
+  {
+    "file": "1-26143-A-21.wav",
+    "category": "sneezing",
+    "src_file": "26143",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.0,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 4.145789993344806,
+      "p95_ms": 10.707589599769562
+    }
+  },
+  {
+    "file": "1-18631-A-23.wav",
+    "category": "breathing",
+    "src_file": "18631",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.01171875,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 15.899507008725777,
+      "p95_ms": 36.28311760548968
+    }
+  },
+  {
+    "file": "1-20545-A-28.wav",
+    "category": "snoring",
+    "src_file": "20545",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.0,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 5.46872999984771,
+      "p95_ms": 10.650239995447917
+    }
+  },
+  {
+    "file": "1-13613-A-37.wav",
+    "category": "clock_alarm",
+    "src_file": "13613",
+    "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "max_cry_score": 0.0,
+    "candidate_at_clip_s": null,
+    "warm_timing": {
+      "count": 9,
+      "p50_ms": 11.266664994764142,
+      "p95_ms": 19.573691196274012
+    }
+  }
+]

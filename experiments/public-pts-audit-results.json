@@ -1,0 +1,557 @@
+{
+  "task_id": "BC-PTS-AUDIT-20261009-1900",
+  "base_commit": "4343f0f20414cc529decb8ae980c1d6f10b22d29",
+  "hashes": {
+    "experiments/pts_audit.py": "38bf15e4c63900d6e5940f029b2cfe7a69d49e0a8b9cc17bd799ac8e1b081ef9",
+    "tests/test_pts_audit.py": "5697addca6a733e9988bee56e30da7e9c131e2386566070c8b4ab26ee845f4d0"
+  },
+  "checks": {
+    "o6n": {
+      "passed": 12,
+      "elapsed_s": 0.038
+    },
+    "x5": {
+      "passed": 12,
+      "elapsed_s": 0.505
+    }
+  },
+  "remote_hashes_match": true,
+  "model_inference": false,
+  "production_deployed": false,
+  "actual_runs": {
+    "live-o6n": {
+      "returncode": 0,
+      "timed_out": false,
+      "elapsed_s": 6.387423973996192,
+      "dimensions": [
+        "640x360"
+      ],
+      "sample_count": 120,
+      "media_persisted": false,
+      "observed_clock": "Python receipt of FFmpeg showinfo stderr line; NOT camera capture time",
+      "ffmpeg_version": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers",
+      "metadata_sha256": "c0e95ca34d390a76a4dd5eba63dd6ec1e464b56775b1fa52fab3a5cbf056226f",
+      "collector_sha256": "253284e7a1a3b60cadaea7d34acf2fdd6cf33faed3bc1759e31aad1f5bf2a744",
+      "full_audit": {
+        "version": "pts-audit-experimental-v0.1",
+        "sample_count": 120,
+        "ordered": true,
+        "source_span_s": 5.964,
+        "observation_span_s": 4.645494079974014,
+        "source_gap_min_s": 0.04899999999999949,
+        "source_gap_max_s": 0.064,
+        "observation_gap_max_s": 0.08024683501571417,
+        "source_gap_count": 0,
+        "relative_delivery_lag_min_s": -1.3435017470023594,
+        "relative_delivery_lag_max_s": -0.06219479702273384,
+        "clock_mapping_valid": false,
+        "absolute_capture_age_s": null,
+        "production_enabled": false,
+        "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+      },
+      "full_audit_passed": true,
+      "nonincreasing_pts": [],
+      "diagnostic_segments": [
+        {
+          "start_index": 0,
+          "end_index_exclusive": 120,
+          "audit": {
+            "version": "pts-audit-experimental-v0.1",
+            "sample_count": 120,
+            "ordered": true,
+            "source_span_s": 5.964,
+            "observation_span_s": 4.645494079974014,
+            "source_gap_min_s": 0.04899999999999949,
+            "source_gap_max_s": 0.064,
+            "observation_gap_max_s": 0.08024683501571417,
+            "source_gap_count": 0,
+            "relative_delivery_lag_min_s": -1.3435017470023594,
+            "relative_delivery_lag_max_s": -0.06219479702273384,
+            "clock_mapping_valid": false,
+            "absolute_capture_age_s": null,
+            "production_enabled": false,
+            "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+          },
+          "sampling": {
+            "3": {
+              "version": "pts-audit-experimental-v0.1",
+              "sample_count": 18,
+              "ordered": true,
+              "source_span_s": 5.714,
+              "observation_span_s": 4.3874501080135815,
+              "source_gap_min_s": 0.2989999999999997,
+              "source_gap_max_s": 0.364,
+              "observation_gap_max_s": 0.37671537400456145,
+              "source_gap_count": 0,
+              "relative_delivery_lag_min_s": -1.3435017470023594,
+              "relative_delivery_lag_max_s": -0.35520923900045454,
+              "clock_mapping_valid": false,
+              "absolute_capture_age_s": null,
+              "production_enabled": false,
+              "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+            },
+            "5": {
+              "version": "pts-audit-experimental-v0.1",
+              "sample_count": 30,
+              "ordered": true,
+              "source_span_s": 5.814,
+              "observation_span_s": 4.495228189975023,
+              "source_gap_min_s": 0.1999999999999993,
+              "source_gap_max_s": 0.214,
+              "observation_gap_max_s": 0.2197694120113738,
+              "source_gap_count": 0,
+              "relative_delivery_lag_min_s": -1.3382532509961167,
+              "relative_delivery_lag_max_s": -0.2087264780057594,
+              "clock_mapping_valid": false,
+              "absolute_capture_age_s": null,
+              "production_enabled": false,
+              "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+            }
+          }
+        }
+      ]
+    },
+    "live-x5": {
+      "returncode": 0,
+      "timed_out": false,
+      "elapsed_s": 7.04388786200434,
+      "dimensions": [
+        "640x360"
+      ],
+      "sample_count": 120,
+      "media_persisted": false,
+      "observed_clock": "Python receipt of FFmpeg showinfo stderr line; NOT camera capture time",
+      "ffmpeg_version": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+      "metadata_sha256": "3451a2c7d293820bbcad13cc6d0702248a8d7394f8e8c9e43f0cc1bb05b9a040",
+      "collector_sha256": "253284e7a1a3b60cadaea7d34acf2fdd6cf33faed3bc1759e31aad1f5bf2a744",
+      "full_audit_passed": false,
+      "error": "source_pts_s must strictly increase",
+      "nonincreasing_pts": [
+        {
+          "index": 1,
+          "previous_pts": 0.25,
+          "pts": 0.0
+        }
+      ],
+      "diagnostic_segments": [
+        {
+          "start_index": 0,
+          "end_index_exclusive": 1,
+          "audit": {
+            "version": "pts-audit-experimental-v0.1",
+            "sample_count": 1,
+            "ordered": false,
+            "source_span_s": null,
+            "observation_span_s": null,
+            "source_gap_min_s": null,
+            "source_gap_max_s": null,
+            "observation_gap_max_s": null,
+            "source_gap_count": 0,
+            "relative_delivery_lag_min_s": null,
+            "relative_delivery_lag_max_s": null,
+            "clock_mapping_valid": false,
+            "absolute_capture_age_s": null,
+            "production_enabled": false,
+            "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+          },
+          "sampling": {}
+        },
+        {
+          "start_index": 1,
+          "end_index_exclusive": 120,
+          "audit": {
+            "version": "pts-audit-experimental-v0.1",
+            "sample_count": 119,
+            "ordered": true,
+            "source_span_s": 5.9,
+            "observation_span_s": 4.657986339996569,
+            "source_gap_min_s": 0.04899999999999949,
+            "source_gap_max_s": 0.051000000000000156,
+            "observation_gap_max_s": 0.08712532604113221,
+            "source_gap_count": 0,
+            "relative_delivery_lag_min_s": -1.2983318170299754,
+            "relative_delivery_lag_max_s": -0.04825657503586262,
+            "clock_mapping_valid": false,
+            "absolute_capture_age_s": null,
+            "production_enabled": false,
+            "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+          },
+          "sampling": {
+            "3": {
+              "version": "pts-audit-experimental-v0.1",
+              "sample_count": 18,
+              "ordered": true,
+              "source_span_s": 5.7,
+              "observation_span_s": 4.412606456957292,
+              "source_gap_min_s": 0.2999999999999998,
+              "source_gap_max_s": 0.351,
+              "observation_gap_max_s": 0.3896102270227857,
+              "source_gap_count": 0,
+              "relative_delivery_lag_min_s": -1.2983318170299754,
+              "relative_delivery_lag_max_s": -0.3312056480441242,
+              "clock_mapping_valid": false,
+              "absolute_capture_age_s": null,
+              "production_enabled": false,
+              "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+            },
+            "5": {
+              "version": "pts-audit-experimental-v0.1",
+              "sample_count": 30,
+              "ordered": true,
+              "source_span_s": 5.8,
+              "observation_span_s": 4.512998242978938,
+              "source_gap_min_s": 0.19899999999999984,
+              "source_gap_max_s": 0.20100000000000007,
+              "observation_gap_max_s": 0.23805702500976622,
+              "source_gap_count": 0,
+              "relative_delivery_lag_min_s": -1.2983318170299754,
+              "relative_delivery_lag_max_s": -0.18910963203525172,
+              "clock_mapping_valid": false,
+              "absolute_capture_age_s": null,
+              "production_enabled": false,
+              "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+            }
+          }
+        }
+      ]
+    },
+    "copyts-o6n": {
+      "returncode": 0,
+      "timed_out": false,
+      "elapsed_s": 6.437502778018825,
+      "dimensions": [
+        "640x360"
+      ],
+      "sample_count": 120,
+      "media_persisted": false,
+      "observed_clock": "Python receipt of FFmpeg showinfo stderr line; NOT camera capture time",
+      "ffmpeg_version": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers",
+      "metadata_sha256": "3c697698b21a885bc25b72999a9f2540510f826c43ec519ed0994e09ad9d0121",
+      "collector_sha256": "31445db7621c565bf202ee57622cfaab153e9ee4e250dc1e1bbbb78a0aad14b5",
+      "full_audit_passed": false,
+      "error": "source_pts_s must strictly increase",
+      "nonincreasing_pts": [
+        {
+          "index": 1,
+          "previous_pts": 0.0,
+          "pts": 0.0
+        }
+      ],
+      "diagnostic_segments": [
+        {
+          "start_index": 0,
+          "end_index_exclusive": 1,
+          "audit": {
+            "version": "pts-audit-experimental-v0.1",
+            "sample_count": 1,
+            "ordered": false,
+            "source_span_s": null,
+            "observation_span_s": null,
+            "source_gap_min_s": null,
+            "source_gap_max_s": null,
+            "observation_gap_max_s": null,
+            "source_gap_count": 0,
+            "relative_delivery_lag_min_s": null,
+            "relative_delivery_lag_max_s": null,
+            "clock_mapping_valid": false,
+            "absolute_capture_age_s": null,
+            "production_enabled": false,
+            "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+          },
+          "sampling": {}
+        },
+        {
+          "start_index": 1,
+          "end_index_exclusive": 120,
+          "audit": {
+            "version": "pts-audit-experimental-v0.1",
+            "sample_count": 119,
+            "ordered": true,
+            "source_span_s": 5.901,
+            "observation_span_s": 4.619905641011428,
+            "source_gap_min_s": 0.04899999999999949,
+            "source_gap_max_s": 0.051000000000000156,
+            "observation_gap_max_s": 0.07958071504253894,
+            "source_gap_count": 0,
+            "relative_delivery_lag_min_s": -1.3003409359720535,
+            "relative_delivery_lag_max_s": -0.049796537984162566,
+            "clock_mapping_valid": false,
+            "absolute_capture_age_s": null,
+            "production_enabled": false,
+            "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+          },
+          "sampling": {
+            "3": {
+              "version": "pts-audit-experimental-v0.1",
+              "sample_count": 18,
+              "ordered": true,
+              "source_span_s": 5.7,
+              "observation_span_s": 4.399711114994716,
+              "source_gap_min_s": 0.2999999999999998,
+              "source_gap_max_s": 0.35000000000000053,
+              "observation_gap_max_s": 0.3783570019877516,
+              "source_gap_count": 0,
+              "relative_delivery_lag_min_s": -1.3002888850052843,
+              "relative_delivery_lag_max_s": -0.34180164997233076,
+              "clock_mapping_valid": false,
+              "absolute_capture_age_s": null,
+              "production_enabled": false,
+              "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+            },
+            "5": {
+              "version": "pts-audit-experimental-v0.1",
+              "sample_count": 30,
+              "ordered": true,
+              "source_span_s": 5.8,
+              "observation_span_s": 4.529345597024076,
+              "source_gap_min_s": 0.19899999999999984,
+              "source_gap_max_s": 0.20100000000000007,
+              "observation_gap_max_s": 0.2289439890300855,
+              "source_gap_count": 0,
+              "relative_delivery_lag_min_s": -1.2995983920060095,
+              "relative_delivery_lag_max_s": -0.19526162899564953,
+              "clock_mapping_valid": false,
+              "absolute_capture_age_s": null,
+              "production_enabled": false,
+              "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+            }
+          }
+        }
+      ]
+    },
+    "copyts-x5": {
+      "returncode": 0,
+      "timed_out": false,
+      "elapsed_s": 6.591580944950692,
+      "dimensions": [
+        "640x360"
+      ],
+      "sample_count": 120,
+      "media_persisted": false,
+      "observed_clock": "Python receipt of FFmpeg showinfo stderr line; NOT camera capture time",
+      "ffmpeg_version": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+      "metadata_sha256": "34a7449e1a0acd915f1af50be95df789e067bbd62fe41656acfcced568d79d8e",
+      "collector_sha256": "31445db7621c565bf202ee57622cfaab153e9ee4e250dc1e1bbbb78a0aad14b5",
+      "full_audit_passed": false,
+      "error": "source_pts_s must strictly increase",
+      "nonincreasing_pts": [
+        {
+          "index": 1,
+          "previous_pts": 0.25,
+          "pts": 0.0
+        }
+      ],
+      "diagnostic_segments": [
+        {
+          "start_index": 0,
+          "end_index_exclusive": 1,
+          "audit": {
+            "version": "pts-audit-experimental-v0.1",
+            "sample_count": 1,
+            "ordered": false,
+            "source_span_s": null,
+            "observation_span_s": null,
+            "source_gap_min_s": null,
+            "source_gap_max_s": null,
+            "observation_gap_max_s": null,
+            "source_gap_count": 0,
+            "relative_delivery_lag_min_s": null,
+            "relative_delivery_lag_max_s": null,
+            "clock_mapping_valid": false,
+            "absolute_capture_age_s": null,
+            "production_enabled": false,
+            "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+          },
+          "sampling": {}
+        },
+        {
+          "start_index": 1,
+          "end_index_exclusive": 120,
+          "audit": {
+            "version": "pts-audit-experimental-v0.1",
+            "sample_count": 119,
+            "ordered": true,
+            "source_span_s": 5.9,
+            "observation_span_s": 4.61920983705204,
+            "source_gap_min_s": 0.04899999999999949,
+            "source_gap_max_s": 0.051000000000000156,
+            "observation_gap_max_s": 0.08004088595043868,
+            "source_gap_count": 0,
+            "relative_delivery_lag_min_s": -1.2807901629479606,
+            "relative_delivery_lag_max_s": -0.047319949965458366,
+            "clock_mapping_valid": false,
+            "absolute_capture_age_s": null,
+            "production_enabled": false,
+            "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+          },
+          "sampling": {
+            "3": {
+              "version": "pts-audit-experimental-v0.1",
+              "sample_count": 18,
+              "ordered": true,
+              "source_span_s": 5.7,
+              "observation_span_s": 4.460000609047711,
+              "source_gap_min_s": 0.2990000000000004,
+              "source_gap_max_s": 0.351,
+              "observation_gap_max_s": 0.3701847930205986,
+              "source_gap_count": 0,
+              "relative_delivery_lag_min_s": -1.2676735879969783,
+              "relative_delivery_lag_max_s": -0.33414403200149534,
+              "clock_mapping_valid": false,
+              "absolute_capture_age_s": null,
+              "production_enabled": false,
+              "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+            },
+            "5": {
+              "version": "pts-audit-experimental-v0.1",
+              "sample_count": 30,
+              "ordered": true,
+              "source_span_s": 5.8,
+              "observation_span_s": 4.539306910010055,
+              "source_gap_min_s": 0.19899999999999984,
+              "source_gap_max_s": 0.20100000000000007,
+              "observation_gap_max_s": 0.2275687440414913,
+              "source_gap_count": 0,
+              "relative_delivery_lag_min_s": -1.2692802309980618,
+              "relative_delivery_lag_max_s": -0.1906906779506244,
+              "clock_mapping_valid": false,
+              "absolute_capture_age_s": null,
+              "production_enabled": false,
+              "limitation": "pipe observation is not capture time; relative lag excludes unknown initial buffering"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "device_before": {
+    "o6n": {
+      "checked_at": "2026-10-09T10:59:47.921903+00:00",
+      "capture": {
+        "state": "capturing_unverified",
+        "updated_at": "2026-10-09T10:59:47.738614+00:00",
+        "monitoring_validated": false
+      },
+      "index": {
+        "state": "indexed_unverified",
+        "updated_at": "2026-10-09T10:59:29.459148+00:00",
+        "monitoring_validated": false,
+        "event_detection_enabled": false
+      },
+      "claude": {
+        "status": "generated",
+        "observed_at": "2026-10-09T10:53:17.254428+00:00",
+        "advisory_only": true,
+        "automatic_actions": false,
+        "model_names": [
+          "qwen3.8-max"
+        ]
+      },
+      "capture_service": {
+        "ActiveState": "active",
+        "MainPID": "671073",
+        "NRestarts": "0"
+      },
+      "free_gib": 1835.81
+    },
+    "x5": {
+      "checked_at": "2026-10-09T10:59:49.287956+00:00",
+      "capture": {
+        "state": "capturing_unverified",
+        "updated_at": "2026-10-09T10:59:49.073185+00:00",
+        "monitoring_validated": false
+      },
+      "index": {
+        "state": "indexed_unverified",
+        "updated_at": "2026-10-09T10:59:35.171330+00:00",
+        "monitoring_validated": false,
+        "event_detection_enabled": false
+      },
+      "claude": {
+        "status": "generated",
+        "observed_at": "2026-10-09T10:55:04.783826+00:00",
+        "advisory_only": true,
+        "automatic_actions": false,
+        "model_names": [
+          "qwen3.8-max"
+        ]
+      },
+      "capture_service": {
+        "MainPID": "17934",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      },
+      "free_gib": 1821.06
+    }
+  },
+  "device_after": {
+    "o6n": {
+      "checked_at": "2026-10-09T11:04:13.839397+00:00",
+      "capture": {
+        "state": "capturing_unverified",
+        "updated_at": "2026-10-09T11:04:13.650339+00:00",
+        "monitoring_validated": false
+      },
+      "index": {
+        "state": "indexed_unverified",
+        "updated_at": "2026-10-09T11:03:37.499002+00:00",
+        "monitoring_validated": false,
+        "event_detection_enabled": false
+      },
+      "claude": {
+        "status": "generated",
+        "observed_at": "2026-10-09T10:53:17.254428+00:00",
+        "advisory_only": true,
+        "automatic_actions": false,
+        "model_names": [
+          "qwen3.8-max"
+        ]
+      },
+      "capture_service": {
+        "ActiveState": "active",
+        "MainPID": "671073",
+        "NRestarts": "0"
+      },
+      "free_gib": 1835.77
+    },
+    "x5": {
+      "checked_at": "2026-10-09T11:04:15.022087+00:00",
+      "capture": {
+        "state": "capturing_unverified",
+        "updated_at": "2026-10-09T11:04:14.597200+00:00",
+        "monitoring_validated": false
+      },
+      "index": {
+        "state": "indexed_unverified",
+        "updated_at": "2026-10-09T11:03:46.081650+00:00",
+        "monitoring_validated": false,
+        "event_detection_enabled": false
+      },
+      "claude": {
+        "status": "generated",
+        "observed_at": "2026-10-09T10:55:04.783826+00:00",
+        "advisory_only": true,
+        "automatic_actions": false,
+        "model_names": [
+          "qwen3.8-max"
+        ]
+      },
+      "capture_service": {
+        "MainPID": "17934",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      },
+      "free_gib": 1821.03
+    }
+  },
+  "limits": [
+    "Only FFmpeg decoded-output PTS and Python pipe observation were retained, not RTP sender clock or absolute capture time.",
+    "copyts and baseline runs used different live intervals, not identical input.",
+    "Diagnostic segments preserve all input counts but do not repair full-stream failure.",
+    "3/5fps sampling evaluated metadata slots only, not image/BPU throughput.",
+    "No household image/audio persisted or shared."
+  ],
+  "failures_fixed": [
+    "OverflowError for giant integer input and out-of-range derived integer delta corrected by Claude Code."
+  ]
+}

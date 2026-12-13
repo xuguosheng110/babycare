@@ -1,0 +1,36 @@
+{
+  "passes": [
+    {
+      "segments": 825,
+      "file_states": {
+        "present": 825
+      },
+      "ignored_tail_bytes": 0,
+      "metadata_union_s": 49500.132999999994,
+      "gaps": 0,
+      "overlaps": 0
+    },
+    {
+      "segments": 825,
+      "file_states": {
+        "present": 825
+      },
+      "ignored_tail_bytes": 0,
+      "metadata_union_s": 49500.132999999994,
+      "gaps": 0,
+      "overlaps": 0
+    }
+  ],
+  "row_count": 825,
+  "integrity_check": "ok",
+  "journal_mode": "wal",
+  "sqlite_version": "3.46.1",
+  "schema_version": 1,
+  "production_index_enabled": false,
+  "decoded_coverage_validated": false,
+  "wall_clock_coverage_validated": false,
+  "code_sha256": {
+    "babycare/index.py": "53ce8cf4c3d7b62a400b32ebc8bd40608ae630699bcede62ad802f581f974deb",
+    "babycare/timeline.py": "a15a8894a45ebe77f48568bcf1154b0a7f1ee15237cbe40198f6d01bd6abe659"
+  }
+}

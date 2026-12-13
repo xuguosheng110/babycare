@@ -1,0 +1,18 @@
+{
+  "purpose": "W1 (4) offline YAMNet cry evaluation on X5; research evaluation only, no training, no redistribution. Audio is not stored in Git.",
+  "location_on_x5": "/opt/babycare/dev/datasets (archives + extracted), scores in /opt/babycare/dev/cryeval/*.npz",
+  "model": {"file": "/opt/babycare/models/yamnet/yamnet_classification.tflite", "sha256": "10c95ea3eb9a7bb4cb8bddf6feb023250381008177ac162ce169694d05c317de"},
+  "datasets": [
+    {"name": "ESC-50", "url": "https://github.com/karolpiczak/ESC-50/archive/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6.zip",
+     "archive_sha256": "661183a6f53ef04f12c9bd618fed0ddc1713280d6c94a5a5431e844ba6f6a21f",
+     "license": "CC BY-NC 3.0 (ESC-10 subset CC BY)", "use": "crying_baby 40 clips positive; other 49 classes 1960 clips negative"},
+    {"name": "donateacry-corpus (cleaned_and_updated_data)", "url": "https://github.com/gveres/donateacry-corpus/archive/refs/heads/master.zip",
+     "archive_sha256": "f2809440db412e3348438d3c405fa37c2521b53ccfa4efee07f5c7564f7ed62c",
+     "license": "ODbL 1.0 (database) / DbCL 1.0 (contents); authors ask users to notify hello@newparentsapps.com", "use": "457 cry clips positive (8 kHz phone recordings, self-tagged)"},
+    {"name": "Mini LibriSpeech dev-clean-2 (OpenSLR SLR31)", "url": "https://www.openslr.org/resources/31/dev-clean-2.tar.gz",
+     "archive_sha256": "176ec501490eced2d6c1f89f4f0ddc7dfe799e649e5322f8ba49fe3ff50c8012",
+     "license": "CC BY 4.0", "use": "1089 utterances, 1.82 h adult read speech negative"},
+    {"name": "babycare company-pixy recordings (own data, read-only)", "url": null, "license": "own recordings",
+     "use": "69 files, 2.49 h office audio negative: 2026-10-16 16:06 CST (60x60 s), 2026-10-19 15:15 CST (6x600 s), 2026-10-20 20:47 CST (3x600 s); sha256 verified unchanged after decode"}
+  ]
+}

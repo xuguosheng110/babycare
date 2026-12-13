@@ -1,0 +1,13 @@
+[Unit]
+Description=Babycare 2.0 Daily Growth & AI Digest Push (Outbound Feishu Card)
+After=network-online.target babycare-portal.service
+RequiresMountsFor=/mnt/babycare-data
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.alerts.daily_digest --data-root /mnt/babycare-data/babycare/gate-clips --alerts-config /etc/babycare/alerts.json --cloud-config /etc/babycare/cloud-ai.json
+User=babycare
+Group=babycare
+NoNewPrivileges=yes

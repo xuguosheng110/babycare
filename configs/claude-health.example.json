@@ -1,0 +1,7 @@
+{
+  "launcher": "/home/YOUR_USER/.local/bin/babycare-claude",
+  "state_file": "/var/lib/babycare-agent/status.json",
+  "workspace": "/var/lib/babycare-claude/work",
+  "output_dir": "/var/lib/babycare-claude/reports",
+  "timeout_seconds": 120
+}

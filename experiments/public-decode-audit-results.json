@@ -1,0 +1,103 @@
+{
+  "segments_in_snapshot": 1187,
+  "code_sha256": "fbe87b45416fa26d01ca794f63648698404766f11088dc0600c01d2d33f9ecd6",
+  "full_coverage_validated": false,
+  "semantic_quality_validated": false,
+  "production_index_modified": false,
+  "samples": [
+    {
+      "status": "passed",
+      "reason": "sample_decoded",
+      "duration_s": 60.032,
+      "streams": [
+        {
+          "codec_name": "hevc",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "16000",
+          "channels": 1
+        }
+      ],
+      "elapsed_s": 15.142902,
+      "decoded_video_frames": 1200,
+      "decoder_exit": 0,
+      "decoder_error_bytes": 0,
+      "source_unchanged": true,
+      "packet_timing": {
+        "packets": 1200,
+        "pts_span_s": 59.964,
+        "median_step_s": 0.05,
+        "max_step_s": 0.064,
+        "steps_above_0_15s": 0
+      }
+    },
+    {
+      "status": "passed",
+      "reason": "sample_decoded",
+      "duration_s": 60.039,
+      "streams": [
+        {
+          "codec_name": "hevc",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "16000",
+          "channels": 1
+        }
+      ],
+      "elapsed_s": 10.542232,
+      "decoded_video_frames": 1200,
+      "decoder_exit": 0,
+      "decoder_error_bytes": 0,
+      "source_unchanged": true,
+      "packet_timing": {
+        "packets": 1200,
+        "pts_span_s": 59.95,
+        "median_step_s": 0.05,
+        "max_step_s": 0.05,
+        "steps_above_0_15s": 0
+      }
+    },
+    {
+      "status": "passed",
+      "reason": "sample_decoded",
+      "duration_s": 60.125,
+      "streams": [
+        {
+          "codec_name": "hevc",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "16000",
+          "channels": 1
+        }
+      ],
+      "elapsed_s": 8.808048,
+      "decoded_video_frames": 1000,
+      "decoder_exit": 0,
+      "decoder_error_bytes": 0,
+      "source_unchanged": true,
+      "packet_timing": {
+        "packets": 1000,
+        "pts_span_s": 60.029,
+        "median_step_s": 0.06,
+        "max_step_s": 0.061,
+        "steps_above_0_15s": 0
+      }
+    }
+  ],
+  "packet_timing_code_sha256": "02015432212d28aa1f9a008d75c6d89469e52d1524b83f45aadf6c533596ccc0"
+}

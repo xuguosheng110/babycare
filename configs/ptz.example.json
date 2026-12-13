@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "onvif_port": 2020,
+  "profile_token": "profile_1",
+  "home_preset_token": "1",
+  "home_preset_name": "babycare_crib",
+  "auto_recenter": true,
+  "recenter_cooldown_s": 60.0,
+  "go2rtc_config": "/etc/babycare/go2rtc.yaml",
+  "ref_frame_path": "/var/lib/babycare/camera-ref.jpg",
+  "shift_status_path": "/run/babycare/camera-shift.json",
+  "note": "TP-LINK IPC ONVIF PTZ guard: auto-recenter to preset 1 on sustained camera drift."
+}

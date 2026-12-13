@@ -1,0 +1,4 @@
+# Allow unprivileged babycare portal user to invoke ONLY the whitelisted
+# Babycare Wi-Fi provisioning helper (no arbitrary shell commands).
+# Install to: /etc/sudoers.d/babycare-wifi (chmod 0440)
+babycare ALL=(root) NOPASSWD: /opt/babycare/venv/bin/python3 -m babycare.wifi_manager *

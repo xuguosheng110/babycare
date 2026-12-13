@@ -1,0 +1,12 @@
+{
+  "source": "rtsp",
+  "device_id": "ipc-camera",
+  "storage_root": "/mnt/data/babycare",
+  "required_mount": "/mnt/data",
+  "rtsp_env": "BABYCARE_RTSP_URI",
+  "segment_seconds": 60,
+  "storage_uuid": "",
+  "rtsp_audio_codec": "copy",
+  "rtsp_credentials_file": "",
+  "rtsp_path": "/stream1"
+}

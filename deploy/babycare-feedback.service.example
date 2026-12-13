@@ -1,0 +1,17 @@
+[Unit]
+Description=babycare colleague feedback UI (LAN)
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.feedback_ui --db /var/lib/babycare/feedback.sqlite --data-root /var/lib/babycare --bundle-dir /var/lib/babycare/diag --bind 0.0.0.0 --port 8099
+Restart=on-failure
+RestartSec=3
+User=babycare
+Group=babycare
+StateDirectory=babycare
+StateDirectoryMode=0750
+
+[Install]
+WantedBy=multi-user.target

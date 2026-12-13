@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant I as X5采集与分流
+    participant R as 高画质录像
+    participant A as 连续音频检测
+    participant V as 视觉3至5fps
+    participant E as 独立事件候选
+    participant F as 可选对齐融合
+    Note over I,F: 三路持续并行；无需哭声唤醒视觉
+    par 高画质留存
+        I->>R: IPC主码流或USB编码支路
+        R->>R: 验证期完整保存；禁止静止删除
+    and 音频独立检测
+        I->>A: 连续音轨、时间戳与质量
+        A->>E: 音频候选；不等待视觉
+    and 视觉独立检测
+        I->>V: IPC子码流或USB降采样
+        V->>E: 静音运动、在场及离开返回候选
+    end
+    A-->>F: 音频证据
+    V-->>F: 视觉证据
+    F-->>E: 可选联合证据；不阻塞独立候选
+    Note over V,E: 镜头移动、遮挡、断流均为unknown
+    Note over R,E: 后期保留音频或视觉事件及前后10秒；策略验收后才清理
+    Note over I,F: X5为当前主线；YOLO26M；实时集成与事件质量尚待验收

@@ -1,0 +1,211 @@
+[
+  {
+    "file": "yamnet.tflite",
+    "url": "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/latest/yamnet.tflite",
+    "sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+    "group": "baseline",
+    "license_note": "Upstream terms; Ultralytics models AGPL-3.0 / Enterprise. No weights redistributed."
+  },
+  {
+    "file": "yamnet_labels.txt",
+    "url": "https://storage.googleapis.com/mediapipe-tasks/audio_classifier/yamnet_label_list.txt",
+    "sha256": "8e1267a120c1932b7273c0d0e0c5529edbb9a35512b437b1c8982baa59047051",
+    "group": "baseline",
+    "license_note": "Upstream terms; Ultralytics models AGPL-3.0 / Enterprise. No weights redistributed."
+  },
+  {
+    "file": "speech_whistling2.wav",
+    "url": "https://storage.googleapis.com/audioset/speech_whistling2.wav",
+    "sha256": "1f9db96a719cbe6dd32073d05173d06e25e71050539552f2ea4a0a26e2197e33",
+    "group": "baseline",
+    "license_note": "Upstream terms; Ultralytics models AGPL-3.0 / Enterprise. No weights redistributed."
+  },
+  {
+    "file": "bus.jpg",
+    "url": "https://raw.githubusercontent.com/ultralytics/assets/main/im/bus.jpg",
+    "sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+    "group": "baseline",
+    "license_note": "Upstream terms; Ultralytics models AGPL-3.0 / Enterprise. No weights redistributed."
+  },
+  {
+    "file": "yolo26n.pt",
+    "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+    "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+    "group": "baseline",
+    "license_note": "Upstream terms; Ultralytics models AGPL-3.0 / Enterprise. No weights redistributed."
+  },
+  {
+    "file": "yolo26s.pt",
+    "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+    "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "group": "baseline",
+    "license_note": "Upstream terms; Ultralytics models AGPL-3.0 / Enterprise. No weights redistributed."
+  },
+  {
+    "file": "yolo26m.pt",
+    "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt",
+    "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "group": "baseline",
+    "license_note": "Upstream terms; Ultralytics models AGPL-3.0 / Enterprise. No weights redistributed."
+  },
+  {
+    "file": "1-187207-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-187207-A-20.wav",
+    "sha256": "ddf5bf45f73bc73d1838bf0cb6af530584f324aef513112ee15c210e83ecbd6b",
+    "group": "research_audio",
+    "category": "crying_baby",
+    "src_file": "187207",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-211527-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-211527-A-20.wav",
+    "sha256": "3cbcd59a0db21f0ed8c252c74ea1bc193117d2c13ed99821885c46c564010b3e",
+    "group": "research_audio",
+    "category": "crying_baby",
+    "src_file": "211527",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-22694-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-22694-A-20.wav",
+    "sha256": "e97893bf8a391f769576ee70497ba51640d3bc646cbf20e719f6d22cc033b2e3",
+    "group": "research_audio",
+    "category": "crying_baby",
+    "src_file": "22694",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-60997-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-60997-A-20.wav",
+    "sha256": "6e225fdade2a26e8477eab8f3d9058537cd919de78fd1a2dcb029dcc014ce744",
+    "group": "research_audio",
+    "category": "crying_baby",
+    "src_file": "60997",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "2-107351-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/2-107351-A-20.wav",
+    "sha256": "f89a24c9494eab238d80013b9409e6da4058b8097c665a789e48de1aef1bcef5",
+    "group": "research_audio",
+    "category": "crying_baby",
+    "src_file": "107351",
+    "fold": "2",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "2-151079-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/2-151079-A-20.wav",
+    "sha256": "8a13243f77b12668061f6fb18e820d8398c75d35eca09f9640efdd9df6703499",
+    "group": "research_audio",
+    "category": "crying_baby",
+    "src_file": "151079",
+    "fold": "2",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "2-50665-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/2-50665-A-20.wav",
+    "sha256": "8179d295f531f165ee89e92c3fb9f496ca6e13cff1fae3bb76067ee84da49078",
+    "group": "research_audio",
+    "category": "crying_baby",
+    "src_file": "50665",
+    "fold": "2",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "2-50666-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/2-50666-A-20.wav",
+    "sha256": "1f15be2b6c7bc156ccb5174b205b03eace593d728ea227a889ecd17375d4f5ea",
+    "group": "research_audio",
+    "category": "crying_baby",
+    "src_file": "50666",
+    "fold": "2",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-34094-A-5.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-34094-A-5.wav",
+    "sha256": "ceddf296bcdda3996d35d3f4c292c338050bcb4c5a05a96ca22a69d33e33e4de",
+    "group": "research_audio",
+    "category": "cat",
+    "src_file": "34094",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-100032-A-0.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-100032-A-0.wav",
+    "sha256": "f40a849a2375c8c63312a73dd2dd6c74007301fcc21b4be2ece29a642831e3d8",
+    "group": "research_audio",
+    "category": "dog",
+    "src_file": "100032",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-1791-A-26.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-1791-A-26.wav",
+    "sha256": "dc6cd665f3d20eed6089d9593a2b776104d8671c57ce6c48e6be030c75a53643",
+    "group": "research_audio",
+    "category": "laughing",
+    "src_file": "1791",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-19111-A-24.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-19111-A-24.wav",
+    "sha256": "ab2afe6d0ee0de5edc1f0107448077919c6ac94dcf59243497e6fcb333685438",
+    "group": "research_audio",
+    "category": "coughing",
+    "src_file": "19111",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-26143-A-21.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-26143-A-21.wav",
+    "sha256": "8e32762c8c48e5414dbecc2979833748cb838ba476bac75d2a512262ef842eb0",
+    "group": "research_audio",
+    "category": "sneezing",
+    "src_file": "26143",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-18631-A-23.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-18631-A-23.wav",
+    "sha256": "cdbd39617f2955d86ec18a4032ecd9090369c23f3d8c6d650f62e9e1ee19ea6a",
+    "group": "research_audio",
+    "category": "breathing",
+    "src_file": "18631",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-20545-A-28.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-20545-A-28.wav",
+    "sha256": "417d56b2057b5e2b4e73eeffbef13a333e788fce95e9622ddad47e1867886c27",
+    "group": "research_audio",
+    "category": "snoring",
+    "src_file": "20545",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  },
+  {
+    "file": "1-13613-A-37.wav",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-13613-A-37.wav",
+    "sha256": "2e28b25e14611723cdcc0becfa36468a8d0329a0c141e4f1d894bd6bb5773f34",
+    "group": "research_audio",
+    "category": "clock_alarm",
+    "src_file": "13613",
+    "fold": "1",
+    "license_note": "ESC-50 CC BY-NC; research smoke test only, not product training. Retain source attribution from ESC-50 metadata."
+  }
+]

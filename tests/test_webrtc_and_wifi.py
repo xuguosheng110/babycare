@@ -1,0 +1,189 @@
+"""Unit tests for WebRTC/fMP4 proxy, offline Wi-Fi AP fallback, and babycare doctor."""
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
+import json
+import os
+import tempfile
+import threading
+import unittest
+import urllib.request
+
+from babycare import doctor, wifi_manager
+from babycare.portal_v2 import PortalApp, make_handler
+
+
+class _FakeGo2RtcHandler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        if self.path.startswith('/api/stream.mp4'):
+            body = b'\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isomFAKEFMP4'
+            self.send_response(200)
+            self.send_header('Content-Type', 'video/mp4; codecs="avc1.640029"')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        else:
+            self.send_response(404)
+            self.end_headers()
+
+    def do_POST(self):
+        if self.path.startswith('/api/webrtc'):
+            ln = int(self.headers.get('Content-Length') or 0)
+            _ = self.rfile.read(ln)
+            ans = b'v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=go2rtc\r\n'
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/sdp')
+            self.send_header('Content-Length', str(len(ans)))
+            self.end_headers()
+            self.wfile.write(ans)
+        else:
+            self.send_response(404)
+            self.end_headers()
+
+
+class WebRtcAndWifiTests(unittest.TestCase):
+    def test_portal_proxies_webrtc_and_fmp4_and_serves_wifi_page(self):
+        upstream = HTTPServer(('127.0.0.1', 0), _FakeGo2RtcHandler)
+        uport = upstream.server_address[1]
+        ut = threading.Thread(target=upstream.serve_forever, daemon=True)
+        ut.start()
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                app = PortalApp(
+                    os.path.join(d, 'data'),
+                    run_dir=os.path.join(d, 'run'),
+                    etc_dir=os.path.join(d, 'etc'),
+                    go2rtc_url=f'http://127.0.0.1:{uport}/api/frame.jpeg?src=ipc_sub',
+                )
+                srv = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(app))
+                port = srv.server_address[1]
+                t = threading.Thread(target=srv.serve_forever, daemon=True)
+                t.start()
+                try:
+                    # 1. WebRTC SDP signaling proxy
+                    req = urllib.request.Request(
+                        f'http://127.0.0.1:{port}/api/webrtc?src=ipc_sub',
+                        data=b'v=0\r\ns=offer\r\n',
+                        headers={'Content-Type': 'application/sdp'},
+                        method='POST',
+                    )
+                    with urllib.request.urlopen(req, timeout=5) as r:
+                        self.assertEqual(r.status, 200)
+                        sdp = r.read().decode('utf-8')
+                        self.assertIn('s=go2rtc', sdp)
+
+                    # 2. Zero-transcode fMP4 passthrough proxy
+                    with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/stream/mp4?src=ipc_sub', timeout=5) as r:
+                        self.assertEqual(r.status, 200)
+                        self.assertIn('video/mp4', r.headers.get('Content-Type', ''))
+                        self.assertIn(b'ftypmp42', r.read())
+
+                    # 3. Offline Wi-Fi provisioning HTML & status API
+                    with urllib.request.urlopen(f'http://127.0.0.1:{port}/wifi', timeout=5) as r:
+                        self.assertEqual(r.status, 200)
+                        self.assertIn('Babycare 离线配网', r.read().decode('utf-8'))
+                    with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/wifi/status', timeout=5) as r:
+                        st = json.loads(r.read())
+                        self.assertIn('ap_ssid', st)
+                finally:
+                    app.live_hub.close()
+                    srv.shutdown()
+                    srv.server_close()
+        finally:
+            upstream.shutdown()
+            upstream.server_close()
+
+    def test_wifi_connect_failure_auto_rolls_back_to_ap_and_watchdog_triggers(self):
+        state = {'ap': False, 'online': False, 'ip': ''}
+
+        def fake_runner(cmd, timeout=15.0):
+            if cmd[:4] == ['nmcli', '-t', '-f', 'DEVICE,TYPE,STATE,CONNECTION']:
+                if state['ap']:
+                    return 0, 'wlan0:wifi:connected:babycare-ap\n', ''
+                if state['online']:
+                    return 0, 'wlan0:wifi:connected:HomeWiFi\n', ''
+                return 0, 'wlan0:wifi:disconnected:\n', ''
+            if cmd[:4] == ['nmcli', '-t', '-f', 'IP4.ADDRESS']:
+                ip = '10.42.0.1/24' if state['ap'] else (state['ip'] + '/24' if state['ip'] else '')
+                return 0, f'IP4.ADDRESS[1]:{ip}\n' if ip else '', ''
+            if cmd[:4] == ['nmcli', '-t', '-f', 'ACTIVE,SSID']:
+                return 0, 'yes:HomeWiFi\n' if state['online'] else '', ''
+            if cmd[:4] == ['nmcli', '-t', '-f', 'SSID,SIGNAL,SECURITY,IN-USE']:
+                return 0, 'HomeWiFi:92:WPA2:*\nMaternity_5G:75:WPA2: \nHomeWiFi:60:WPA2: \n', ''
+            if cmd[:3] == ['nmcli', 'con', 'add']:
+                return 0, 'added', ''
+            if cmd[:4] == ['nmcli', '--wait', '15', 'con'] and 'up' in cmd:
+                state['ap'] = True
+                return 0, 'up', ''
+            if cmd[:3] == ['nmcli', 'con', 'down']:
+                state['ap'] = False
+                return 0, 'down', ''
+            if 'connect' in cmd and 'BadWiFi' in cmd:
+                return 4, '', 'Secrets were required, but not provided'
+            if 'connect' in cmd and 'HomeWiFi' in cmd:
+                state['online'] = True
+                state['ip'] = '192.168.1.100'
+                return 0, 'connected', ''
+            return 0, '', ''
+
+        cfg = {'enabled': True, 'iface': 'wlan0', 'ap_conn_name': 'babycare-ap',
+               'ap_ssid': 'Babycare-Setup-TEST', 'ap_password': 'babycare88',
+               'ap_ip': '10.42.0.1', 'offline_trigger_s': 90.0, 'portal_port': 8088}
+
+        # 1. Scan deduplicates HomeWiFi keeping highest signal (92)
+        sc = wifi_manager.scan_wifi(cfg=cfg, runner=fake_runner)
+        self.assertTrue(sc['ok'])
+        self.assertEqual([n['ssid'] for n in sc['networks']], ['HomeWiFi', 'Maternity_5G'])
+        self.assertEqual(sc['networks'][0]['signal'], 92)
+
+        # 2. Watchdog respects 90s grace period then automatically raises AP
+        with tempfile.TemporaryDirectory() as d:
+            wd = wifi_manager.OfflineAPWatchdog(cfg=cfg, runner=fake_runner, status_path=os.path.join(d, 'w.json'))
+            self.assertEqual(wd.tick(now=100.0)['action'], 'offline_grace')
+            self.assertEqual(wd.tick(now=150.0)['action'], 'offline_grace')
+            r_ap = wd.tick(now=195.0)
+            self.assertEqual(r_ap['action'], 'started_ap')
+            self.assertTrue(r_ap['status']['ap_active'])
+
+        # 3. Wrong Wi-Fi password automatically rolls back to AP mode
+        fail_res = wifi_manager.connect_wifi('BadWiFi', 'wrongpass', cfg=cfg, fallback_ap=True, runner=fake_runner)
+        self.assertFalse(fail_res['ok'])
+        self.assertTrue(fail_res['rolled_back_to_ap'])
+        self.assertTrue(state['ap'])
+
+        # 4. Valid Wi-Fi connects cleanly and exits AP mode
+        ok_res = wifi_manager.connect_wifi('HomeWiFi', 'goodpass', cfg=cfg, fallback_ap=True, runner=fake_runner)
+        self.assertTrue(ok_res['ok'])
+        self.assertEqual(ok_res['status']['ip'], '192.168.1.100')
+        self.assertFalse(state['ap'])
+
+    def test_doctor_runs_cleanly_on_any_host(self):
+        with tempfile.TemporaryDirectory() as d:
+            rep = doctor.run_doctor(data_root=d, etc_dir=d, run_dir=d, go2rtc_api='http://127.0.0.1:1/none')
+            self.assertIn('checks', rep)
+            self.assertIn('urls', rep)
+            txt = doctor.format_report(rep)
+            self.assertIn('Babycare Edge Doctor', txt)
+
+    def test_wifi_unix_rpc_roundtrip(self):
+        import socket as _sock
+        if not hasattr(_sock, 'AF_UNIX'):
+            self.skipTest('AF_UNIX unavailable')
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, 'wifi.sock')
+            cfg = {'enabled': True, 'iface': 'wlan0', 'ap_conn_name': 'babycare-ap',
+                   'ap_ssid': 'Babycare-Setup-RPC', 'ap_password': 'babycare88',
+                   'ap_ip': '10.42.0.1', 'offline_trigger_s': 90.0, 'portal_port': 8088}
+            fake = lambda cmd, timeout=15.0: (0, 'HomeNet:88:WPA2:*\n', '') if 'list' in cmd else (0, '', '')
+            srv = wifi_manager.start_rpc_server(cfg=cfg, sock_path=sp, runner=fake)
+            try:
+                res = wifi_manager.rpc_call({'cmd': 'scan'}, sock_path=sp, timeout=5.0)
+                self.assertTrue(res['ok'])
+                self.assertEqual(res['networks'][0]['ssid'], 'HomeNet')
+            finally:
+                srv.close()
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,103 @@
+{
+  "date": "2026-10-12",
+  "samples": [
+    {
+      "mode": "finalized_segment_replay",
+      "seconds_requested": 10.0,
+      "visual_fps": 3,
+      "tracks": {
+        "audio": {
+          "status": "decoded",
+          "reason": "bounded_replay_input",
+          "exit_code": 0,
+          "error_bytes": 0,
+          "frames": 469,
+          "duration_units": 160009,
+          "timebase": "1/16000",
+          "first_pts_s": 0.007,
+          "last_end_pts_s": 10.007,
+          "gap_count_over_1ms": 77,
+          "overlap_count_over_1ms": 67,
+          "max_gap_s": 0.003,
+          "max_overlap_s": 0.00275,
+          "timing_status": "discontinuous",
+          "elapsed_s": 0.483903
+        },
+        "visual": {
+          "status": "decoded",
+          "reason": "bounded_replay_input",
+          "exit_code": 0,
+          "error_bytes": 0,
+          "frames": 30,
+          "duration_units": 30,
+          "timebase": "1/3",
+          "first_pts_s": 0.0,
+          "last_end_pts_s": 10.0,
+          "gap_count_over_1ms": 0,
+          "overlap_count_over_1ms": 0,
+          "max_gap_s": 0.0,
+          "max_overlap_s": 0.0,
+          "timing_status": "resampled_grid_not_source_timing",
+          "elapsed_s": 2.353571
+        }
+      },
+      "source_unchanged": true,
+      "elapsed_s": 2.356201,
+      "clock_mapping_valid": false,
+      "inference_enabled": false,
+      "recording_control_enabled": false,
+      "semantic_quality_validated": false,
+      "code_sha256": "0c67ab2a93e3265954b641664a27bf2b1de2063583ae851a97475c669484041a",
+      "finalized_segments": 2721
+    },
+    {
+      "mode": "finalized_segment_replay",
+      "seconds_requested": 10.0,
+      "visual_fps": 5,
+      "tracks": {
+        "audio": {
+          "status": "decoded",
+          "reason": "bounded_replay_input",
+          "exit_code": 0,
+          "error_bytes": 0,
+          "frames": 469,
+          "duration_units": 160009,
+          "timebase": "1/16000",
+          "first_pts_s": 0.007,
+          "last_end_pts_s": 10.007,
+          "gap_count_over_1ms": 77,
+          "overlap_count_over_1ms": 67,
+          "max_gap_s": 0.003,
+          "max_overlap_s": 0.00275,
+          "timing_status": "discontinuous",
+          "elapsed_s": 0.472997
+        },
+        "visual": {
+          "status": "decoded",
+          "reason": "bounded_replay_input",
+          "exit_code": 0,
+          "error_bytes": 0,
+          "frames": 50,
+          "duration_units": 50,
+          "timebase": "1/5",
+          "first_pts_s": 0.0,
+          "last_end_pts_s": 10.0,
+          "gap_count_over_1ms": 0,
+          "overlap_count_over_1ms": 0,
+          "max_gap_s": 0.0,
+          "max_overlap_s": 0.0,
+          "timing_status": "resampled_grid_not_source_timing",
+          "elapsed_s": 3.09553
+        }
+      },
+      "source_unchanged": true,
+      "elapsed_s": 3.097763,
+      "clock_mapping_valid": false,
+      "inference_enabled": false,
+      "recording_control_enabled": false,
+      "semantic_quality_validated": false,
+      "code_sha256": "0c67ab2a93e3265954b641664a27bf2b1de2063583ae851a97475c669484041a",
+      "finalized_segments": 2721
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=Babycare 3.5inch SPI Touchscreen Kiosk Dashboard (480x320)
+After=display-manager.service rdk-lcd35f.service babycare-portal.service
+Wants=rdk-lcd35f.service babycare-portal.service
+
+[Service]
+Type=simple
+User=sunrise
+Environment=DISPLAY=:0
+Environment=HOME=/home/sunrise
+Environment=XAUTHORITY=/home/sunrise/.Xauthority
+ExecStartPre=/bin/sleep 2
+ExecStart=/usr/bin/python3 /opt/rdk-lcd35f/kiosk_app.py --url http://127.0.0.1:8088/kiosk
+Restart=on-failure
+RestartSec=5
+Nice=5
+
+[Install]
+WantedBy=graphical.target

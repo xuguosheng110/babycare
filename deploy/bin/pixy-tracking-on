@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# Enable EMEET PIXY auto-tracking via vendor HID (report id 0x09).
+# Unofficial reverse-engineered protocol (see deploy/pixy-tracking.md).
+# Idempotent: queries current mode first; only writes when not already tracking.
+set -euo pipefail
+
+VID=328f
+PID=00c0
+REPORT_LEN=32
+# MODE=3 is reported for ~30s+ while the camera boots after re-enumeration
+# (10-28 10:28: 8 tries over 40s all MODE=3) — retry ~75s (stay under systemd oneshot 90s start timeout).
+RETRIES="${PIXY_TRACKING_RETRIES:-22}"
+DELAY_S="${PIXY_TRACKING_DELAY_S:-1.5}"
+LOG_TAG=pixy-tracking-on
+
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a /var/log/babycare-pixy-tracking.log >&2 || printf '%s %s\n' "$(date '+%F %T')" "$*" >&2; }
+logger_msg() { command -v logger >/dev/null && logger -t "$LOG_TAG" "$*" || true; }
+
+find_hidraw() {
+  local d name
+  for d in /dev/hidraw*; do
+    [[ -e "$d" ]] || continue
+    name=$(cat "/sys/class/hidraw/$(basename "$d")/device/uevent" 2>/dev/null | sed -n 's/^HID_NAME=//p' || true)
+    if [[ "$name" == *"EMEET"*"PIXY"* ]] || [[ "$name" == *"PIXY"* ]]; then
+      # Confirm VID/PID via udev if possible
+      if udevadm info -q property -n "$d" 2>/dev/null | grep -qi "ID_VENDOR_ID=${VID}"; then
+        echo "$d"; return 0
+      fi
+      # Fallback: path contains 328F:00C0
+      if readlink -f "/sys/class/hidraw/$(basename "$d")" 2>/dev/null | grep -qi "${VID^^}:${PID^^}\|${VID}:${PID}"; then
+        echo "$d"; return 0
+      fi
+      # Name match alone as last resort
+      echo "$d"; return 0
+    fi
+  done
+  return 1
+}
+
+# Python: open hidraw, drain, query/set mode. Args: device [force-set]
+# Exit 0 on success; prints MODE=<n> to stdout.
+python_hid() {
+  local dev="$1" force="${2:-0}"
+  PIXY_DEV="$dev" PIXY_FORCE="$force" python3 - <<'PY'
+import os, select, sys, time
+dev = os.environ["PIXY_DEV"]
+force = os.environ.get("PIXY_FORCE", "0") == "1"
+
+def report(*b):
+    data = bytes(b)
+    return data + bytes(32 - len(data))
+
+fd = os.open(dev, os.O_RDWR | os.O_NONBLOCK)
+
+def drain(timeout=0.05):
+    while select.select([fd], [], [], timeout)[0]:
+        try:
+            os.read(fd, 64)
+        except OSError:
+            break
+
+def write_rep(*b):
+    n = os.write(fd, report(*b))
+    if n != 32:
+        raise OSError(f"short write {n}")
+
+def read_match(group, cmd_hi, cmd_lo, timeout=1.0):
+    end = time.time() + timeout
+    while time.time() < end:
+        if not select.select([fd], [], [], 0.1)[0]:
+            continue
+        data = os.read(fd, 64)
+        if len(data) < 9 or data[0] != 0x09:
+            continue
+        # reply group may have high bits set (0x41/0x61); mask 0x1f
+        if (data[1] & 0x1F) != group:
+            continue
+        if data[2] != cmd_hi or data[3] != cmd_lo:
+            continue
+        return data
+    return None
+
+drain()
+# Query current mode: 09 01 01 01
+write_rep(0x09, 0x01, 0x01, 0x01)
+reply = read_match(0x01, 0x01, 0x01, timeout=1.0)
+if reply is None:
+    print("MODE=?", flush=True)
+    os.close(fd)
+    sys.exit(2)
+mode = reply[8]
+print(f"MODE={mode}", flush=True)
+if mode == 0x01 and not force:
+    os.close(fd)
+    sys.exit(0)
+# SET tracking: 09 01 01 00 00 01 00 01 01 then commit query
+write_rep(0x09, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x01)
+time.sleep(0.2)
+drain(0.05)
+write_rep(0x09, 0x01, 0x01, 0x01)
+reply2 = read_match(0x01, 0x01, 0x01, timeout=1.0)
+os.close(fd)
+if reply2 is None:
+    sys.exit(3)
+mode2 = reply2[8]
+print(f"MODE_AFTER={mode2}", flush=True)
+sys.exit(0 if mode2 == 0x01 else 4)
+PY
+}
+
+sleep_f() {
+  # bash sleep accepts fractions
+  sleep "$1" || true
+}
+
+main() {
+  local i hid out rc
+  sleep_f "$DELAY_S"
+  for ((i=1; i<=RETRIES; i++)); do
+    if ! hid=$(find_hidraw); then
+      log "attempt $i/$RETRIES: PIXY hidraw not found"
+      logger_msg "hidraw not found ($i/$RETRIES)"
+      sleep_f 1
+      continue
+    fi
+    if [[ ! -w "$hid" ]]; then
+      log "attempt $i/$RETRIES: $hid not writable"
+      sleep_f 1
+      continue
+    fi
+    out=$(python_hid "$hid" 0 2>/tmp/pixy-tracking-on.err) || rc=$?
+    rc=${rc:-0}
+    if [[ $rc -eq 0 ]]; then
+      out=$(echo $out)
+      if [[ "$out" == *MODE_AFTER=* ]]; then
+        # Camera had dropped tracking (MODE!=1) and we re-enabled it.
+        log "WARNING tracking was off, re-enabled $hid $out"
+        logger_msg "WARNING tracking was off, re-enabled $hid $out"
+      else
+        log "ok $hid $out"
+        logger_msg "ok $hid $out"
+      fi
+      return 0
+    fi
+    log "attempt $i/$RETRIES: $hid failed rc=$rc out=$out err=$(tr '\n' ' ' </tmp/pixy-tracking-on.err 2>/dev/null || true)"
+    logger_msg "fail $hid rc=$rc ($i/$RETRIES)"
+    unset rc
+    sleep_f "${PIXY_TRACKING_RETRY_S:-2}"
+  done
+  log "FAILED after $RETRIES attempts"
+  logger_msg "FAILED after $RETRIES attempts"
+  return 1
+}
+
+main "$@"

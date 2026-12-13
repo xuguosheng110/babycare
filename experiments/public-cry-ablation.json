@@ -1,0 +1,73 @@
+{
+  "kind": "development_set_exploration",
+  "results": [
+    {
+      "rule": "baseline",
+      "threshold": 0.5,
+      "positive_candidates": [
+        "1-22694-A-20.wav",
+        "1-60997-A-20.wav",
+        "2-107351-A-20.wav",
+        "2-151079-A-20.wav",
+        "2-50665-A-20.wav",
+        "2-50666-A-20.wav"
+      ],
+      "negative_candidates": []
+    },
+    {
+      "rule": "baby_0.3",
+      "threshold": 0.3,
+      "positive_candidates": [
+        "1-22694-A-20.wav",
+        "1-60997-A-20.wav",
+        "2-107351-A-20.wav",
+        "2-151079-A-20.wav",
+        "2-50665-A-20.wav",
+        "2-50666-A-20.wav"
+      ],
+      "negative_candidates": []
+    },
+    {
+      "rule": "baby_0.2",
+      "threshold": 0.2,
+      "positive_candidates": [
+        "1-211527-A-20.wav",
+        "1-22694-A-20.wav",
+        "1-60997-A-20.wav",
+        "2-107351-A-20.wav",
+        "2-151079-A-20.wav",
+        "2-50665-A-20.wav",
+        "2-50666-A-20.wav"
+      ],
+      "negative_candidates": []
+    },
+    {
+      "rule": "broad_0.3",
+      "threshold": 0.3,
+      "positive_candidates": [
+        "1-211527-A-20.wav",
+        "1-22694-A-20.wav",
+        "1-60997-A-20.wav",
+        "2-107351-A-20.wav",
+        "2-151079-A-20.wav",
+        "2-50665-A-20.wav",
+        "2-50666-A-20.wav"
+      ],
+      "negative_candidates": []
+    },
+    {
+      "rule": "broad_0.1",
+      "threshold": 0.1,
+      "positive_candidates": [
+        "1-211527-A-20.wav",
+        "1-22694-A-20.wav",
+        "1-60997-A-20.wav",
+        "2-107351-A-20.wav",
+        "2-151079-A-20.wav",
+        "2-50665-A-20.wav",
+        "2-50666-A-20.wav"
+      ],
+      "negative_candidates": []
+    }
+  ]
+}

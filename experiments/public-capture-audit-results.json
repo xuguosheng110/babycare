@@ -1,0 +1,40 @@
+{
+  "segments": 592,
+  "last_finalized_end_s": 35520.153,
+  "metadata_union_s": 35520.132999999994,
+  "gap_tolerance_s": 0.1,
+  "gaps": [],
+  "overlaps": [],
+  "decoded_coverage_validated": false,
+  "wall_clock_coverage_validated": false,
+  "ignored_tail_bytes": 0,
+  "nonempty_files": 592,
+  "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+  "code_sha256": {
+    "audit_continuous.py": "c032c01eb45d935b78349a2571b0f6ed6c01adf920401f3c0d99a5fb49ecdc6e",
+    "cpu_baseline.py": "8a90e910b9892110495dd5b0dc96eb14c57ae6543a27cf449452792b99e429dd",
+    "timeline.py": "a15a8894a45ebe77f48568bcf1154b0a7f1ee15237cbe40198f6d01bd6abe659"
+  },
+  "semantic_audio_quality_validated": false,
+  "event_detection_enabled": false,
+  "audio_samples": [
+    {
+      "sampled_audio_seconds": 29.872,
+      "inference_windows": 61
+    },
+    {
+      "sampled_audio_seconds": 29.952,
+      "inference_windows": 61
+    },
+    {
+      "sampled_audio_seconds": 30.0,
+      "inference_windows": 61
+    }
+  ],
+  "test_suite": {
+    "tests_run": 51,
+    "passed": 49,
+    "skipped_optional_ml": 2,
+    "new_timeline_checks": 4
+  }
+}

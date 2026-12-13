@@ -1,0 +1,21 @@
+[Unit]
+Description=Babycare 2.0 Parent Daily Hub & Growth Analytics Portal (LAN :8088)
+After=network-online.target babycare-gate.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.portal_v2 --host 0.0.0.0 --port 8088 --data-root /mnt/babycare-data/babycare/gate-clips --run-dir /run/babycare --etc-dir /etc/babycare
+Restart=always
+RestartSec=3
+Nice=5
+User=babycare
+Group=babycare
+SupplementaryGroups=systemd-journal
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

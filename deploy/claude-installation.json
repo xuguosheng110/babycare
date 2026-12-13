@@ -1,0 +1,10 @@
+{
+  "claude_version": "2.1.293",
+  "package": "@anthropic-ai/claude-code-linux-arm64",
+  "source": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.293.tgz",
+  "npm_integrity": "sha512-cTtIjy1TR2/E4jzh8jEPwkd7MoJTaCVRItsLQtVUKf/2DZSDLnA1x5G9WzwkgNQgmJHntbOrd1YSetjmZMV9og==",
+  "binary_sha256": "a43629e888f0a7d96c5e8de62abf44852433a7ff2481574688db3e5b6399491f",
+  "model": "qwen3.8-max",
+  "endpoint": "https://dashscope.aliyuncs.com/apps/anthropic",
+  "billing": "Alibaba pay-as-you-go; Claude cost estimates not authoritative"
+}

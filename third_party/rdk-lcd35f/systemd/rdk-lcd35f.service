@@ -1,0 +1,23 @@
+[Unit]
+Description=Waveshare 3.5inch RPi LCD (F) desktop mirror on RDK X5
+After=display-manager.service
+
+[Service]
+Type=simple
+User=sunrise
+Environment=DISPLAY=:0
+Environment=HOME=/home/sunrise
+EnvironmentFile=-/etc/default/rdk-lcd35f
+ExecStartPre=-/opt/rdk-lcd35f/rdk-screen35f auto
+ExecStart=/opt/rdk-lcd35f/rdk-lcd35f
+ExecReload=/bin/kill -USR1 $MAINPID
+Restart=always
+RestartSec=4
+Nice=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+LimitCORE=0
+
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,29 @@
+[Unit]
+Description=Babycare admin panel (LAN, port 8090): faces, params, bed ROI, camera source
+After=network-online.target babycare-go2rtc.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+# Bound to the LAN IP only; handler also rejects non-private client IPs.
+# Runs as root: it edits /etc/babycare/*.json and (after a second confirmation
+# in the UI) restarts babycare-gate / babycare-go2rtc.
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.panel.server --host 0.0.0.0 --port 8090 --etc /etc/babycare --secret /etc/babycare/panel.secret --backup-dir /var/lib/babycare/panel/backups --allow-actions
+Restart=on-failure
+RestartSec=5
+Nice=10
+CPUQuota=50%
+MemoryMax=256M
+TasksMax=32
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/etc/babycare /var/lib/babycare
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

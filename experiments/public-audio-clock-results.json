@@ -1,0 +1,160 @@
+{
+  "old": {
+    "status": "observed",
+    "reason": "bounded_packet_sample_comparison",
+    "seconds_requested": 10,
+    "root_cause_known": false,
+    "clock_mapping_valid": false,
+    "inference_enabled": false,
+    "recording_control_enabled": false,
+    "probe_exit": 0,
+    "error_bytes": 0,
+    "codec": "aac",
+    "sample_rate": 48000,
+    "timebase": "1/48000",
+    "packets": 469,
+    "decoded_frames": 469,
+    "decoded_samples": 480256,
+    "frame_pts_fields": {
+      "pkt_pts": 469
+    },
+    "packet_timing": {
+      "gap_count_over_1ms": 0,
+      "overlap_count_over_1ms": 0,
+      "max_gap_s": 0.0,
+      "max_overlap_s": 0.0
+    },
+    "decoded_timing": {
+      "gap_count_over_1ms": 78,
+      "overlap_count_over_1ms": 68,
+      "max_gap_s": 0.0030208333333333333,
+      "max_overlap_s": 0.0027083333333333334
+    },
+    "alignment": {
+      "paired_frames": 469,
+      "unmatched_frames": 0,
+      "ambiguous_frames": 0,
+      "unmatched_packets": 0
+    },
+    "boundary_or_side_data_excluded": 2,
+    "interior": {
+      "pairs": 467,
+      "duration_mismatch_over_1ms": 145,
+      "corroborated_discontinuities": 145,
+      "max_duration_error_s": 0.0030208333333333333
+    },
+    "location": "encoded_timeline",
+    "source_unchanged": true,
+    "code_sha256": "bcb2b87b50d0fb1241ba0d165c210334ef73349f05695a482601f4cf8d5ed019",
+    "historical_sha256_matches": true
+  },
+  "latest": {
+    "status": "observed",
+    "reason": "bounded_packet_sample_comparison",
+    "seconds_requested": 10.0,
+    "root_cause_known": false,
+    "clock_mapping_valid": false,
+    "inference_enabled": false,
+    "recording_control_enabled": false,
+    "probe_exit": 0,
+    "error_bytes": 0,
+    "codec": "aac",
+    "sample_rate": 48000,
+    "timebase": "1/48000",
+    "packets": 469,
+    "decoded_frames": 469,
+    "decoded_samples": 480256,
+    "frame_pts_fields": {
+      "pkt_pts": 469
+    },
+    "packet_timing": {
+      "gap_count_over_1ms": 0,
+      "overlap_count_over_1ms": 0,
+      "max_gap_s": 0.0,
+      "max_overlap_s": 0.0
+    },
+    "decoded_timing": {
+      "gap_count_over_1ms": 74,
+      "overlap_count_over_1ms": 59,
+      "max_gap_s": 0.0028125,
+      "max_overlap_s": 0.0027916666666666667
+    },
+    "alignment": {
+      "paired_frames": 469,
+      "unmatched_frames": 0,
+      "ambiguous_frames": 0,
+      "unmatched_packets": 0
+    },
+    "boundary_or_side_data_excluded": 2,
+    "interior": {
+      "pairs": 467,
+      "duration_mismatch_over_1ms": 133,
+      "corroborated_discontinuities": 133,
+      "max_duration_error_s": 0.0028125
+    },
+    "location": "encoded_timeline",
+    "source_unchanged": true,
+    "code_sha256": "bcb2b87b50d0fb1241ba0d165c210334ef73349f05695a482601f4cf8d5ed019",
+    "finalized_segments": 6099
+  },
+  "latest_parallel": {
+    "mode": "finalized_segment_replay",
+    "seconds_requested": 10,
+    "visual_fps": 3,
+    "tracks": {
+      "audio": {
+        "status": "decoded",
+        "reason": "bounded_replay_input",
+        "exit_code": 0,
+        "error_bytes": 0,
+        "frames": 469,
+        "duration_units": 159946,
+        "timebase": "1/16000",
+        "first_pts_s": 0.01,
+        "last_end_pts_s": 10.01,
+        "gap_count_over_1ms": 74,
+        "overlap_count_over_1ms": 58,
+        "max_gap_s": 0.0028125,
+        "max_overlap_s": 0.0028125,
+        "audio_window_gate": {
+          "frames": 469,
+          "eligible_windows": 0,
+          "discontinuities": 132,
+          "discarded_pending_samples": 157680,
+          "pending_samples": 2266,
+          "max_abs_delta_samples": 45,
+          "window_samples": 15600,
+          "hop_samples": 7680,
+          "tolerance_samples": 16,
+          "inference_enabled": false,
+          "clock_mapping_valid": false
+        },
+        "timing_status": "discontinuous",
+        "elapsed_s": 0.477601
+      },
+      "visual": {
+        "status": "decoded",
+        "reason": "bounded_replay_input",
+        "exit_code": 0,
+        "error_bytes": 0,
+        "frames": 30,
+        "duration_units": 30,
+        "timebase": "1/3",
+        "first_pts_s": 0.0,
+        "last_end_pts_s": 10.0,
+        "gap_count_over_1ms": 0,
+        "overlap_count_over_1ms": 0,
+        "max_gap_s": 0.0,
+        "max_overlap_s": 0.0,
+        "timing_status": "resampled_grid_not_source_timing",
+        "elapsed_s": 2.273187
+      }
+    },
+    "source_unchanged": true,
+    "elapsed_s": 2.275342,
+    "clock_mapping_valid": false,
+    "inference_enabled": false,
+    "recording_control_enabled": false,
+    "semantic_quality_validated": false
+  }
+}

@@ -1,0 +1,21 @@
+[Unit]
+Description=Waveshare GT911 touchscreen on RDK X5
+After=rdk-lcd35f.service display-manager.service
+PartOf=rdk-lcd35f.service
+
+[Service]
+Type=simple
+Environment=DISPLAY=:0
+Environment=HOME=/home/sunrise
+EnvironmentFile=-/etc/default/rdk-lcd35f
+ExecStartPre=/sbin/modprobe uinput
+ExecStart=/opt/rdk-lcd35f/rdk-touch35f
+Restart=always
+RestartSec=4
+ProtectSystem=strict
+ProtectHome=read-only
+NoNewPrivileges=true
+LimitCORE=0
+
+[Install]
+WantedBy=rdk-lcd35f.service

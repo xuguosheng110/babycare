@@ -1,0 +1,6 @@
+{
+  "provider": "zhipu-glm",
+  "base_url": "https://open.bigmodel.cn/api/anthropic",
+  "model": "glm-5.3",
+  "api_key": "REPLACE_LOCALLY_DO_NOT_COMMIT"
+}

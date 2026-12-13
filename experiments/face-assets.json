@@ -1,0 +1,16 @@
+[
+  {
+    "file": "face_landmarker.task",
+    "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "group": "vision_probe",
+    "license_note": "Google MediaPipe model bundle v1; verify model terms before product redistribution"
+  },
+  {
+    "file": "business-person.png",
+    "url": "https://storage.googleapis.com/mediapipe-assets/business-person.png",
+    "sha256": "1f61cf0603cef77ffca4e24848ddf8290b5651d03b957e93b742c9ef963b5c11",
+    "group": "vision_probe",
+    "license_note": "Official tutorial sample attributed to Unsplash https://unsplash.com/photos/mt2fyrdXxzk; evaluation only, no image redistributed"
+  }
+]

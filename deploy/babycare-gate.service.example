@@ -1,0 +1,28 @@
+[Unit]
+Description=babycare multi-frame gate + recording spooler
+After=babycare-go2rtc.service babycare-audio.service
+Requires=babycare-go2rtc.service babycare-audio.service
+# Clips/sqlite/snapshots on the recording disk; do not start without the mount.
+RequiresMountsFor=/mnt/babycare-data
+
+[Service]
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+Environment=BABYCARE_AV_CONFIG=/etc/babycare/av.json
+# W1 gate output root on the recording disk (clips/ + snapshots/ + babycare.sqlite).
+# Path is literal: systemd does not expand Environment= into ExecStart argv.
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.gate.run --out /mnt/babycare-data/babycare/gate-clips --seconds 0 --video-dir /dev/shm/babycare/video --audio-dir /dev/shm/babycare/audio
+Restart=always
+RestartSec=5
+Nice=5
+User=babycare
+Group=babycare
+StateDirectory=babycare
+StateDirectoryMode=0750
+ExecStartPre=/bin/mkdir -p /dev/shm/babycare/video /dev/shm/babycare/audio
+ExecStartPre=/bin/chown babycare:babycare /dev/shm/babycare /dev/shm/babycare/video /dev/shm/babycare/audio
+# "+" = root: parent tree is 700 root; o+x allows babycare to traverse without listing.
+ExecStartPre=+/bin/bash -c 'chmod o+x /mnt/babycare-data/babycare; mkdir -p /mnt/babycare-data/babycare/gate-clips/clips /mnt/babycare-data/babycare/gate-clips/snapshots; chown -R babycare:babycare /mnt/babycare-data/babycare/gate-clips; chmod 0750 /mnt/babycare-data/babycare/gate-clips'
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+[Unit]
+Description=Babycare 2.1 Zero-Miss 24/7 Lossless Continuous Archive Recorder (10-min segments)
+After=network-online.target babycare-go2rtc.service
+Requires=babycare-go2rtc.service
+RequiresMountsFor=/mnt/babycare-data
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.continuous_recorder --rtsp rtsp://127.0.0.1:8554/ipc_main --out-dir /mnt/babycare-data/babycare/gate-clips/continuous --segment-s 600
+Restart=always
+RestartSec=5
+Nice=10
+User=babycare
+Group=babycare
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

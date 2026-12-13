@@ -1,0 +1,31 @@
+# babycare go2rtc config (v2 Home IPC mode).
+# Single RTSP relay owner for the fixed home IPC (e.g. 192.168.1.50).
+# API/RTSP are loopback-only; WebRTC :8555 is LAN-only.
+#
+# Deployment note:
+#   Copy to /etc/babycare/go2rtc.yaml (chmod 0600, chown babycare:babycare)
+#   and replace @IPC_USER@, @IPC_PASS@, @IPC_HOST@ with your local IPC credentials
+#   (never commit real credentials to Git).
+log:
+  level: info
+api:
+  listen: "127.0.0.1:1984"
+  origin: ""
+rtsp:
+  listen: "127.0.0.1:8554"
+webrtc:
+  # LAN WebRTC media port for zero-transcode native-FPS (20-30fps, <200ms) preview on :8088.
+  listen: ":8555"
+srtp:
+  listen: ""
+rtmp:
+  listen: ""
+streams:
+  # Main stream (4K HEVC/H.264 + AAC 16kHz mono): zero-transcode recording source (-c:v copy).
+  ipc_main: "rtsp://@IPC_USER@:@IPC_PASS@@@IPC_HOST@:554/stream1"
+  # Sub stream (640x360 H.264 + AAC 16kHz mono): lightweight JPEG snapshots for BPU gate
+  # and 16 kHz RTSP audio input for babycare-audio.
+  ipc_sub: "rtsp://@IPC_USER@:@IPC_PASS@@@IPC_HOST@:554/stream2"
+  # Back-compat aliases so existing perception.json / panel frame_url work unchanged.
+  pixy: "rtsp://127.0.0.1:8554/ipc_sub"
+  pixy_h264: "rtsp://127.0.0.1:8554/ipc_main"

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Babycare 离线配网与局域网热点</title>
+<style>
+:root{
+  --bg:#f6f3ed;--card:#ffffff;--soft:#fbfaf6;--ink:#1c1917;--muted:#78716c;
+  --line:#e7e1d7;--teal:#0d9488;--teal-bg:#f0fdfa;--amber:#d97706;--amber-bg:#fffbeb;
+  --rose:#e11d48;--rose-bg:#fff1f2;--sage:#059669;--sage-bg:#ecfdf5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:16px 14px 40px}
+.wrap{max-width:540px;margin:0 auto;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(28,25,23,.06)}
+h1{margin:0 0 4px;font-size:19px;display:flex;align-items:center;gap:8px}
+h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+.sub{color:var(--muted);font-size:12.5px;line-height:1.5}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--soft);border:1px solid var(--line)}
+.pill.ok{background:var(--sage-bg);color:var(--sage);border-color:rgba(5,150,105,.28)}
+.pill.ap{background:var(--amber-bg);color:var(--amber);border-color:rgba(217,119,6,.3)}
+.pill.err{background:var(--rose-bg);color:var(--rose);border-color:rgba(225,29,72,.3)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kv-box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kv-box .l{font-size:11px;color:var(--muted);font-weight:700}
+.kv-box .v{font-size:14.5px;font-weight:800;margin-top:3px;word-break:break-all}
+.btn{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:11px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.warn{background:var(--amber-bg);border-color:rgba(217,119,6,.35);color:var(--amber)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input{
+  width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--soft);font-size:14px;color:var(--ink);outline:none;margin-top:6px;
+}
+input:focus{border-color:var(--teal);background:#fff}
+.net-list{display:grid;gap:6px;margin-top:10px;max-height:240px;overflow-y:auto}
+.net-item{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);
+  cursor:pointer;font-size:13.5px;
+}
+.net-item:hover,.net-item.sel{border-color:var(--teal);background:var(--teal-bg)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:11px;font-size:13px;display:none}
+.msg.ok{display:block;background:var(--sage-bg);color:var(--sage)}
+.msg.err{display:block;background:var(--rose-bg);color:var(--rose)}
+.msg.info{display:block;background:var(--amber-bg);color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <h1>📶 Babycare 无线配网与局域网</h1>
+    <div class="sub">无网或切换新环境（如月子中心/新家）时，开发板会自动开启局域网热点；手机直连热点后既可配置新 Wi-Fi，也可直接离线查看实时画面与成长日报。</div>
+    <div class="row" style="margin-top:12px">
+      <span id="modePill" class="pill">读取网络状态中…</span>
+      <a class="btn" href="/" style="margin-left:auto;padding:6px 12px;font-size:12.5px">🏠 返回实时看护主站</a>
+    </div>
+    <div class="kv">
+      <div class="kv-box"><div class="l">当前连接 / 热点名</div><div class="v" id="curSsid">-</div></div>
+      <div class="kv-box"><div class="l">局域网访问 IP</div><div class="v" id="curIp">-</div></div>
+      <div class="kv-box"><div class="l">离线配网热点名称</div><div class="v" id="apSsid">-</div></div>
+      <div class="kv-box"><div class="l">热点密码（WPA2）</div><div class="v" id="apPass">-</div></div>
+    </div>
+    <div class="row">
+      <button class="btn warn" style="flex:1" onclick="toggleAp(true)">📡 手动开启离线热点</button>
+      <button class="btn" style="flex:1" onclick="toggleAp(false)">🔄 关闭热点重连 Wi-Fi</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>
+      <span>🔍 周边 Wi-Fi 列表</span>
+      <button class="btn" style="padding:5px 11px;font-size:12px" id="scanBtn" onclick="scanWifi()">刷新扫描</button>
+    </h2>
+    <div class="sub">轻点要连接的 Wi-Fi，输入密码后点击连接；若密码错误或超时，系统将自动回退到热点模式，不会失联。</div>
+    <div id="netList" class="net-list"><div class="sub" style="padding:10px 0">点击「刷新扫描」搜索周边 2.4G / 5G Wi-Fi…</div></div>
+    <div style="margin-top:12px">
+      <label class="sub" style="font-weight:700">目标 Wi-Fi 名称（SSID）</label>
+      <input id="ssidIn" placeholder="从上方列表选择，或手动输入隐藏 Wi-Fi 名称">
+    </div>
+    <div style="margin-top:10px">
+      <label class="sub" style="font-weight:700">Wi-Fi 密码（开放网络可留空）</label>
+      <input id="passIn" type="password" placeholder="输入 Wi-Fi 密码">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary full" id="connBtn" onclick="connectWifi()">🔗 连接并切换到该 Wi-Fi</button>
+    </div>
+    <div id="msgBox" class="msg"></div>
+  </section>
+</div>
+
+<script>
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showMsg(cls,txt){const m=document.getElementById('msgBox');m.className='msg '+cls;m.textContent=txt;}
+async function loadStatus(){
+  try{
+    const s=await (await fetch('/api/wifi/status')).json();
+    const p=document.getElementById('modePill');
+    if(s.ap_active){p.className='pill ap';p.textContent='📡 离线配网热点模式（局域网可用）';}
+    else if(s.mode==='wifi'){p.className='pill ok';p.textContent=`🟢 已连接 Wi-Fi (${s.rssi_dbm!=null?s.rssi_dbm+' dBm':'正常'})`;}
+    else if(s.mode==='ethernet'){p.className='pill ok';p.textContent='🟢 已连接有线网口';}
+    else{p.className='pill err';p.textContent='🔴 离线中（90 秒后自动启热点）';}
+    document.getElementById('curSsid').textContent=s.ssid||'未连接';
+    document.getElementById('curIp').textContent=s.ip||s.ap_ip||'-';
+    document.getElementById('apSsid').textContent=s.ap_ssid||'-';
+    document.getElementById('apPass').textContent=s.ap_password||'-';
+  }catch(e){}
+}
+async function scanWifi(){
+  const btn=document.getElementById('scanBtn');
+  btn.disabled=true;btn.textContent='扫描中…';
+  try{
+    const r=await (await fetch('/api/wifi/scan')).json();
+    const list=r.networks||[];
+    if(!list.length){
+      document.getElementById('netList').innerHTML='<div class="sub">暂未扫描到可用 Wi-Fi，请确认 Wi-Fi 已开启或手动输入 SSID。</div>';
+      return;
+    }
+    document.getElementById('netList').innerHTML=list.map(n=>`
+      <div class="net-item" onclick="pickSsid('${esc(n.ssid)}',this)">
+        <div><b>${esc(n.ssid)}</b> ${n.in_use?'<span class="pill ok" style="padding:1px 6px;font-size:10.5px">当前</span>':''}</div>
+        <div class="sub">${n.security&&n.security!=='OPEN'?'🔒':'🔓'} ${n.signal}%</div>
+      </div>`).join('');
+  }catch(e){showMsg('err','扫描失败：'+e.message);}
+  finally{btn.disabled=false;btn.textContent='刷新扫描';}
+}
+function pickSsid(ssid,el){
+  document.getElementById('ssidIn').value=ssid;
+  document.querySelectorAll('.net-item').forEach(x=>x.classList.remove('sel'));
+  if(el)el.classList.add('sel');
+  document.getElementById('passIn').focus();
+}
+async function connectWifi(){
+  const ssid=document.getElementById('ssidIn').value.trim();
+  const password=document.getElementById('passIn').value;
+  if(!ssid){showMsg('err','请先选择或输入目标 Wi-Fi 名称');return;}
+  if(!confirm(`确认让开发板切换到 Wi-Fi「${ssid}」？\n切换期间当前连接会短暂断开；若失败将自动回退热点模式。`))return;
+  const btn=document.getElementById('connBtn');
+  btn.disabled=true;btn.textContent='正在连接 Wi-Fi（约 5–15 秒）…';
+  showMsg('info','正在通知板卡切换 Wi-Fi，请稍候…');
+  try{
+    const r=await fetch('/api/wifi/connect',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ssid,password})});
+    const j=await r.json();
+    if(j.ok){
+      const newIp=j.status&&j.status.ip;
+      showMsg('ok',`✅ 已成功连接 ${ssid}！请将手机切回同一 Wi-Fi，然后访问 http://${newIp||'新IP'}:8088/`);
+      loadStatus();
+    }else{
+      showMsg('err','连接失败：'+(j.error||'请检查密码')+(j.rolled_back_to_ap?'（已自动回退到配网热点）':''));
+    }
+  }catch(e){
+    showMsg('info','网络已切换导致当前会话断开。请将手机连到目标 Wi-Fi「'+ssid+'」并在路由器或 3.5 寸屏上查看新 IP。');
+  }finally{btn.disabled=false;btn.textContent='🔗 连接并切换到该 Wi-Fi';}
+}
+async function toggleAp(on){
+  const msg=on?'确认手动开启离线配网热点？当前 Wi-Fi 会暂时断开，手机可连热点访问 10.42.0.1:8088。':'确认关闭热点并尝试重连已保存的家庭 Wi-Fi？';
+  if(!confirm(msg))return;
+  showMsg('info','正在切换无线模式…');
+  try{
+    const r=await fetch(on?'/api/wifi/ap/start':'/api/wifi/ap/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const j=await r.json();
+    showMsg(j.ok?'ok':'err',j.message||j.error||'操作完成');
+    loadStatus();
+  }catch(e){showMsg('info','无线模式切换中，请稍候重新连接对应网络。');}
+}
+loadStatus();scanWifi();
+</script>
+</body>
+</html>

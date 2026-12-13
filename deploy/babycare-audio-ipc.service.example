@@ -1,0 +1,21 @@
+[Unit]
+Description=babycare audio capture (Home IPC RTSP 16kHz PCM ring + UNIX socket + spool)
+After=babycare-go2rtc.service network-online.target
+Requires=babycare-go2rtc.service
+
+[Service]
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+ExecStartPre=/bin/mkdir -p /dev/shm/babycare/audio
+ExecStartPre=/bin/chown babycare:babycare /dev/shm/babycare /dev/shm/babycare/audio
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.audio.server --rtsp rtsp://127.0.0.1:8554/ipc_sub --rate 16000 --socket /run/babycare/audio.sock --status /run/babycare/audio-status.json --spool-dir /dev/shm/babycare/audio
+RuntimeDirectory=babycare
+RuntimeDirectoryMode=0750
+Restart=always
+RestartSec=3
+Nice=-5
+User=babycare
+Group=babycare
+
+[Install]
+WantedBy=multi-user.target

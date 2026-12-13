@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "variant": "baby",
+  "threshold": 0.1,
+  "k": 2,
+  "n": 3,
+  "refractory_s": 30.0,
+  "hop_s": 0.5,
+  "end_quiet_n": 6,
+  "record_on_cry": true,
+  "model_path": "/opt/babycare/models/yamnet/yamnet_classification.tflite",
+  "threads": 1,
+  "note": "W1 online defaults from docs/validation-cry-w1.md; k-of-n never single-window"
+}

@@ -1,0 +1,61 @@
+{
+  "backend": "mediapipe_cpu",
+  "mediapipe": "1.1.0",
+  "public_control_faces": 1,
+  "seconds": 2,
+  "variants": [
+    "full_native",
+    "full_640x360",
+    "tile_tl",
+    "tile_tr",
+    "tile_bl",
+    "tile_br"
+  ],
+  "model_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  "scene_ground_truth_available": false,
+  "baby_identity_validated": false,
+  "visual_cry_validated": false,
+  "live_throughput_validated": false,
+  "accelerator_validated": false,
+  "production_enabled": false,
+  "runs": [
+    {
+      "fps": 3,
+      "source_size": [
+        3840,
+        2160
+      ],
+      "frames": 6,
+      "expected_slots": 6,
+      "frames_with_face": {
+        "full_native": 0,
+        "full_640x360": 0,
+        "tile_tl": 0,
+        "tile_tr": 0,
+        "tile_bl": 0,
+        "tile_br": 0
+      }
+    },
+    {
+      "fps": 5,
+      "source_size": [
+        3840,
+        2160
+      ],
+      "frames": 10,
+      "expected_slots": 10,
+      "frames_with_face": {
+        "full_native": 0,
+        "full_640x360": 0,
+        "tile_tl": 0,
+        "tile_tr": 0,
+        "tile_bl": 0,
+        "tile_br": 0
+      }
+    }
+  ],
+  "code_sha256": {
+    "face_roi_probe.py": "fd094f78718d32d8ba51e0fbc077d37a6a95ca5c8e82422de9acf45753f83ba5",
+    "pts_replay.py": "b46ee0f1a1652afbc082ddaa78b9b1b9fb0c19bcd69c219044ab630221852f40"
+  }
+}

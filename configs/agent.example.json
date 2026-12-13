@@ -1,0 +1,6 @@
+{
+  "capture_config": "/etc/babycare/capture.json",
+  "state_dir": "/var/lib/babycare-agent",
+  "retry_seconds": 5,
+  "modules": ["capture"]
+}

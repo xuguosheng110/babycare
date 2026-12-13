@@ -1,0 +1,421 @@
+{
+  "task_id": "BC-FRAME-QUEUE-20261009-1700",
+  "base_commit": "99aa638cf4aab268d98304c10ba074e254480d8b",
+  "version": "latest-frame-queue-experimental-v0.1",
+  "scope": "synthetic metadata queue and presence-gate integration only",
+  "model_inference": false,
+  "production_deployed": false,
+  "hashes": {
+    "experiments/presence_gate.py": "78eefd48c84d19e51fd2a84c820f362e7b1b607300616e079aa67793efad6ab1",
+    "experiments/cry_fusion.py": "512f4caa06902a6b6d6f3ae28c3142d2aa7eb1c42f3109179943e83066c54017",
+    "experiments/visual_quality.py": "914e60f8637cfb74863f43c38ce68376d3b92d9fa36429e4e4097e89014d0cb9",
+    "experiments/presence_freshness.py": "d48147654125487fa345697491c948112d0ea02f950e20b00d93691d802b6e2a",
+    "tests/test_frame_queue.py": "e10e4939894b0581a50256db30472a0ccae85142467dcd273a8163e00c6b96d0",
+    "tests/test_presence_freshness.py": "f4a0c86e4c9a187f6f6eaccc646fdea736bf051443b17f7ec8f1c3bd0ab8254a",
+    "tests/test_visual_quality.py": "98f0b0c155432cb8abe3dc2134de70b7a3bd0dbc1c00eca0ccf0769e74697651",
+    "tests/test_presence_gate.py": "ac9fc0f4c023be7e6ee8fa718285e415d33a6a677966a91bf2dc4ff835416b05",
+    "tests/test_cry_fusion.py": "a9a265719103e6b230e5d7c08b7a24b659f2532011ce28673e996bfc38a23ba6",
+    "babycare/frame_queue.py": "124f90e36bb6041c25c3821da07577637d264636064d594607439ce3b38e147b",
+    "babycare/__init__.py": "81db965ef29ebdf124b379c956079fb7b8a727df373c1aa049fee4bbd62483f8",
+    "experiments/frame_queue_probe.py": "62ff3697afcab219bce3076c3c5e5fc802a7bef0405e777a9b36121e6e4cae50"
+  },
+  "remote_source_hashes_match": true,
+  "checks": {
+    "o6n": {
+      "passed": 68,
+      "duration_s": 0.026
+    },
+    "x5": {
+      "passed": 68,
+      "duration_s": 0.153
+    }
+  },
+  "realtime_protocol": {
+    "producer_fps": 20,
+    "producer_frames": 40,
+    "consumer_fps": [
+      3,
+      5
+    ],
+    "age_budget_s": 0.25,
+    "extra_stall_s": 0.3,
+    "frame_payload": "none; timestamps/frame ids only",
+    "clock_mapping": "synthetic trusted monotonic capture; no camera clock mapping validation"
+  },
+  "realtime": {
+    "o6n": [
+      {
+        "consumer_target_fps": 3,
+        "elapsed_s": 2.6367481630295515,
+        "delivered": [
+          {
+            "index": 0,
+            "age_s": 0.0007185399881564081
+          },
+          {
+            "index": 6,
+            "age_s": 0.03482361295027658
+          },
+          {
+            "index": 13,
+            "age_s": 0.01857375801773742
+          },
+          {
+            "index": 20,
+            "age_s": 0.002160687989089638
+          },
+          {
+            "index": 26,
+            "age_s": 0.03570503898663446
+          },
+          {
+            "index": 33,
+            "age_s": 0.019147299986798316
+          },
+          {
+            "index": 39,
+            "age_s": 0.05268879100913182
+          }
+        ],
+        "before_stall": {
+          "accepted": 40,
+          "replaced": 33,
+          "expired": 0,
+          "rejected": 0,
+          "delivered": 7,
+          "pending": 0
+        },
+        "after_stall": {
+          "accepted": 41,
+          "replaced": 33,
+          "expired": 1,
+          "rejected": 0,
+          "delivered": 7,
+          "pending": 0
+        },
+        "input_kind": "synthetic metadata only",
+        "model_inference": false
+      },
+      {
+        "consumer_target_fps": 5,
+        "elapsed_s": 2.5035958280204795,
+        "delivered": [
+          {
+            "index": 0,
+            "age_s": 0.0005900809774175286
+          },
+          {
+            "index": 4,
+            "age_s": 0.0011788529809564352
+          },
+          {
+            "index": 8,
+            "age_s": 0.0012164029758423567
+          },
+          {
+            "index": 12,
+            "age_s": 0.0013313799863681197
+          },
+          {
+            "index": 16,
+            "age_s": 0.0015622380306012928
+          },
+          {
+            "index": 20,
+            "age_s": 0.001684506016317755
+          },
+          {
+            "index": 24,
+            "age_s": 0.001839532982558012
+          },
+          {
+            "index": 28,
+            "age_s": 0.0021061099832877517
+          },
+          {
+            "index": 32,
+            "age_s": 0.0021628779941238463
+          },
+          {
+            "index": 36,
+            "age_s": 0.0022817759891040623
+          },
+          {
+            "index": 39,
+            "age_s": 0.05267202097456902
+          }
+        ],
+        "before_stall": {
+          "accepted": 40,
+          "replaced": 29,
+          "expired": 0,
+          "rejected": 0,
+          "delivered": 11,
+          "pending": 0
+        },
+        "after_stall": {
+          "accepted": 41,
+          "replaced": 29,
+          "expired": 1,
+          "rejected": 0,
+          "delivered": 11,
+          "pending": 0
+        },
+        "input_kind": "synthetic metadata only",
+        "model_inference": false
+      }
+    ],
+    "x5": [
+      {
+        "consumer_target_fps": 3,
+        "elapsed_s": 2.639401772990823,
+        "delivered": [
+          {
+            "index": 0,
+            "age_s": 0.00043320999247953296
+          },
+          {
+            "index": 6,
+            "age_s": 0.03485960199031979
+          },
+          {
+            "index": 13,
+            "age_s": 0.018569993029814214
+          },
+          {
+            "index": 20,
+            "age_s": 0.002436176990158856
+          },
+          {
+            "index": 26,
+            "age_s": 0.03638464998221025
+          },
+          {
+            "index": 33,
+            "age_s": 0.020325833989772946
+          },
+          {
+            "index": 39,
+            "age_s": 0.05421847401885316
+          }
+        ],
+        "before_stall": {
+          "accepted": 40,
+          "replaced": 33,
+          "expired": 0,
+          "rejected": 0,
+          "delivered": 7,
+          "pending": 0
+        },
+        "after_stall": {
+          "accepted": 41,
+          "replaced": 33,
+          "expired": 1,
+          "rejected": 0,
+          "delivered": 7,
+          "pending": 0
+        },
+        "input_kind": "synthetic metadata only",
+        "model_inference": false
+      },
+      {
+        "consumer_target_fps": 5,
+        "elapsed_s": 2.507297769014258,
+        "delivered": [
+          {
+            "index": 0,
+            "age_s": 0.0010708799818530679
+          },
+          {
+            "index": 4,
+            "age_s": 0.002779428963549435
+          },
+          {
+            "index": 8,
+            "age_s": 0.0032418890041299164
+          },
+          {
+            "index": 12,
+            "age_s": 0.00356534804450348
+          },
+          {
+            "index": 16,
+            "age_s": 0.0038841409841552377
+          },
+          {
+            "index": 20,
+            "age_s": 0.00433476798934862
+          },
+          {
+            "index": 24,
+            "age_s": 0.004762269032653421
+          },
+          {
+            "index": 28,
+            "age_s": 0.005050271051004529
+          },
+          {
+            "index": 32,
+            "age_s": 0.00541827199049294
+          },
+          {
+            "index": 36,
+            "age_s": 0.005847024032846093
+          },
+          {
+            "index": 39,
+            "age_s": 0.05606252298457548
+          }
+        ],
+        "before_stall": {
+          "accepted": 40,
+          "replaced": 29,
+          "expired": 0,
+          "rejected": 0,
+          "delivered": 11,
+          "pending": 0
+        },
+        "after_stall": {
+          "accepted": 41,
+          "replaced": 29,
+          "expired": 1,
+          "rejected": 0,
+          "delivered": 11,
+          "pending": 0
+        },
+        "input_kind": "synthetic metadata only",
+        "model_inference": false
+      }
+    ]
+  },
+  "device_before": {
+    "o6n": {
+      "checked_at": "2026-10-09T09:00:23.242808+00:00",
+      "capture": {
+        "state": "capturing_unverified",
+        "updated_at": "2026-10-09T09:00:23.163984+00:00",
+        "monitoring_validated": false
+      },
+      "index": {
+        "state": "indexed_unverified",
+        "updated_at": "2026-10-09T08:59:37.491838+00:00",
+        "monitoring_validated": false,
+        "event_detection_enabled": false
+      },
+      "claude": {
+        "status": "generated",
+        "observed_at": "2026-10-09T08:52:19.256418+00:00",
+        "advisory_only": true,
+        "automatic_actions": false,
+        "model_names": [
+          "qwen3.8-max"
+        ]
+      },
+      "capture_service": {
+        "ActiveState": "active",
+        "MainPID": "671073",
+        "NRestarts": "0"
+      },
+      "free_gib": 1836.75
+    },
+    "x5": {
+      "checked_at": "2026-10-09T09:00:24.426433+00:00",
+      "capture": {
+        "state": "capturing_unverified",
+        "updated_at": "2026-10-09T09:00:24.212081+00:00",
+        "monitoring_validated": false
+      },
+      "index": {
+        "state": "indexed_unverified",
+        "updated_at": "2026-10-09T09:00:04.999638+00:00",
+        "monitoring_validated": false,
+        "event_detection_enabled": false
+      },
+      "claude": {
+        "status": "generated",
+        "observed_at": "2026-10-09T08:53:45.087322+00:00",
+        "advisory_only": true,
+        "automatic_actions": false,
+        "model_names": [
+          "qwen3.8-max"
+        ]
+      },
+      "capture_service": {
+        "MainPID": "17934",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      },
+      "free_gib": 1822.01
+    }
+  },
+  "device_after": {
+    "o6n": {
+      "checked_at": "2026-10-09T09:10:25.588186+00:00",
+      "capture": {
+        "state": "capturing_unverified",
+        "updated_at": "2026-10-09T09:10:25.267020+00:00",
+        "monitoring_validated": false
+      },
+      "index": {
+        "state": "indexed_unverified",
+        "updated_at": "2026-10-09T09:09:57.493671+00:00",
+        "monitoring_validated": false,
+        "event_detection_enabled": false
+      },
+      "claude": {
+        "status": "generated",
+        "observed_at": "2026-10-09T08:52:19.256418+00:00",
+        "advisory_only": true,
+        "automatic_actions": false,
+        "model_names": [
+          "qwen3.8-max"
+        ]
+      },
+      "capture_service": {
+        "ActiveState": "active",
+        "MainPID": "671073",
+        "NRestarts": "0"
+      },
+      "free_gib": 1836.64
+    },
+    "x5": {
+      "checked_at": "2026-10-09T09:10:26.232401+00:00",
+      "capture": {
+        "state": "capturing_unverified",
+        "updated_at": "2026-10-09T09:10:26.085519+00:00",
+        "monitoring_validated": false
+      },
+      "index": {
+        "state": "indexed_unverified",
+        "updated_at": "2026-10-09T09:09:31.067822+00:00",
+        "monitoring_validated": false,
+        "event_detection_enabled": false
+      },
+      "claude": {
+        "status": "generated",
+        "observed_at": "2026-10-09T08:53:45.087322+00:00",
+        "advisory_only": true,
+        "automatic_actions": false,
+        "model_names": [
+          "qwen3.8-max"
+        ]
+      },
+      "capture_service": {
+        "MainPID": "17934",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      },
+      "free_gib": 1821.9
+    }
+  },
+  "failures_fixed": [
+    "Codex test harness missing parenthesis corrected before behavior test",
+    "Claude initial float watermark rounded large integer PTS and admitted replay; repaired to retain original validated number"
+  ],
+  "limits": [
+    "single pending reference is not an absolute memory bound",
+    "age checked at take is not model completion latency",
+    "no live decoder, camera clock mapping, scheduler, identity evidence, or event activation",
+    "no new NPU/BPU model run or infant quality evidence this cycle"
+  ]
+}

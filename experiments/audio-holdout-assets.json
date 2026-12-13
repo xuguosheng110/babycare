@@ -1,0 +1,722 @@
+[
+  {
+    "file": "3-107123-A-26.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-107123-A-26.wav",
+    "sha256": "9b6a405f45bad8af59b0c17aacbda14dc6162b434345353adaf28cd182334d0d",
+    "category": "laughing",
+    "src_file": "107123",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-108160-A-23.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-108160-A-23.wav",
+    "sha256": "ac2f39f46311814f3679cde364547ba2ae2c99007f608e73290456af72ac0871",
+    "category": "breathing",
+    "src_file": "108160",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-110536-A-26.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-110536-A-26.wav",
+    "sha256": "b3e784756507d4b37c8bc019d0d951c1a3981728a9af466dc7574584423b352e",
+    "category": "laughing",
+    "src_file": "110536",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-112557-A-23.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-112557-A-23.wav",
+    "sha256": "6b695e7b721726a6a3a486ea8688b2398c0bc33a08087445c7ba82d6c7fd66fa",
+    "category": "breathing",
+    "src_file": "112557",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-112557-B-23.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-112557-B-23.wav",
+    "sha256": "8a4b89a72c98c4e9afbafcc5472851a637988355b9c66a447d06553efbd6f612",
+    "category": "breathing",
+    "src_file": "112557",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-117793-A-37.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-117793-A-37.wav",
+    "sha256": "403a522c137b94195bdf3d9175aa3432a76018e41fd049f74cbd6da900f38cd4",
+    "category": "clock_alarm",
+    "src_file": "117793",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-117883-A-37.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-117883-A-37.wav",
+    "sha256": "93064c312872ee32c74e893a7b2a7fa2b8fa83170a17ce6267227186178ddcdb",
+    "category": "clock_alarm",
+    "src_file": "117883",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-118487-A-26.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-118487-A-26.wav",
+    "sha256": "252276ae67705b907d8346888c1d71ca4aa9cb20dde6a9b6ea15f4e2ff921f49",
+    "category": "laughing",
+    "src_file": "118487",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-119459-A-26.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-119459-A-26.wav",
+    "sha256": "157dc3eb648f0422b60fdfd02960ce9b61948d76338addab30981bb0755ee016",
+    "category": "laughing",
+    "src_file": "119459",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-120526-A-37.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-120526-A-37.wav",
+    "sha256": "9e45012b982eeb50eeaeb84f1ba27035027f1d5967b593707840306e880e4ab3",
+    "category": "clock_alarm",
+    "src_file": "120526",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-120526-B-37.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-120526-B-37.wav",
+    "sha256": "bb41577fe3816b9447a12823add1f4126aba6c023eb20022ec44645179bf5429",
+    "category": "clock_alarm",
+    "src_file": "120526",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-123086-A-28.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-123086-A-28.wav",
+    "sha256": "dd8ace67ea53d1e677fdcc34d65ba93db53aa91ca5e8d81a5db275ea6d5dd06d",
+    "category": "snoring",
+    "src_file": "123086",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-124795-A-28.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-124795-A-28.wav",
+    "sha256": "3669264479d667b18a9cf0824c6a4292086d8f2c9850ff7c77b512b819b4ae5e",
+    "category": "snoring",
+    "src_file": "124795",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-124958-A-28.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-124958-A-28.wav",
+    "sha256": "bead284542bd46ad8d7443be993cd9f23d60ac269ba896ee2f316f3c043e6f17",
+    "category": "snoring",
+    "src_file": "124958",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-125418-A-24.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-125418-A-24.wav",
+    "sha256": "120275342f1cd23c1ace8f4c334dd7673b727821f9bdd9c710baff75c61123b4",
+    "category": "coughing",
+    "src_file": "125418",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-126113-A-26.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-126113-A-26.wav",
+    "sha256": "fa437400cd1875436258ceaa9a3014ad5a0927e90911f24ca62e1d9d79316062",
+    "category": "laughing",
+    "src_file": "126113",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-130998-A-28.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-130998-A-28.wav",
+    "sha256": "ac184728b3578504423231424ef81ecca282e4403f374b4c41fd5ba471766485",
+    "category": "snoring",
+    "src_file": "130998",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-130998-B-28.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-130998-B-28.wav",
+    "sha256": "20ac4e8e4b54eaafe9f7980f220de2a081b5ef4cb387e183a4e350dd87e6bbb7",
+    "category": "snoring",
+    "src_file": "130998",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-131943-A-37.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-131943-A-37.wav",
+    "sha256": "1d12a9f29903f1d8c5ed2cfd86873a768724b818d38f418afd924327c428e539",
+    "category": "clock_alarm",
+    "src_file": "131943",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-132340-A-37.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-132340-A-37.wav",
+    "sha256": "822124583e9e57218af01ea91f97c04d373deea3548d106d822106670486a3c8",
+    "category": "clock_alarm",
+    "src_file": "132340",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-132601-A-24.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-132601-A-24.wav",
+    "sha256": "2a8cac7228cf69c63838c96b7381b807d518a75d60fa0e8b51ac589c35dbe2a7",
+    "category": "coughing",
+    "src_file": "132601",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-132747-A-26.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-132747-A-26.wav",
+    "sha256": "ac22151d27e63ba67a9108638c824a43c17a3bafd4549063bb765a1653707968",
+    "category": "laughing",
+    "src_file": "132747",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-136288-A-0.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-136288-A-0.wav",
+    "sha256": "8293b4fe3c40cf9bbe243fa27d153bbef86217f855e4295e89f41411267c9f8d",
+    "category": "dog",
+    "src_file": "136288",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-139958-A-37.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-139958-A-37.wav",
+    "sha256": "b863f4119feb3ca8b754fa25ce918542b8421947823df89ef53948af726a21f3",
+    "category": "clock_alarm",
+    "src_file": "139958",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-141684-A-21.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-141684-A-21.wav",
+    "sha256": "6046ae5559d7ce126b25406ff8538214d66c73c77ba15cd9ecb4849513dd3d87",
+    "category": "sneezing",
+    "src_file": "141684",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-142601-A-21.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-142601-A-21.wav",
+    "sha256": "ef15ba95b34a2a12a0b7f272d5b26422e828ceffa16613e3f89df1890d5f1d75",
+    "category": "sneezing",
+    "src_file": "142601",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-142604-A-24.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-142604-A-24.wav",
+    "sha256": "6fb3161dd47d2f0807011dd52f807c90e8d0d2ab7de515cdcf2846e735c45c9c",
+    "category": "coughing",
+    "src_file": "142604",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-142605-A-21.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-142605-A-21.wav",
+    "sha256": "444b8bc04cef9c0ec40d33e3c163c54a98185e23bc76eab68d02ce8c8cdf7e21",
+    "category": "sneezing",
+    "src_file": "142605",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-143119-A-21.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-143119-A-21.wav",
+    "sha256": "bd5ca9e66497ab6b82c8c158d657011240040a7f9b5434fa73d40314b66433b2",
+    "category": "sneezing",
+    "src_file": "143119",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-144028-A-0.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-144028-A-0.wav",
+    "sha256": "2828c40f81b8bdfded734b1ea057444f780d1ada4241a2dc2ab70c646f963b47",
+    "category": "dog",
+    "src_file": "144028",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-144128-A-23.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-144128-A-23.wav",
+    "sha256": "4ef5369a52eca90465eb5aab4978c0cd07c5a7ca0797f7e1bcd7dd50dda9c1b3",
+    "category": "breathing",
+    "src_file": "144128",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-144128-B-23.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-144128-B-23.wav",
+    "sha256": "80a0c2258a0fb72fc094220fd79ffa0367a2eca6e8ea9ae84b8dca8f99133195",
+    "category": "breathing",
+    "src_file": "144128",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-144692-A-21.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-144692-A-21.wav",
+    "sha256": "c7c434ea67b02a56ea63337e9d7a823deca517a038a80a0cf01daed61d18dba5",
+    "category": "sneezing",
+    "src_file": "144692",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-145487-A-24.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-145487-A-24.wav",
+    "sha256": "422b999e10eff69ad3fa06c6f05d6bf6e1fe675137c49830452712d9897abe09",
+    "category": "coughing",
+    "src_file": "145487",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-146873-A-24.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-146873-A-24.wav",
+    "sha256": "47c4721ef5cbeec84a67c294b06e14aa7c8a3df3be685fa3ec12ae71ddddf3ce",
+    "category": "coughing",
+    "src_file": "146873",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-146964-A-5.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-146964-A-5.wav",
+    "sha256": "75cb3eeb2419bd4bbcf43cfa5a94d1c5d2c25f48baf00cdf65bfb9f86d186b14",
+    "category": "cat",
+    "src_file": "146964",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-146965-A-5.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-146965-A-5.wav",
+    "sha256": "055f22434ebd4aaa2963ec9463f29d02b9c2caa5eeabe58042047c648a136bdd",
+    "category": "cat",
+    "src_file": "146965",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-146972-A-5.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-146972-A-5.wav",
+    "sha256": "0e03619bb44fbccdd8ea110e90bc6dc4226d32c2718a78bd0e27bd4ab85546d5",
+    "category": "cat",
+    "src_file": "146972",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-148297-A-37.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-148297-A-37.wav",
+    "sha256": "3e1cd1eb5c9bfe18c841b222af19d3d0fb999a931c4665c9c43385f5f26739ce",
+    "category": "clock_alarm",
+    "src_file": "148297",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-148330-A-21.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-148330-A-21.wav",
+    "sha256": "bfd24723af5d665600f2eef92307ab266f444465a231e6cc2276783bcc05f4af",
+    "category": "sneezing",
+    "src_file": "148330",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-149042-A-24.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-149042-A-24.wav",
+    "sha256": "33cb5ea4d5b8a0df92bcdef652df83cdcd3e02875468521d0e029ea63a371adb",
+    "category": "coughing",
+    "src_file": "149042",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-150231-A-21.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-150231-A-21.wav",
+    "sha256": "9e21a595275419e08b419011167efbe40de0ee2a610adbcaa0b0951c61230622",
+    "category": "sneezing",
+    "src_file": "150231",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-151080-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-151080-A-20.wav",
+    "sha256": "e673e80074c99c9a8426ff708ca40d5f7a146605cf7b1625532276a7b95fd801",
+    "category": "crying_baby",
+    "src_file": "151080",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-151081-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-151081-A-20.wav",
+    "sha256": "48a0009a2b2f7e97d19c020c1292e17ee0775dc7537bca3109c4128fb17ac7de",
+    "category": "crying_baby",
+    "src_file": "151081",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-151081-B-20.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-151081-B-20.wav",
+    "sha256": "922250bbeca13111c955a83958f013c3a50b48e240705c57a645faf8b47a35d6",
+    "category": "crying_baby",
+    "src_file": "151081",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-151206-A-23.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-151206-A-23.wav",
+    "sha256": "72be0e5165e84df90ecb5b879ee5402676431abe2167cac50da10465f21392a3",
+    "category": "breathing",
+    "src_file": "151206",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-151212-A-24.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-151212-A-24.wav",
+    "sha256": "37c3f893f014dafc6d6b5ddcc21ae9dfb9f1302c2960296e9d150c027f779ba7",
+    "category": "coughing",
+    "src_file": "151212",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-151213-A-24.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-151213-A-24.wav",
+    "sha256": "36a0a9a4ac42558cf3836d94e834fe376eb21a80d8f74349f98441a6cabfac50",
+    "category": "coughing",
+    "src_file": "151213",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-151255-A-28.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-151255-A-28.wav",
+    "sha256": "97bf9e35e710a55937e2945877a8204b374d406df99bac53c36b1e2fb01266d1",
+    "category": "snoring",
+    "src_file": "151255",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-151557-A-28.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-151557-A-28.wav",
+    "sha256": "48ffdd8b8517b9a76c8308d7b72af6781e0b50910472ed7a432fafcfa0a2abec",
+    "category": "snoring",
+    "src_file": "151557",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-151557-B-28.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-151557-B-28.wav",
+    "sha256": "f2f7082b44e1135e5325a4d8177fd405899342a9f24f69c120606be39d8528d5",
+    "category": "snoring",
+    "src_file": "151557",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-152007-A-20.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-152007-A-20.wav",
+    "sha256": "dff786672fb70a78c6ddcde9935d1327fcb6704251844753c3a28b73ad2eef44",
+    "category": "crying_baby",
+    "src_file": "152007",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-152007-B-20.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-152007-B-20.wav",
+    "sha256": "39f6c0417c9bc1154f1cc292a593a33caec51eb985482c89d57e5fede76cdb9f",
+    "category": "crying_baby",
+    "src_file": "152007",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-152007-C-20.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-152007-C-20.wav",
+    "sha256": "ccd8f855a799a8d21f3234ba81cce8a4eccbbfdef8d141b938f2c5e0ea85aa44",
+    "category": "crying_baby",
+    "src_file": "152007",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-152007-D-20.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-152007-D-20.wav",
+    "sha256": "c47feeedb4dbf4681b595318dfc3ca0aa555af0a2ef87022715c55ff47922999",
+    "category": "crying_baby",
+    "src_file": "152007",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-152007-E-20.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-152007-E-20.wav",
+    "sha256": "2369f99bd8ec01a9eb92d1be9a418143ff6f2298791d7811b614ba6cf92ef420",
+    "category": "crying_baby",
+    "src_file": "152007",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-152912-A-26.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-152912-A-26.wav",
+    "sha256": "64e6f858d87c27697ec95eb37e3137a71ad8b4ab4402ee98a33095a42003e1d0",
+    "category": "laughing",
+    "src_file": "152912",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-152997-A-26.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-152997-A-26.wav",
+    "sha256": "0a7ba8bbefee74c4e6c1a4ce399cdd8fa0e344b44d8adf5345ad84ba90611290",
+    "category": "laughing",
+    "src_file": "152997",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-155312-A-0.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-155312-A-0.wav",
+    "sha256": "cd91728dada57b9083122f0991dad5de4010287f91847bca4ac828d6402080e4",
+    "category": "dog",
+    "src_file": "155312",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-156558-A-21.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-156558-A-21.wav",
+    "sha256": "6d28e8680e1e333d864bdf850f3e4964429e4f4f3d55e50f39f2894050bd0f56",
+    "category": "sneezing",
+    "src_file": "156558",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-157695-A-0.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-157695-A-0.wav",
+    "sha256": "7a6099b6ef5f58af8b6f9a9deda41cc0d8efe5a0fd60fdd638a711523674903a",
+    "category": "dog",
+    "src_file": "157695",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-163459-A-0.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-163459-A-0.wav",
+    "sha256": "fede0d9dcbf6c0252880acf39d411d62e0060e9c9ff3bda9135b3dc2bccb41fe",
+    "category": "dog",
+    "src_file": "163459",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-166125-A-23.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-166125-A-23.wav",
+    "sha256": "ae5609ae6996196707f6355237d163ceb5af2bf3e0f86ab9c9b2f8efc967eee0",
+    "category": "breathing",
+    "src_file": "166125",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-166125-B-23.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-166125-B-23.wav",
+    "sha256": "08d00012ae478df2662ccf6ebb5b2309e973f65f48b3c23d42b38000f08e8394",
+    "category": "breathing",
+    "src_file": "166125",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-170015-A-0.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-170015-A-0.wav",
+    "sha256": "7aff1d04c4c381636e0bfc7d9dfbf76509d0f30674fc542bb8f8ed757f29e29d",
+    "category": "dog",
+    "src_file": "170015",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-180256-A-0.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-180256-A-0.wav",
+    "sha256": "39ed8c8b60974843511f0f53e33e37f670f9cf22eebcb8b23798d52e0309127b",
+    "category": "dog",
+    "src_file": "180256",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-180977-A-0.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-180977-A-0.wav",
+    "sha256": "d5d290a12f7aac1e5a5cee44e7a4d6033ee9f9999846f84b2278f7fbd6516df2",
+    "category": "dog",
+    "src_file": "180977",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-95694-A-5.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-95694-A-5.wav",
+    "sha256": "ce11374a1c3a5f2bbe26ffe98f02b3d6c1145787e2588d468f504a6c91560fa5",
+    "category": "cat",
+    "src_file": "95694",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-95695-A-5.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-95695-A-5.wav",
+    "sha256": "fa2b0481cfd6b8988e4d8c4b980e265f271e1e7fcebe627b17f47b8a79db72af",
+    "category": "cat",
+    "src_file": "95695",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-95695-B-5.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-95695-B-5.wav",
+    "sha256": "8d589319aec05ca53a8c5b8e0ccd5ae5495c9347f2f9c07d9dd366ba8d708f9b",
+    "category": "cat",
+    "src_file": "95695",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-95697-A-5.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-95697-A-5.wav",
+    "sha256": "25581b29392dcaffe667101bab712e16a1422e7c98a410c1dd59934b8d175b86",
+    "category": "cat",
+    "src_file": "95697",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  },
+  {
+    "file": "3-95698-A-5.wav",
+    "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/3-95698-A-5.wav",
+    "sha256": "21cfbd539cb1b3063beb0717d02ab14d21465948c5851b34893043da0beb857b",
+    "category": "cat",
+    "src_file": "95698",
+    "fold": 3,
+    "group": "research_audio",
+    "license_note": "ESC-50 CC BY-NC; research-only evaluation, not commercial product training or redistribution."
+  }
+]

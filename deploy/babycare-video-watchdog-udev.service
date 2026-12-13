@@ -1,0 +1,6 @@
+[Unit]
+Description=babycare: PIXY video re-add -> restart go2rtc (udev)
+[Service]
+Type=oneshot
+ExecStart=/opt/babycare/bin/pixy-video-watchdog --reason udev
+TimeoutStartSec=150

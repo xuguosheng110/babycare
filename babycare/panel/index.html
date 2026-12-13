@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Babycare 2.0 管理面板</title>
+<style>
+:root{
+  --bg:#f6f4ef;
+  --bg-grad:radial-gradient(1100px 400px at 14% -12%, rgba(13,148,136,.10), transparent 60%), radial-gradient(880px 360px at 90% -12%, rgba(99,102,241,.08), transparent 58%);
+  --card:#ffffff;
+  --card-soft:#faf9f6;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --line:#ebe6dd;
+  --line-strong:#dcd5c9;
+  --teal:#0d9488;
+  --teal-dark:#0f766e;
+  --teal-bg:#f0fdfa;
+  --teal-bd:#99f6e4;
+  --amber:#b45309;
+  --amber-bg:#fffbeb;
+  --amber-bd:#fcd34d;
+  --rose:#be123c;
+  --rose-bg:#fff1f2;
+  --rose-bd:#fecdd3;
+  --sage:#059669;
+  --sage-bg:#ecfdf5;
+  --header-bg:rgba(255,255,255,.88);
+  --shadow:0 6px 24px rgba(28,25,23,.05), 0 1px 2px rgba(28,25,23,.04);
+  --radius:18px;
+}
+[data-theme="dark"]{
+  --bg:#0d131a;
+  --bg-grad:radial-gradient(1100px 400px at 15% -14%, rgba(20,184,166,.12), transparent 62%), radial-gradient(880px 360px at 88% -12%, rgba(99,102,241,.11), transparent 60%);
+  --card:#151e28;
+  --card-soft:#1a2531;
+  --ink:#edf2f7;
+  --ink-2:#cbd5e1;
+  --muted:#8fa1b5;
+  --line:#243242;
+  --line-strong:#314358;
+  --teal:#2dd4bf;
+  --teal-dark:#14b8a6;
+  --teal-bg:rgba(20,184,166,.14);
+  --teal-bd:rgba(45,212,191,.34);
+  --amber:#fbbf24;
+  --amber-bg:rgba(245,158,11,.15);
+  --amber-bd:rgba(251,191,36,.34);
+  --rose:#fb7185;
+  --rose-bg:rgba(244,63,94,.16);
+  --rose-bd:rgba(251,113,133,.36);
+  --sage:#34d399;
+  --sage-bg:rgba(16,185,129,.15);
+  --header-bg:rgba(13,19,26,.88);
+  --shadow:0 8px 28px rgba(0,0,0,.32), 0 1px 2px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-size:14px;line-height:1.55;
+  background-color:var(--bg);
+  background-image:var(--bg-grad);
+  background-attachment:fixed;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .22s ease,color .22s ease;
+}
+
+/* Login Page */
+.login-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+#login{
+  width:100%;max-width:410px;padding:28px 26px;
+  border-radius:22px;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 18px 48px rgba(28,25,23,.10);
+}
+.login-logo{
+  width:48px;height:48px;border-radius:15px;margin-bottom:14px;
+  background:linear-gradient(135deg,#0d9488 0%,#2563eb 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 20px rgba(13,148,136,.28);
+}
+#login h3{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.2px}
+.login-sub{margin:0 0 18px;font-size:13px;color:var(--muted)}
+.pw-row{position:relative;display:flex;gap:8px;margin-bottom:12px}
+.pw-row input{flex:1;padding:10px 40px 10px 13px;font-size:14px;border-radius:12px}
+.pw-eye{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  background:transparent;border:none;color:var(--muted);cursor:pointer;padding:4px 6px;font-size:14px;margin:0;
+}
+.login-btn{
+  width:100%;padding:11px 16px;font-size:14.5px;font-weight:700;border-radius:12px;
+  background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);color:#fff;border:none;
+  box-shadow:0 6px 16px rgba(13,148,136,.26);cursor:pointer;margin:0;
+}
+.login-btn:hover{filter:brightness(1.06)}
+.login-hint{
+  margin-top:16px;padding:11px 13px;border-radius:12px;
+  background:var(--card-soft);border:1px solid var(--line);
+  font-size:12px;color:var(--muted);line-height:1.6;
+}
+.login-links{margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+.login-links a{color:var(--teal-dark);text-decoration:none;font-weight:700}
+[data-theme="dark"] .login-links a{color:var(--teal)}
+
+/* App Header */
+header{
+  position:sticky;top:0;z-index:30;
+  background:var(--header-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);padding:10px 18px;
+}
+.hdr-inner{
+  max-width:1160px;margin:0 auto;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+}
+.brand{display:flex;align-items:center;gap:9px;margin-right:6px}
+.brand-ico{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,#0d9488 0%,#2563eb 100%);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+header b{font-size:15.5px;font-weight:800;color:var(--ink)}
+nav{
+  display:flex;gap:4px;flex-wrap:wrap;
+  background:var(--card-soft);padding:4px;border-radius:12px;border:1px solid var(--line);
+}
+nav a{
+  color:var(--muted);padding:6px 11px;border-radius:9px;cursor:pointer;
+  font-size:13px;font-weight:700;text-decoration:none;
+  transition:all .15s ease;user-select:none;
+}
+nav a:hover{color:var(--ink)}
+nav a.on{background:var(--card);color:var(--teal-dark);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+[data-theme="dark"] nav a.on{color:var(--teal)}
+.hdr-right{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+
+/* Main Content */
+main{padding:18px 16px 48px;max-width:1160px;margin:0 auto}
+section{display:none}
+section.on{display:block;animation:fadeIn .16s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow);
+}
+.card h3{
+  margin:0 0 13px;font-size:15.5px;font-weight:800;color:var(--ink);
+  display:flex;align-items:center;gap:8px;
+}
+.pend{
+  background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--ink);
+}
+.pend b{color:var(--amber);display:block;margin-bottom:6px}
+.pend > div{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:7px 0;border-top:1px dashed var(--amber-bd);
+}
+
+/* Form Controls & Buttons */
+button,.btn-link{
+  border:1px solid var(--line-strong);background:var(--card);color:var(--ink);
+  border-radius:10px;padding:7px 12px;margin:2px;font-size:13px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none;
+  transition:transform .12s ease,border-color .15s ease,background-color .15s ease;
+}
+button:hover,.btn-link:hover{border-color:var(--teal);background:var(--card-soft)}
+button:active,.btn-link:active{transform:scale(.97)}
+button.primary{
+  background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);
+  border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(13,148,136,.22);
+}
+button.primary:hover{filter:brightness(1.06)}
+button.soft,.btn-link.soft{background:var(--teal-bg);border-color:var(--teal-bd);color:var(--teal-dark)}
+[data-theme="dark"] button.soft,[data-theme="dark"] .btn-link.soft{color:var(--teal)}
+button.err{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose)}
+
+input,select,textarea{
+  border:1px solid var(--line-strong);border-radius:10px;padding:7px 10px;margin:2px;
+  font-size:13px;background:var(--card);color:var(--ink);outline:none;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-bg)}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--teal);vertical-align:-2px;margin-right:5px}
+.form-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.upload-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  border:1px solid var(--teal-bd);background:var(--teal-bg);color:var(--teal-dark);
+  border-radius:9px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;margin-right:4px;
+}
+[data-theme="dark"] .upload-btn{color:var(--teal)}
+.upload-btn input[type=file]{display:none}
+
+/* Tables & Media */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+th{background:var(--card-soft);color:var(--muted);font-weight:700;font-size:12px}
+tbody tr:hover{background:var(--card-soft)}
+
+.warn{color:var(--amber);font-weight:600}
+.err{color:var(--rose);font-weight:600}
+.ok{color:var(--sage);font-weight:600}
+.muted{color:var(--muted);font-size:12.5px}
+
+.tpl{
+  width:52px;height:52px;object-fit:cover;border-radius:10px;margin:2px;
+  border:2px solid var(--line);cursor:pointer;transition:transform .14s ease,border-color .14s ease;
+  vertical-align:middle;
+}
+.tpl:hover{transform:scale(1.07);border-color:var(--rose)}
+
+#roiwrap{
+  position:relative;display:inline-block;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line-strong);background:#0c1118;cursor:crosshair;
+}
+#roiimg{max-width:100%;display:block;user-select:none;-webkit-user-drag:none}
+#roibox{
+  position:absolute;border:2.5px solid #e11d48;
+  background:rgba(225,29,72,.16);pointer-events:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55) inset;
+}
+
+#limg,#camimg{border-radius:12px;border:1px solid var(--line);background:#0c1118;margin-top:8px}
+textarea{
+  width:100%;height:380px;margin-top:10px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12.5px;line-height:1.55;padding:12px;border-radius:12px;
+  background:var(--card-soft);
+}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;background:var(--card-soft);border:1px solid var(--line);
+  padding:2px 6px;border-radius:6px;color:var(--ink-2);
+}
+small{color:var(--muted);display:inline-block;margin-top:6px;line-height:1.55}
+</style>
+</head>
+<body>
+
+<div id="loginShell" class="login-shell">
+  <div id="login" class="card">
+    <div class="login-logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+    </div>
+    <h3>Babycare 2.0 管理面板</h3>
+    <p class="login-sub">家庭成员人脸建库 · 婴儿床 ROI 标定 · 算法与摄像头配置</p>
+    <div class="pw-row">
+      <input id="pw" type="password" placeholder="请输入 8090 管理员密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+      <button type="button" class="pw-eye" onclick="togglePw()" title="显示/隐藏密码">👁</button>
+    </div>
+    <button class="login-btn" onclick="login()">登录管理面板</button>
+    <div id="lerr" class="err" style="margin-top:8px;font-size:13px"></div>
+    <div class="login-hint">
+      密码保存在板端只读文件 <code>/etc/babycare/panel.secret</code>（首次部署时自动生成），全离线运行于家庭局域网。
+    </div>
+    <div class="login-links">
+      <a id="hubBackLogin" href="#">← 返回 8088 家长主站（免密）</a>
+      <button type="button" style="padding:4px 9px;font-size:12px" id="themeBtnLogin" onclick="toggleTheme()">🌙 夜间</button>
+    </div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <div class="hdr-inner">
+      <div class="brand">
+        <div class="brand-ico" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <b>Babycare 管理面板</b>
+      </div>
+      <nav>
+        <a data-s="people" class="on">👨‍👩‍👧 人员与人脸</a>
+        <a data-s="live">📸 实时采集</a>
+        <a data-s="params">🎛 算法参数</a>
+        <a data-s="roi">🛏 床位 ROI</a>
+        <a data-s="profiles">📍 场景切换</a>
+        <a data-s="camera">📹 摄像头源</a>
+        <a data-s="log">📋 事件/审计</a>
+      </nav>
+      <span id="dry" class="warn" style="font-size:12px"></span>
+      <div class="hdr-right">
+        <a id="hubBack" class="btn-link soft" href="#">🏠 8088 主站</a>
+        <button type="button" id="themeBtn" onclick="toggleTheme()">🌙 夜间</button>
+        <button type="button" onclick="api('POST','/api/logout').then(()=>location.reload())">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="pending" class="card pend" style="display:none"></div>
+
+    <section id="people" class="on">
+      <div class="card">
+        <h3>新增家庭成员</h3>
+        <div class="form-row">
+          <input id="pname" placeholder="姓名 / 称呼（如：妈妈、外婆）" style="min-width:190px">
+          <select id="prole">
+            <option value="mom">妈妈</option>
+            <option value="dad">爸爸</option>
+            <option value="grandma_maternal">外婆</option>
+            <option value="grandpa_maternal">外公</option>
+            <option value="grandma_paternal">奶奶</option>
+            <option value="grandpa_paternal">爷爷</option>
+            <option value="nanny">月嫂/保姆</option>
+            <option value="baby">宝宝</option>
+            <option value="parent">家长</option>
+            <option value="adult">其他成人</option>
+          </select>
+          <label style="font-size:13px;color:var(--ink-2);cursor:pointer">
+            <input type="checkbox" id="pconsent">本人/监护人同意在本机录入人脸（数据只存板上）
+          </label>
+          <button class="primary" onclick="addPerson()">添加成员</button>
+          <span id="pmsg" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>已建库成员与人脸模板</h3>
+        <div id="fstatus" style="margin-bottom:12px"></div>
+        <div id="plist"></div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <small style="margin:0">提示：点击任意人脸缩略图可单独删除该模板；建议每人录入 3–8 张不同角度正脸照。</small>
+          <button onclick="wipe()" class="err">清空全部人脸数据</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="live">
+      <div class="card">
+        <h3>实时摄像头人脸采集</h3>
+        <div class="form-row" style="margin-bottom:10px">
+          <span>选人：</span><select id="lperson"></select>
+          <span>时长</span><input id="lsec" value="10" size="3" style="width:62px"><span>秒</span>
+          <span>保存</span><input id="lwant" value="8" size="3" style="width:62px"><span>张</span>
+          <button class="primary" onclick="capture()">开始采集</button>
+          <button onclick="preview()">刷新预览</button>
+          <label style="font-size:13px;cursor:pointer"><input type="checkbox" id="lauto">自动刷新</label>
+        </div>
+        <div id="lmsg" style="margin-bottom:6px"></div>
+        <img id="limg" style="max-width:100%" alt="实时人脸质量预览">
+        <div id="lq" style="margin-top:8px"></div>
+        <small>绿框 = 合格；红框 = 不合格（太小/模糊/侧脸/光线）。数字为质量分 0–1。采集只读 go2rtc 抓帧，不占用摄像头。</small>
+      </div>
+    </section>
+
+    <section id="params">
+      <div class="card">
+        <h3>算法参数配置（自动备份 &amp; 一键回滚）</h3>
+        <div class="form-row">
+          <select id="cname" onchange="loadCfg()">
+            <option>perception</option>
+            <option>cry</option>
+            <option>sleep</option>
+            <option>faceid</option>
+          </select>
+          <button class="primary" onclick="saveCfg()">校验并保存（自动备份）</button>
+          <span class="muted">回滚到</span>
+          <select id="cbak"></select>
+          <button onclick="rollback()">回滚</button>
+          <span id="cmsg"></span>
+        </div>
+        <div id="cryPresets" class="form-row" style="display:none;margin-top:8px">
+          <span class="muted">🎙️ 快速切换哭声主方案（4 方案同步影子验证）：</span>
+          <button onclick="setCryVariant('strict_baby')">方案A 严格婴儿哭</button>
+          <button onclick="setCryVariant('max_baby_crying')">方案B 婴儿哭+抽泣+呜咽</button>
+          <button onclick="setCryVariant('weighted_distress')">方案C 加权抗噪不适融合</button>
+          <button onclick="setCryVariant('full_distress')">方案D 全不适高召回</button>
+        </div>
+        <textarea id="ctext" spellcheck="false"></textarea>
+        <small>保存只修改配置文件；需要重启 <code>babycare-gate</code> 才生效，操作会出现在上方黄色「待应用」条里，需二次确认。</small>
+      </div>
+    </section>
+
+    <section id="roi">
+      <div class="card">
+        <h3>婴儿床位 ROI 标定（sleep_roi）</h3>
+        <div class="form-row" style="margin-bottom:12px">
+          <button onclick="loadRoiFrame()">🔄 抓一帧最新画面</button>
+          <span class="muted">在画面上按住鼠标拖拽框选婴儿床区域 →</span>
+          <button class="primary" onclick="saveRoi()">保存 ROI</button>
+          <button class="err" onclick="clearRoi()">清除 ROI</button>
+          <span id="rmsg"></span>
+        </div>
+        <div id="roiwrap"><img id="roiimg" alt="床位 ROI 标定画面"><div id="roibox"></div></div>
+        <p id="roival" class="muted" style="margin:10px 0 0;font-family:monospace"></p>
+      </div>
+    </section>
+
+    <section id="profiles">
+      <div class="card">
+        <h3>新增 / 保存当前场景（家 ↔ 月子中心便携迁移）</h3>
+        <div class="form-row">
+          <input id="prname" placeholder="英文标识（如 maternity_center）" style="min-width:190px">
+          <input id="prlabel" placeholder="中文名称（如 月子中心房间）" style="min-width:160px">
+          <input id="prmac" placeholder="IPC MAC（可选，用于自动找 IP）" style="min-width:190px">
+          <button class="primary" onclick="saveProfile()">保存当前床位 ROI 为场景</button>
+          <span id="prmsg" class="muted"></span>
+        </div>
+        <small>在月子中心重画一次床位 ROI 后存为 <code>maternity_center</code>；满月回家后一键切回 <code>home_bedroom</code>，自动恢复原家中 ROI 并保留各自配置。</small>
+      </div>
+      <div class="card">
+        <h3>已保存场景列表</h3>
+        <div id="prlist"></div>
+      </div>
+    </section>
+
+    <section id="camera">
+      <div class="card">
+        <h3>摄像头视频源配置（go2rtc）</h3>
+        <p style="margin:0 0 10px">当前视频源：<code id="camcur"></code></p>
+        <div class="form-row">
+          <input id="camurl" style="flex:1;min-width:280px" placeholder="rtsp://user:pass@192.168.x.x:554/stream1">
+          <button onclick="camTest()">测试连接</button>
+          <button class="primary" onclick="camStage()">生成待应用配置</button>
+        </div>
+        <div id="cammsg" style="margin-top:8px"></div>
+        <img id="camimg" style="max-width:480px;width:100%" alt="">
+        <small>测试用 ffprobe/ffmpeg 直连 IPC，不动当前录制流。生成的配置只进入「待应用」，确认后才替换 <code>go2rtc.yaml</code> 并重启 <code>babycare-go2rtc</code>（会中断录制几秒）。</small>
+      </div>
+    </section>
+
+    <section id="log">
+      <div class="card">
+        <h3>近 24h 身份识别事件</h3>
+        <div id="evs"></div>
+      </div>
+      <div class="card">
+        <h3>管理面板操作审计</h3>
+        <div id="aud"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let CSRF='';const $=id=>document.getElementById(id);
+const fmt=t=>t?new Date(t*1000).toLocaleString('zh-CN',{hour12:false}):'-';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function applyTheme(dark){
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  const txt=dark?'☀️ 日间':'🌙 夜间';
+  if($('themeBtn'))$('themeBtn').textContent=txt;
+  if($('themeBtnLogin'))$('themeBtnLogin').textContent=txt;
+  try{localStorage.setItem('bc_theme',dark?'dark':'light');}catch(e){}
+}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')!=='dark');}
+(function initTheme(){
+  let dark=false;
+  try{dark=localStorage.getItem('bc_theme')==='dark';}catch(e){}
+  applyTheme(dark);
+  const hubUrl=`${location.protocol}//${location.hostname}:8088/`;
+  if($('hubBack'))$('hubBack').href=hubUrl;
+  if($('hubBackLogin'))$('hubBackLogin').href=hubUrl;
+})();
+function togglePw(){const el=$('pw');el.type=el.type==='password'?'text':'password';}
+
+async function api(m,u,b,raw){const o={method:m,headers:{'X-CSRF':CSRF}};if(raw){o.body=raw}else if(b!==undefined){o.body=JSON.stringify(b);o.headers['Content-Type']='application/json'}
+ const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(r.status==401&&u!='/api/login'){showLogin()}if(!r.ok)throw new Error(j.error||r.status);return j}
+function showLogin(){$('loginShell').style.display='flex';$('login').style.display='';$('app').style.display='none';setTimeout(()=>$('pw').focus(),50)}
+async function login(){$('lerr').textContent='';try{const j=await api('POST','/api/login',{password:$('pw').value});CSRF=j.csrf;start()}catch(e){$('lerr').textContent=e.message==='401'||e.message==='bad password'?'密码错误，请核对飞书凭据表或板端 /etc/babycare/panel.secret':e.message}}
+async function start(){const me=await api('GET','/api/me');CSRF=me.csrf;$('loginShell').style.display='none';$('login').style.display='none';$('app').style.display='';$('dry').textContent=me.dry_run?'（自测模式：待应用操作只演练，不重启服务）':'';loadPeople();loadPending()}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{document.querySelectorAll('nav a,section').forEach(x=>x.classList.remove('on'));a.classList.add('on');$(a.dataset.s).classList.add('on');
+ ({people:loadPeople,live:preview,params:loadCfg,roi:loadRoiFrame,profiles:loadProfiles,camera:loadCam,log:loadLog})[a.dataset.s]()});
+const RL={baby:'宝宝',dad:'爸爸',mom:'妈妈',grandma_maternal:'外婆',grandpa_maternal:'外公',grandma_paternal:'奶奶',grandpa_paternal:'爷爷',nanny:'月嫂/保姆',parent:'家长',adult:'其他成人'};
+async function loadPeople(){const j=await api('GET','/api/persons');let h='<div class="tbl-wrap"><table><thead><tr><th>姓名</th><th>角色</th><th>模板</th><th>最近录入</th><th>操作</th></tr></thead><tbody>';
+ for(const p of j.persons){h+=`<tr><td><b>${esc(p.name)}</b></td><td>${RL[p.role]||esc(p.role)} ${p.needs_refresh?'<span class=warn>需更新模板（宝宝每月一次）</span>':''}</td><td>${p.template_list.map(t=>`<img class=tpl title="点击删除 · 质量 ${t.quality?.toFixed(2)} (${t.source})" src="/api/templates/${t.id}.jpg" onclick="delTpl(${t.id})">`).join('')} <span class="muted">(${p.templates} 张)</span></td><td>${fmt(p.last_enrolled)}</td>
+ <td><label class="upload-btn">📤 上传照片<input type=file accept="image/*" multiple onchange="upload(${p.id},this)"></label><button class="err" onclick="delPerson(${p.id},'${esc(p.name)}')">删除</button></td></tr>`}
+ if(!j.persons.length)h+='<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">暂未录入家庭成员，请在上方新增爸爸、妈妈、外婆等人脸档案。</td></tr>';
+ $('plist').innerHTML=h+'</tbody></table></div>';
+ $('fstatus').innerHTML=j.plugin_enabled
+   ? '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 13px;border-radius:12px;background:var(--sage-bg);border:1px solid rgba(5,150,105,.25)"><span class="ok">🟢 人脸识别插件已启用（已开启「人体初检 → YuNet 人脸框+5关键点对齐 → BPU 特征比对 → 多帧投票锁定」；新增/删除模板自动热生效）</span><button onclick="toggleFaceId(false)">⏸ 暂停识别</button></div>'
+   : '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 13px;border-radius:12px;background:var(--amber-bg);border:1px solid var(--amber-bd)"><span class="warn">⚠️ 人脸识别插件当前未启用（faceid.json enabled=false），录入的照片已保存，点击右侧即可启用生效。</span><button class="primary" onclick="toggleFaceId(true)">🚀 立即启用人脸识别</button></div>';
+ $('lperson').innerHTML=j.persons.map(p=>`<option value=${p.id}>${esc(p.name)}（${RL[p.role]||esc(p.role)}）</option>`).join('')}
+async function toggleFaceId(want){
+  if(!confirm(want?'立即启用人脸识别插件并重启 babycare-gate 生效？':'暂停人脸识别插件并重启 babycare-gate？'))return;
+  try{
+    const r=await api('POST','/api/faceid/toggle',{enabled:want,apply_now:true});
+    alert(want?'✅ 人脸识别插件已启用生效！':'⏸ 人脸识别插件已暂停。');
+    loadPeople();loadPending();
+  }catch(e){alert('切换失败：'+e.message);}
+}
+async function addPerson(){try{await api('POST','/api/persons',{name:$('pname').value,role:$('prole').value,consent:$('pconsent').checked});$('pmsg').innerHTML='<span class=ok>✓ 已添加</span>';$('pname').value='';loadPeople()}catch(e){$('pmsg').innerHTML='<span class=err>'+esc(e.message)+'</span>'}}
+async function delPerson(id,n){if(confirm('删除 '+n+' 及其全部模板？'))await api('DELETE','/api/persons/'+id);loadPeople()}
+async function delTpl(id){if(confirm('删除这张模板？')){await api('DELETE','/api/templates/'+id);loadPeople()}}
+async function upload(id,inp){let msg=[];for(const f of inp.files){try{const r=await api('POST',`/api/persons/${id}/upload`,undefined,f);msg.push(f.name+': '+(r.ok?'已录入 质量 '+r.chosen.score:r.error)+(r.warning?' ('+r.warning+')':''))}catch(e){msg.push(f.name+': '+e.message)}}alert(msg.join('\n'));loadPeople()}
+async function wipe(){if(prompt('输入 WIPE 确认清空全部人脸数据')=='WIPE'){await api('POST','/api/faces/wipe',{confirm:'WIPE'});loadPeople()}}
+let auto=null;async function preview(){try{const j=await api('GET','/api/live');$('limg').src='data:image/jpeg;base64,'+j.jpg;
+ $('lq').innerHTML=j.faces.length?j.faces.map(q=>{
+   const m=q.match;
+   const mstr=m?(m.matched?`<span class=ok> · 🎯 识别为：${esc(m.name||('#'+m.person_id))}（${esc(RL[m.role]||m.role||'')}，相似度 ${m.sim}）</span>`:`<span class=warn> · 👤 未命中库内成员（最高相似度 ${m.sim}）</span>`):'';
+   return `<div>质量 <b>${q.score}</b> · 尺寸 ${q.side}px · 清晰度 ${q.blur} · 侧脸 ${q.yaw} · 亮度 ${q.luma} ${q.reasons.length?'<span class=err>'+esc(q.reasons.join(','))+'</span>':'<span class=ok>✓ 合格</span>'}${mstr}</div>`;
+ }).join(''):'<span class=muted>画面中未检测到人脸</span>'}catch(e){$('lq').innerHTML='<span class=err>'+esc(e.message)+'</span>'}
+ clearTimeout(auto);if($('lauto').checked&&$('live').classList.contains('on'))auto=setTimeout(preview,1500)}
+async function capture(){$('lmsg').textContent='采集中…请正对摄像头，缓慢左右小幅转头';try{const r=await api('POST',`/api/persons/${$('lperson').value}/capture`,{seconds:+$('lsec').value,want:+$('lwant').value});
+ $('lmsg').innerHTML=r.ok?`<span class=ok>✓ 已保存 ${r.saved} 张（${r.frames} 帧中 ${r.qualified} 张合格，分数 ${r.scores.join(', ')}）</span>`:`<span class=err>${esc(r.error)}</span>`}catch(e){$('lmsg').innerHTML='<span class=err>'+esc(e.message)+'</span>'}loadPeople()}
+async function loadCfg(){const n=$('cname').value,j=await api('GET','/api/config/'+n);$('ctext').value=JSON.stringify(j.data,null,2);$('cmsg').textContent=j.exists?'':'（文件不存在，显示默认值；保存将新建）';
+ $('cryPresets').style.display=(n==='cry'?'flex':'none');
+ $('cbak').innerHTML=j.backups.map(b=>`<option>${esc(b)}</option>`).join('')}
+function setCryVariant(v){try{const d=JSON.parse($('ctext').value);d.variant=v;$('ctext').value=JSON.stringify(d,null,2);$('cmsg').innerHTML='<span class=ok>已填入方案 '+esc(v)+'，请点「校验并保存」并重启生效</span>'}catch(e){$('cmsg').innerHTML='<span class=err>JSON 解析失败</span>'}}
+async function saveCfg(){try{const d=JSON.parse($('ctext').value);const r=await api('POST','/api/config/'+$('cname').value,{data:d});$('cmsg').innerHTML='<span class=ok>✓ 已保存，备份 '+esc(r.backup||'无（新文件）')+'</span>';loadCfg();loadPending()}catch(e){$('cmsg').innerHTML='<span class=err>'+esc(e.message)+'</span>'}}
+async function rollback(){const b=$('cbak').value;if(!b||!confirm('回滚到 '+b+'？'))return;try{await api('POST',`/api/config/${$('cname').value}/rollback`,{backup:b});$('cmsg').innerHTML='<span class=ok>✓ 已回滚</span>';loadCfg();loadPending()}catch(e){$('cmsg').innerHTML='<span class=err>'+esc(e.message)+'</span>'}}
+let roi=null,drag=null;async function loadRoiFrame(){$('roiimg').src='/api/frame.jpg?'+Date.now();const j=await api('GET','/api/config/sleep');roi=j.data&&j.data.sleep_roi;drawRoi()}
+function drawRoi(){const b=$('roibox');if(!roi){b.style.display='none';$('roival').textContent='未标定（全画面检测）';return}const i=$('roiimg');b.style.display='';
+ b.style.left=roi[0]*i.clientWidth+'px';b.style.top=roi[1]*i.clientHeight+'px';b.style.width=(roi[2]-roi[0])*i.clientWidth+'px';b.style.height=(roi[3]-roi[1])*i.clientHeight+'px';$('roival').textContent='sleep_roi = ['+roi.map(v=>v.toFixed(3)).join(', ')+']'}
+$('roiimg').onload=drawRoi;const rel=e=>{const r=$('roiimg').getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+$('roiwrap').onmousedown=e=>{e.preventDefault();drag=rel(e)};window.onmousemove=e=>{if(!drag)return;const p=rel(e);roi=[Math.min(drag[0],p[0]),Math.min(drag[1],p[1]),Math.max(drag[0],p[0]),Math.max(drag[1],p[1])];drawRoi()};window.onmouseup=()=>drag=null;
+async function saveRoi(){try{const r=await api('POST','/api/roi',{roi});$('rmsg').innerHTML='<span class=ok>✓ 已保存，备份 '+esc(r.backup)+'</span>';loadPending()}catch(e){$('rmsg').innerHTML='<span class=err>'+esc(e.message)+'</span>'}}
+async function clearRoi(){roi=null;saveRoi()}
+async function loadProfiles(){
+  const j=await api('GET','/api/profiles');
+  let h='<div class="tbl-wrap"><table><thead><tr><th>场景标识</th><th>名称</th><th>床位 ROI</th><th>IPC MAC / 当前局域网 IP</th><th>状态与操作</th></tr></thead><tbody>';
+  for(const p of j.profiles){
+    const isAct=p.name===j.active;
+    const roiStr=p.sleep_roi?('['+p.sleep_roi.map(v=>Number(v).toFixed(2)).join(', ')+']'):'未标定';
+    const ipStr=p.discovered_ip?`<span class=ok>${esc(p.discovered_ip)}</span>`:'<span class=muted>未发现</span>';
+    h+=`<tr><td><code>${esc(p.name)}</code></td><td><b>${esc(p.label||p.name)}</b></td><td><code>${roiStr}</code></td><td><code>${esc(p.ipc_mac||'-')}</code> · ${ipStr}</td><td>${isAct?'<span class=ok>🟢 当前生效</span>':`<button class="primary" onclick="activateProfile('${esc(p.name)}')">一键切换</button>`}</td></tr>`;
+  }
+  if(!j.profiles.length)h+='<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">暂无已保存场景，可在上方保存当前家中配置。</td></tr>';
+  $('prlist').innerHTML=h+'</tbody></table></div>';
+}
+async function saveProfile(){
+  try{
+    await api('POST','/api/profiles/save',{name:$('prname').value,label:$('prlabel').value,ipc_mac:$('prmac').value});
+    $('prmsg').innerHTML='<span class=ok>✓ 场景已保存</span>';
+    $('prname').value='';$('prlabel').value='';loadProfiles();
+  }catch(e){$('prmsg').innerHTML='<span class=err>'+esc(e.message)+'</span>';}
+}
+async function activateProfile(name){
+  if(!confirm('切换到场景 '+name+' 并恢复其床位 ROI？'))return;
+  try{
+    await api('POST','/api/profiles/activate',{name});
+    alert('已切换至场景 '+name+'；如床位 ROI 有变化，请在顶部待应用条确认重启 babycare-gate 生效。');
+    loadProfiles();loadPending();
+  }catch(e){alert('切换失败：'+e.message);}
+}
+async function loadCam(){const j=await api('GET','/api/camera');$('camcur').textContent=j.src}
+async function camTest(){$('cammsg').textContent='测试中…';$('camimg').src='';try{const r=await api('POST','/api/camera/test',{url:$('camurl').value});
+ $('cammsg').innerHTML=r.ok?`<span class=ok>✓ 连通 ${esc(r.codec_name)} ${r.width}x${r.height} ${esc(r.avg_frame_rate)} (${r.ms}ms)</span>`:`<span class=err>失败：${esc(r.error)}</span>`;if(r.jpg)$('camimg').src='data:image/jpeg;base64,'+r.jpg}catch(e){$('cammsg').innerHTML='<span class=err>'+esc(e.message)+'</span>'}}
+async function camStage(){try{await api('POST','/api/camera/stage',{src:$('camurl').value});loadPending()}catch(e){$('cammsg').innerHTML='<span class=err>'+esc(e.message)+'</span>'}}
+async function loadPending(){const j=await api('GET','/api/pending');const p=$('pending');if(!j.pending.length){p.style.display='none';return}p.style.display='';
+ p.innerHTML='<b>⏳ 待应用变更（需二次确认）</b>'+j.pending.map(a=>`<div><span>${esc(a.reason)} → 重启 <code>${esc(a.service)}</code></span><button class="primary" onclick="applyAct('${a.id}','${a.service}')">确认应用</button><button onclick="discardAct('${a.id}')">放弃</button></div>`).join('')}
+async function applyAct(id,svc){if(prompt(`将重启 ${svc}（录制会中断几秒）。输入 APPLY 确认`)!='APPLY')return;try{const r=await api('POST',`/api/pending/${id}/apply`,{confirm:'APPLY'});alert((r.dry_run?'[演练] ':'')+r.steps.join('\n')+(r.rc!==undefined?'\nrc='+r.rc:''))}catch(e){alert(e.message)}loadPending()}
+async function discardAct(id){await api('POST',`/api/pending/${id}/discard`);loadPending()}
+async function loadLog(){const j=await api('GET','/api/events');
+ $('evs').innerHTML=j.events.length?`<div class="tbl-wrap"><table><thead><tr><th>时间</th><th>事件</th><th>角色</th><th>相似度</th></tr></thead><tbody>${j.events.map(e=>`<tr><td>${fmt(e.ts)}</td><td><code>${esc(e.kind)}</code></td><td>${esc(RL[e.role]||e.role||'')}</td><td>${e.sim?.toFixed?.(2)??'-'}</td></tr>`).join('')}</tbody></table></div>`:'<span class="muted">近 24h 暂无身份事件</span>';
+ $('aud').innerHTML=j.audit.length?`<div class="tbl-wrap"><table><thead><tr><th>时间</th><th>来源 IP</th><th>操作</th><th>详情</th></tr></thead><tbody>${j.audit.map(a=>`<tr><td>${fmt(a.ts)}</td><td><code>${esc(a.ip)}</code></td><td><code>${esc(a.action)}</code></td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div>`:'<span class="muted">暂无审计记录</span>'}
+api('GET','/api/me').then(start).catch(showLogin);
+</script>
+</body>
+</html>

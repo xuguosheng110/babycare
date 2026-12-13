@@ -1,0 +1,442 @@
+{
+  "task_id": "BC-AUTO-HAND-20261009-0715",
+  "base_commit": "cc07be512b49a6b9ba0f7f212e6e1913a7129bd8",
+  "scope": "official public static frame repeated plus synthetic gray; not infant quality or continuous video",
+  "upstream": {
+    "repository": "https://github.com/D-Robotics/mono2d_body_detection",
+    "commit": "ff30fa3c554973e1a9b22b9efbcb58d366052c29",
+    "files": {
+      "src/mono2d_body_det_node.cpp": "e8ead419c3ef7a172f589b52672cb476462d9fd5c2a7c262b83eee1f21d57c47",
+      "include/mono2d_body_det_node.h": "04cdf3e94691d904fc956ba71570c1eb1c89ad98167caa355bd330460b99a30a",
+      "config/x5/multitask_body_head_face_hand_kps_960x544.hbm": "bae0c2ec8c1c66d2c2ff4e51877dbe2514a5aea3fb714856897c4c696d6d0729",
+      "config/960x544.nv12": "dcea70ccbf3b7fa82600aeb91fb101d20e40e6ccf17102a5c7383fa5a0388ab3",
+      "config/iou2_method_param.json": "29e14d18ee1c16518700bd881497019da112cc4e1e5fadcb1cb056f8d1c9abf5",
+      "config/iou2_euclid_method_param.json": "934b97a6524af052a922dc7c2981d0d6f0dd648dcb87fdf1f21c450a1cf0c0a3"
+    }
+  },
+  "script_sha256": "3bf6a5f4fb372cb349c648f5c817e17d27266b06afccea7d168018ac8e786a6f",
+  "test_sha256": "e60206f6f766213cbd225d2082ead6bf88fd6dd8d42122d2a1399065a41406f2",
+  "production_enabled": false,
+  "runs": {
+    "run1": {
+      "status": "completed",
+      "script_sha256": "d55ebedfcbfa46d30fd0366f7d56459399751a9934bd1416f7b604ada9354380",
+      "requested_fps": null,
+      "observed_stamp_fps": 1.0267180272275136,
+      "stamp_gap_s": [
+        0.991411096,
+        0.970092287,
+        0.970675331,
+        0.975043967,
+        0.967776906,
+        0.968863909
+      ],
+      "frames": [
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.054,
+          "preparation_s": null,
+          "body_infer_ms": [
+            13.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.037,
+          "preparation_s": null,
+          "body_infer_ms": [
+            10.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.035,
+          "preparation_s": null,
+          "body_infer_ms": [
+            10.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.035,
+          "preparation_s": null,
+          "body_infer_ms": [
+            10.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": [],
+          "response_s": 0.02,
+          "preparation_s": null,
+          "body_infer_ms": [
+            8.0
+          ],
+          "hand_infer_ms": []
+        },
+        {
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": [],
+          "response_s": 0.021,
+          "preparation_s": null,
+          "body_infer_ms": [
+            8.0
+          ],
+          "hand_infer_ms": []
+        },
+        {
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": [],
+          "response_s": 0.025,
+          "preparation_s": null,
+          "body_infer_ms": [
+            8.0
+          ],
+          "hand_infer_ms": []
+        }
+      ],
+      "hashes": {
+        "source_hashes": {
+          "/opt/tros/humble/lib/hand_lmk_detection/config/960x544.nv12": "dcea70ccbf3b7fa82600aeb91fb101d20e40e6ccf17102a5c7383fa5a0388ab3"
+        },
+        "model_hashes": {
+          "/opt/tros/humble/lib/mono2d_body_detection/config/multitask_body_head_face_hand_kps_960x544.hbm": "bae0c2ec8c1c66d2c2ff4e51877dbe2514a5aea3fb714856897c4c696d6d0729",
+          "/opt/tros/humble/lib/hand_lmk_detection/config/handLMKs.hbm": "768873724ca96a1b1d1cdca4c44edb0582bc36e7e5d201ea15721bdcec8d8a9c"
+        },
+        "binary_hashes": {
+          "/opt/tros/humble/lib/mono2d_body_detection/mono2d_body_detection": "8c30f86a8a2ff6699ee7381ffc96aae579c4dddbb8c4815c6d16bb6cfac37eda",
+          "/opt/tros/humble/lib/hand_lmk_detection/hand_lmk_detection": "ff1ebd137dea2ce2890607a25d7efe4cd80495183d9a8d5de2b988eb85d83680"
+        },
+        "mot_config_hashes": {
+          "iou2_method_param.json": "29e14d18ee1c16518700bd881497019da112cc4e1e5fadcb1cb056f8d1c9abf5",
+          "iou2_euclid_method_param.json": "934b97a6524af052a922dc7c2981d0d6f0dd648dcb87fdf1f21c450a1cf0c0a3"
+        },
+        "synthetic_gray_sha256": "db61a3c23030e1038a43a06f3fc465aa1442a84f788ada8dfba442b2a3f59836"
+      },
+      "children": [
+        {
+          "pid": 21760,
+          "returncode": 0,
+          "forced": false
+        },
+        {
+          "pid": 21761,
+          "returncode": 0,
+          "forced": false
+        }
+      ],
+      "errors": []
+    },
+    "cadence/fps3": {
+      "status": "completed",
+      "script_sha256": "3bf6a5f4fb372cb349c648f5c817e17d27266b06afccea7d168018ac8e786a6f",
+      "requested_fps": 3,
+      "observed_stamp_fps": 2.990659583950046,
+      "stamp_gap_s": [
+        0.33402939,
+        0.334241225,
+        0.334454184,
+        0.334774601,
+        0.334430976,
+        0.334316016
+      ],
+      "frames": [
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.158,
+          "preparation_s": 0.0004,
+          "body_infer_ms": [
+            21.0
+          ],
+          "hand_infer_ms": [
+            2.0
+          ]
+        },
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.046,
+          "preparation_s": 0.0005,
+          "body_infer_ms": [
+            17.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.038,
+          "preparation_s": 0.0005,
+          "body_infer_ms": [
+            10.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.039,
+          "preparation_s": 0.001,
+          "body_infer_ms": [
+            10.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": [],
+          "response_s": 0.025,
+          "preparation_s": 0.0011,
+          "body_infer_ms": [
+            8.0
+          ],
+          "hand_infer_ms": []
+        },
+        {
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": [],
+          "response_s": 0.023,
+          "preparation_s": 0.0004,
+          "body_infer_ms": [
+            9.0
+          ],
+          "hand_infer_ms": []
+        },
+        {
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": [],
+          "response_s": 0.028,
+          "preparation_s": 0.0006,
+          "body_infer_ms": [
+            13.0
+          ],
+          "hand_infer_ms": []
+        }
+      ],
+      "hashes": {
+        "source_hashes": {
+          "/opt/tros/humble/lib/hand_lmk_detection/config/960x544.nv12": "dcea70ccbf3b7fa82600aeb91fb101d20e40e6ccf17102a5c7383fa5a0388ab3"
+        },
+        "model_hashes": {
+          "/opt/tros/humble/lib/mono2d_body_detection/config/multitask_body_head_face_hand_kps_960x544.hbm": "bae0c2ec8c1c66d2c2ff4e51877dbe2514a5aea3fb714856897c4c696d6d0729",
+          "/opt/tros/humble/lib/hand_lmk_detection/config/handLMKs.hbm": "768873724ca96a1b1d1cdca4c44edb0582bc36e7e5d201ea15721bdcec8d8a9c"
+        },
+        "binary_hashes": {
+          "/opt/tros/humble/lib/mono2d_body_detection/mono2d_body_detection": "8c30f86a8a2ff6699ee7381ffc96aae579c4dddbb8c4815c6d16bb6cfac37eda",
+          "/opt/tros/humble/lib/hand_lmk_detection/hand_lmk_detection": "ff1ebd137dea2ce2890607a25d7efe4cd80495183d9a8d5de2b988eb85d83680"
+        },
+        "mot_config_hashes": {
+          "iou2_method_param.json": "29e14d18ee1c16518700bd881497019da112cc4e1e5fadcb1cb056f8d1c9abf5",
+          "iou2_euclid_method_param.json": "934b97a6524af052a922dc7c2981d0d6f0dd648dcb87fdf1f21c450a1cf0c0a3"
+        },
+        "synthetic_gray_sha256": "db61a3c23030e1038a43a06f3fc465aa1442a84f788ada8dfba442b2a3f59836"
+      },
+      "children": [
+        {
+          "pid": 22209,
+          "returncode": 0,
+          "forced": false
+        },
+        {
+          "pid": 22210,
+          "returncode": 0,
+          "forced": false
+        }
+      ],
+      "errors": []
+    },
+    "cadence/fps5": {
+      "status": "completed",
+      "script_sha256": "3bf6a5f4fb372cb349c648f5c817e17d27266b06afccea7d168018ac8e786a6f",
+      "requested_fps": 5,
+      "observed_stamp_fps": 4.979424681106502,
+      "stamp_gap_s": [
+        0.200680677,
+        0.200691677,
+        0.200719593,
+        0.201024262,
+        0.20093997,
+        0.200902302
+      ],
+      "frames": [
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.055,
+          "preparation_s": 0.0004,
+          "body_infer_ms": [
+            12.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.045,
+          "preparation_s": 0.0005,
+          "body_infer_ms": [
+            16.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.036,
+          "preparation_s": 0.0004,
+          "body_infer_ms": [
+            11.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ],
+          "response_s": 0.039,
+          "preparation_s": 0.0004,
+          "body_infer_ms": [
+            11.0
+          ],
+          "hand_infer_ms": [
+            1.0
+          ]
+        },
+        {
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": [],
+          "response_s": 0.026,
+          "preparation_s": 0.001,
+          "body_infer_ms": [
+            8.0
+          ],
+          "hand_infer_ms": []
+        },
+        {
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": [],
+          "response_s": 0.026,
+          "preparation_s": 0.0004,
+          "body_infer_ms": [
+            14.0
+          ],
+          "hand_infer_ms": []
+        },
+        {
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": [],
+          "response_s": 0.029,
+          "preparation_s": 0.0007,
+          "body_infer_ms": [
+            14.0
+          ],
+          "hand_infer_ms": []
+        }
+      ],
+      "hashes": {
+        "source_hashes": {
+          "/opt/tros/humble/lib/hand_lmk_detection/config/960x544.nv12": "dcea70ccbf3b7fa82600aeb91fb101d20e40e6ccf17102a5c7383fa5a0388ab3"
+        },
+        "model_hashes": {
+          "/opt/tros/humble/lib/mono2d_body_detection/config/multitask_body_head_face_hand_kps_960x544.hbm": "bae0c2ec8c1c66d2c2ff4e51877dbe2514a5aea3fb714856897c4c696d6d0729",
+          "/opt/tros/humble/lib/hand_lmk_detection/config/handLMKs.hbm": "768873724ca96a1b1d1cdca4c44edb0582bc36e7e5d201ea15721bdcec8d8a9c"
+        },
+        "binary_hashes": {
+          "/opt/tros/humble/lib/mono2d_body_detection/mono2d_body_detection": "8c30f86a8a2ff6699ee7381ffc96aae579c4dddbb8c4815c6d16bb6cfac37eda",
+          "/opt/tros/humble/lib/hand_lmk_detection/hand_lmk_detection": "ff1ebd137dea2ce2890607a25d7efe4cd80495183d9a8d5de2b988eb85d83680"
+        },
+        "mot_config_hashes": {
+          "iou2_method_param.json": "29e14d18ee1c16518700bd881497019da112cc4e1e5fadcb1cb056f8d1c9abf5",
+          "iou2_euclid_method_param.json": "934b97a6524af052a922dc7c2981d0d6f0dd648dcb87fdf1f21c450a1cf0c0a3"
+        },
+        "synthetic_gray_sha256": "db61a3c23030e1038a43a06f3fc465aa1442a84f788ada8dfba442b2a3f59836"
+      },
+      "children": [
+        {
+          "pid": 22291,
+          "returncode": 0,
+          "forced": false
+        },
+        {
+          "pid": 22292,
+          "returncode": 0,
+          "forced": false
+        }
+      ],
+      "errors": []
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "video_latency_s": 0.0,
+  "note": "Picture lag vs sound from clap calibration (babycare.capture.clap). Spooler subtracts this from segment arrival times. 0 until calibrated."
+}

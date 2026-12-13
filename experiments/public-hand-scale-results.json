@@ -1,0 +1,480 @@
+{
+  "task_id": "BC-HAND-SCALE-20261009-1100",
+  "base_commit": "8aef765b1e0c0a49d98711097c9b0aa99aa882b3",
+  "code_hashes": {
+    "experiments/x5_auto_hand_probe.py": "aa0e0c3636c833b96bec30e59f26aa30acc9014ed3b536310b7c91081a12fee0",
+    "tests/test_auto_hand_probe.py": "e60206f6f766213cbd225d2082ead6bf88fd6dd8d42122d2a1399065a41406f2",
+    "tests/test_public_hand_scale.py": "0e0fe4297c540a7419be8fa5676c7eaad63b0d444be00b05f7c488829e0ab325"
+  },
+  "tests": {
+    "o6n": {
+      "passed": 14,
+      "seconds": 0.182
+    },
+    "x5": {
+      "passed": 14,
+      "seconds": 1.619
+    }
+  },
+  "production_enabled": false,
+  "infant_quality_validated": false,
+  "runs": {
+    "native-fps5": {
+      "transform": {
+        "mode": "native",
+        "content_width": 960,
+        "content_height": 544,
+        "offset_x": 0,
+        "offset_y": 0,
+        "scale": 1,
+        "resampling": "none (original bytes)",
+        "transformed_sha256": "dcea70ccbf3b7fa82600aeb91fb101d20e40e6ccf17102a5c7383fa5a0388ab3",
+        "preparation_s": 0.0
+      },
+      "requested_fps": 5,
+      "measured_fps": 4.978703161589773,
+      "gap_range_s": [
+        0.200598107,
+        0.201061567
+      ],
+      "reply_range_s": [
+        0.02,
+        0.089
+      ],
+      "public_first_rois": [
+        {
+          "x_offset": 183,
+          "y_offset": 12,
+          "height": 174,
+          "width": 199,
+          "do_rectify": false
+        },
+        {
+          "x_offset": 627,
+          "y_offset": 210,
+          "height": 238,
+          "width": 176,
+          "do_rectify": false
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ]
+        },
+        {
+          "index": 2,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ]
+        },
+        {
+          "index": 3,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21
+          ]
+        },
+        {
+          "index": 4,
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": []
+        },
+        {
+          "index": 5,
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": []
+        },
+        {
+          "index": 6,
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": []
+        }
+      ],
+      "mapped_points_count": 84,
+      "mapped_x_range": [
+        183.0859375,
+        379.9140625
+      ],
+      "mapped_y_range": [
+        17.7890625,
+        163.3359375
+      ],
+      "roi_filter_count": 4,
+      "reported_infer_ms": {
+        "multitask_body_head_face_hand_kps_960x544_predict_infer": [
+          8.0,
+          16.0
+        ],
+        "handLMKs_predict_infer": [
+          1.0,
+          1.0
+        ]
+      },
+      "source_hashes": {
+        "/opt/tros/humble/lib/hand_lmk_detection/config/960x544.nv12": "dcea70ccbf3b7fa82600aeb91fb101d20e40e6ccf17102a5c7383fa5a0388ab3"
+      },
+      "model_hashes": {
+        "/opt/tros/humble/lib/mono2d_body_detection/config/multitask_body_head_face_hand_kps_960x544.hbm": "bae0c2ec8c1c66d2c2ff4e51877dbe2514a5aea3fb714856897c4c696d6d0729",
+        "/opt/tros/humble/lib/hand_lmk_detection/config/handLMKs.hbm": "768873724ca96a1b1d1cdca4c44edb0582bc36e7e5d201ea15721bdcec8d8a9c"
+      },
+      "binary_hashes": {
+        "/opt/tros/humble/lib/mono2d_body_detection/mono2d_body_detection": "8c30f86a8a2ff6699ee7381ffc96aae579c4dddbb8c4815c6d16bb6cfac37eda",
+        "/opt/tros/humble/lib/hand_lmk_detection/hand_lmk_detection": "ff1ebd137dea2ce2890607a25d7efe4cd80495183d9a8d5de2b988eb85d83680"
+      },
+      "mot_config_hashes": {
+        "iou2_method_param.json": "29e14d18ee1c16518700bd881497019da112cc4e1e5fadcb1cb056f8d1c9abf5",
+        "iou2_euclid_method_param.json": "934b97a6524af052a922dc7c2981d0d6f0dd648dcb87fdf1f21c450a1cf0c0a3"
+      },
+      "artifact_hashes": {
+        "frames/frame_0_body.json": "9db6a27d04a645f7d1a3a551b10bd714db083a5efb18591a4955b7a0e05b3e68",
+        "frames/frame_0_hand.json": "b16dae3f70ab014788700bbd5717ec90a89d9d00116a5cfd0fa3eb02894d6567",
+        "frames/frame_1_body.json": "8292bb359c01190733845b69f3d03e118f0c31048b63a3c2ef81f7971877919f",
+        "frames/frame_1_hand.json": "fec88503a92ba6236a027b8a4ad25b8b102f304c11c08b33e5856db00445f51a",
+        "frames/frame_2_body.json": "e5df58f3381e4bcaf454b1119ef6d46b44b9db43e5184dd5d9fc0464db0809b8",
+        "frames/frame_2_hand.json": "e7d24991c3589343dc1df2dd947960c250108d109ee60707d513fc7cfc6665a6",
+        "frames/frame_3_body.json": "ba90afc882899f71196bc7ead4e531a06e108fdc03149bb04add9f381b7c50f3",
+        "frames/frame_3_hand.json": "27e3e03475d1272720e7b06930968585b8fdffb67bc95fef0399f2ed8c9bcfc1",
+        "frames/frame_4_body.json": "245ada2177b1298d77f8992cc668069d6d8d2bd43641f012185c0dacb47bafe0",
+        "frames/frame_4_hand.json": "245ada2177b1298d77f8992cc668069d6d8d2bd43641f012185c0dacb47bafe0",
+        "frames/frame_5_body.json": "2772e51bf774b98f678974534d1af779a8c41cd0f3fde232656c88723fc04391",
+        "frames/frame_5_hand.json": "2772e51bf774b98f678974534d1af779a8c41cd0f3fde232656c88723fc04391",
+        "frames/frame_6_body.json": "e0c9b9a72f5cc805c8cc93787d9d6c7c722075110d0818b52b3e2887a34c27cf",
+        "frames/frame_6_hand.json": "e0c9b9a72f5cc805c8cc93787d9d6c7c722075110d0818b52b3e2887a34c27cf",
+        "result.json": "05aa2fe6d47cd3f858878f028ce06b6fdb621aef93aaf900ae803bcf93a93f56",
+        "body.log": "1e864e14d3fc74f768d726a66a69c0f72fde276370b2edf848ae41283f6cfeab",
+        "hand.log": "8a55eb2a01b965943e55409968e9e0b4c4c1483b85a7a0130380cf4a31cc3337",
+        "mapped-public-points.json": "e5cf4fb05694f8cbbdf9672ce4a968fcf4c6f46df9b5f19ca487546fd0c55cab"
+      },
+      "source_script_hash": "aa0e0c3636c833b96bec30e59f26aa30acc9014ed3b536310b7c91081a12fee0"
+    },
+    "scaled-fps5": {
+      "transform": {
+        "mode": "three-quarter",
+        "content_width": 720,
+        "content_height": 408,
+        "offset_x": 120,
+        "offset_y": 68,
+        "scale": 0.75,
+        "resampling": "nearest-neighbor integer src=floor(dst*4/3), UV pairs on own 480x272 grid",
+        "transformed_sha256": "de4588abcca189c82f9df306705d1b636f62d1be9a25777495a47772007d1761",
+        "preparation_s": 0.4637
+      },
+      "requested_fps": 5,
+      "measured_fps": 4.974499711289156,
+      "gap_range_s": [
+        0.200689899,
+        0.201279067
+      ],
+      "reply_range_s": [
+        0.021,
+        0.063
+      ],
+      "public_first_rois": [
+        {
+          "x_offset": 590,
+          "y_offset": 228,
+          "height": 175,
+          "width": 135,
+          "do_rectify": false
+        },
+        {
+          "x_offset": 253,
+          "y_offset": 76,
+          "height": 131,
+          "width": 156,
+          "do_rectify": false
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21,
+            21
+          ]
+        },
+        {
+          "index": 2,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21,
+            21
+          ]
+        },
+        {
+          "index": 3,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21,
+            21
+          ]
+        },
+        {
+          "index": 4,
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": []
+        },
+        {
+          "index": 5,
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": []
+        },
+        {
+          "index": 6,
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": []
+        }
+      ],
+      "mapped_points_count": 168,
+      "mapped_x_range": [
+        182.15625,
+        794.9479166666666
+      ],
+      "mapped_y_range": [
+        18.197916666666668,
+        425.8645833333333
+      ],
+      "roi_filter_count": 0,
+      "reported_infer_ms": {
+        "multitask_body_head_face_hand_kps_960x544_predict_infer": [
+          8.0,
+          16.0
+        ],
+        "handLMKs_predict_infer": [
+          1.0,
+          2.0
+        ]
+      },
+      "source_hashes": {
+        "/opt/tros/humble/lib/hand_lmk_detection/config/960x544.nv12": "dcea70ccbf3b7fa82600aeb91fb101d20e40e6ccf17102a5c7383fa5a0388ab3"
+      },
+      "model_hashes": {
+        "/opt/tros/humble/lib/mono2d_body_detection/config/multitask_body_head_face_hand_kps_960x544.hbm": "bae0c2ec8c1c66d2c2ff4e51877dbe2514a5aea3fb714856897c4c696d6d0729",
+        "/opt/tros/humble/lib/hand_lmk_detection/config/handLMKs.hbm": "768873724ca96a1b1d1cdca4c44edb0582bc36e7e5d201ea15721bdcec8d8a9c"
+      },
+      "binary_hashes": {
+        "/opt/tros/humble/lib/mono2d_body_detection/mono2d_body_detection": "8c30f86a8a2ff6699ee7381ffc96aae579c4dddbb8c4815c6d16bb6cfac37eda",
+        "/opt/tros/humble/lib/hand_lmk_detection/hand_lmk_detection": "ff1ebd137dea2ce2890607a25d7efe4cd80495183d9a8d5de2b988eb85d83680"
+      },
+      "mot_config_hashes": {
+        "iou2_method_param.json": "29e14d18ee1c16518700bd881497019da112cc4e1e5fadcb1cb056f8d1c9abf5",
+        "iou2_euclid_method_param.json": "934b97a6524af052a922dc7c2981d0d6f0dd648dcb87fdf1f21c450a1cf0c0a3"
+      },
+      "artifact_hashes": {
+        "frames/frame_0_body.json": "82eaa859ad957825f4e66ae950e5e699105d07123812efb5a8f49a46d667b645",
+        "frames/frame_0_hand.json": "7df96c519a51178e23b9c8c9601522196db69dd4c16046f842af753c5667834e",
+        "frames/frame_1_body.json": "71e0e44ea73c26f4682c44779c60daad3edcd2b433b031c806f7d864c78a5359",
+        "frames/frame_1_hand.json": "ce256639a4fe7a234de93af827a7b200090bf9083106644176de5e7047ef2292",
+        "frames/frame_2_body.json": "e8d9703925cdc547bcb88331054c64de3cfae462216cf52d55d0bedca726c608",
+        "frames/frame_2_hand.json": "a0bd1a1445b6a8e281b24193a083e70ac743331b2a572fc16c956f5a68cbce50",
+        "frames/frame_3_body.json": "1a4236948fe4fd938b029e32fbe3f0c9413cbc7ce945af3a4da6483b1adbcea6",
+        "frames/frame_3_hand.json": "3a1bbef6378c7055ebc8b9f35b1491562412eb91f070abfe842557376e039962",
+        "frames/frame_4_body.json": "bf4a43835209e272ad2b301544f2d1b30d5382be19bd7173f3faab04b4bb3c27",
+        "frames/frame_4_hand.json": "bf4a43835209e272ad2b301544f2d1b30d5382be19bd7173f3faab04b4bb3c27",
+        "frames/frame_5_body.json": "07c715a97481e346de653abce220db66cdc45c7465b596d4ba912b93d03731bc",
+        "frames/frame_5_hand.json": "07c715a97481e346de653abce220db66cdc45c7465b596d4ba912b93d03731bc",
+        "frames/frame_6_body.json": "44765244de4382086e0756778280cf4125f692d9eae99b697abe03cad2220caa",
+        "frames/frame_6_hand.json": "44765244de4382086e0756778280cf4125f692d9eae99b697abe03cad2220caa",
+        "result.json": "07b3d9b5264e296a6e0c2f40c54dc52099e657113169062ddaa2b64bf77f42c1",
+        "body.log": "e797ec562b412980ca6e7564600ea541654da466d559e9041b3efbcbabb3fd89",
+        "hand.log": "dbd272638c5847838258c4ddec9f67f2af22adf226de10dc59b7b84fbdd5805e",
+        "mapped-public-points.json": "792c2f6d1eb3bb243ac00974f17e3c9bf683f4bfa2ff1d0ae5ce05fd126d188f"
+      },
+      "source_script_hash": "aa0e0c3636c833b96bec30e59f26aa30acc9014ed3b536310b7c91081a12fee0"
+    },
+    "scaled-fps3": {
+      "transform": {
+        "mode": "three-quarter",
+        "content_width": 720,
+        "content_height": 408,
+        "offset_x": 120,
+        "offset_y": 68,
+        "scale": 0.75,
+        "resampling": "nearest-neighbor integer src=floor(dst*4/3), UV pairs on own 480x272 grid",
+        "transformed_sha256": "de4588abcca189c82f9df306705d1b636f62d1be9a25777495a47772007d1761",
+        "preparation_s": 0.4626
+      },
+      "requested_fps": 3,
+      "measured_fps": 2.991569968230993,
+      "gap_range_s": [
+        0.334158885,
+        0.334466054
+      ],
+      "reply_range_s": [
+        0.02,
+        0.067
+      ],
+      "public_first_rois": [
+        {
+          "x_offset": 590,
+          "y_offset": 228,
+          "height": 175,
+          "width": 135,
+          "do_rectify": false
+        },
+        {
+          "x_offset": 253,
+          "y_offset": 76,
+          "height": 131,
+          "width": 156,
+          "do_rectify": false
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21,
+            21
+          ]
+        },
+        {
+          "index": 2,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21,
+            21
+          ]
+        },
+        {
+          "index": 3,
+          "source": "public_nv12",
+          "hand_boxes": 2,
+          "hand_point_sets": [
+            21,
+            21
+          ]
+        },
+        {
+          "index": 4,
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": []
+        },
+        {
+          "index": 5,
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": []
+        },
+        {
+          "index": 6,
+          "source": "synthetic_gray",
+          "hand_boxes": 0,
+          "hand_point_sets": []
+        }
+      ],
+      "mapped_points_count": 168,
+      "mapped_x_range": [
+        182.15625,
+        794.9479166666666
+      ],
+      "mapped_y_range": [
+        18.197916666666668,
+        425.8645833333333
+      ],
+      "roi_filter_count": 0,
+      "reported_infer_ms": {
+        "multitask_body_head_face_hand_kps_960x544_predict_infer": [
+          8.0,
+          17.0
+        ],
+        "handLMKs_predict_infer": [
+          1.0,
+          2.0
+        ]
+      },
+      "source_hashes": {
+        "/opt/tros/humble/lib/hand_lmk_detection/config/960x544.nv12": "dcea70ccbf3b7fa82600aeb91fb101d20e40e6ccf17102a5c7383fa5a0388ab3"
+      },
+      "model_hashes": {
+        "/opt/tros/humble/lib/mono2d_body_detection/config/multitask_body_head_face_hand_kps_960x544.hbm": "bae0c2ec8c1c66d2c2ff4e51877dbe2514a5aea3fb714856897c4c696d6d0729",
+        "/opt/tros/humble/lib/hand_lmk_detection/config/handLMKs.hbm": "768873724ca96a1b1d1cdca4c44edb0582bc36e7e5d201ea15721bdcec8d8a9c"
+      },
+      "binary_hashes": {
+        "/opt/tros/humble/lib/mono2d_body_detection/mono2d_body_detection": "8c30f86a8a2ff6699ee7381ffc96aae579c4dddbb8c4815c6d16bb6cfac37eda",
+        "/opt/tros/humble/lib/hand_lmk_detection/hand_lmk_detection": "ff1ebd137dea2ce2890607a25d7efe4cd80495183d9a8d5de2b988eb85d83680"
+      },
+      "mot_config_hashes": {
+        "iou2_method_param.json": "29e14d18ee1c16518700bd881497019da112cc4e1e5fadcb1cb056f8d1c9abf5",
+        "iou2_euclid_method_param.json": "934b97a6524af052a922dc7c2981d0d6f0dd648dcb87fdf1f21c450a1cf0c0a3"
+      },
+      "artifact_hashes": {
+        "frames/frame_0_body.json": "12dd0e616a278ecb5149a11e1a034fc6a3ac306cf560b49b44a75292a9d5e973",
+        "frames/frame_0_hand.json": "3f19a517467649f523b69721af12e9b657d6d7fcaedf6e3623c95bcd58889213",
+        "frames/frame_1_body.json": "c771d78f1e8930d790745e74fafba0e0bff2882cf4a78daba7d5f71cf1c23b80",
+        "frames/frame_1_hand.json": "b5b2e2e7bbbf0c59ee7488ec7f4fffacf25f416714ab35b486e845d55eae052c",
+        "frames/frame_2_body.json": "1f79a7d24c69ffe0c8eed766eb8106fd5a969fa3c9016b6cce046dca998c9cc2",
+        "frames/frame_2_hand.json": "b40320eba459fc69725e0a1931018848c5317d1712670a3594f17783865d1288",
+        "frames/frame_3_body.json": "72ee0a1b84db54d3ab22a44aa27760c1123c2b1eb3e28e8621269105e1068c5d",
+        "frames/frame_3_hand.json": "d5fcd1acf7161894735a8562eef785e6e51f87da7ed31d61519cc11e25bf46dc",
+        "frames/frame_4_body.json": "2fb3fcc4446373a592088544a7020ec3538cd253df6b7016e83fa4f98d5d7d12",
+        "frames/frame_4_hand.json": "2fb3fcc4446373a592088544a7020ec3538cd253df6b7016e83fa4f98d5d7d12",
+        "frames/frame_5_body.json": "fdb99d2440dd734252e4833d7f68ceffe219b9d6e38be7ef90f7051ac236adc6",
+        "frames/frame_5_hand.json": "fdb99d2440dd734252e4833d7f68ceffe219b9d6e38be7ef90f7051ac236adc6",
+        "frames/frame_6_body.json": "5d6c9c7e4c16890f30e6d5c563fffa34f8af30551fc95b63a266c3306ed8f3dd",
+        "frames/frame_6_hand.json": "5d6c9c7e4c16890f30e6d5c563fffa34f8af30551fc95b63a266c3306ed8f3dd",
+        "result.json": "945e0e392140e97df8a6f27719fa551329e52188054ea8ee9a087091bf0aa646",
+        "body.log": "bdc643fffc6c2ad9961e1f6c33568b67e7a3c34dc02f726ec3573db294616ad8",
+        "hand.log": "d15ae0c839d022a36ec611b1ab73e71ee3bfd88ccdeecb757fd773b4c963adfa",
+        "mapped-public-points.json": "792c2f6d1eb3bb243ac00974f17e3c9bf683f4bfa2ff1d0ae5ce05fd126d188f"
+      },
+      "source_script_hash": "aa0e0c3636c833b96bec30e59f26aa30acc9014ed3b536310b7c91081a12fee0"
+    }
+  },
+  "limitations": [
+    "One repeated public adult fixture, not independent scenes or baby ground truth.",
+    "Scaled input changes detector evidence and loses detail; coordinates are continuous inverse mapping, not recovered image detail.",
+    "Python transform ran once before replay and cost about0.46s; replay fps excludes per-frame preprocessing and does not establish live3-5fps.",
+    "Original input still filters one oversized handROI; SDK ROI bounds not changed.",
+    "HBRT/model builder mismatch and source floating weight/calibration provenance unresolved.",
+    "No production model, recorder, event, disk or notification change."
+  ]
+}

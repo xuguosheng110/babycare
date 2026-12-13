@@ -1,0 +1,12 @@
+# Example only. PENDING COORDINATOR DEPLOYMENT on O6N/X5; enablement and first
+# real runs must be recorded by the coordinator, not assumed by this repository.
+[Unit]
+Description=Babycare Claude Code periodic health conclusion
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2h
+Unit=babycare-claude-health.service
+
+[Install]
+WantedBy=timers.target

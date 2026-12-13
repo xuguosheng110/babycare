@@ -1,0 +1,26 @@
+[Unit]
+Description=Babycare read-only LAN review
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/babycare/portal-current
+ExecStart=/usr/bin/python3 -m babycare.portal --config /etc/babycare/portal.json
+Restart=on-failure
+RestartSec=5
+Nice=10
+CPUQuota=50%
+MemoryMax=192M
+TasksMax=32
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

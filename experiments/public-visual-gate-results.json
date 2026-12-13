@@ -1,0 +1,21 @@
+{
+  "mediapipe": "1.1.0",
+  "model_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  "public_image_sha256": "1f61cf0603cef77ffca4e24848ddf8290b5651d03b957e93b742c9ef963b5c11",
+  "public_geometry_status": "geometry_available_unverified",
+  "missing_status": "no_face",
+  "degenerate_status": "degenerate_geometry",
+  "synthetic_audio_decisions": {
+    "strong": "audio_cry_candidate",
+    "weak": "no_candidate"
+  },
+  "synthetic_zero_geometry_sha256": "9e9e269540dde9ae9d0601144494fc1dba613540cd3ce828e5e4723c7b43f4a1",
+  "visual_cry_validated": false,
+  "accelerator_validated": false,
+  "production_enabled": false,
+  "code_sha256": {
+    "experiments/visual_quality.py": "914e60f8637cfb74863f43c38ce68376d3b92d9fa36429e4e4097e89014d0cb9",
+    "experiments/cry_fusion.py": "be31df7d9c9567de28630add07fa00846991fb251362db3906584c05eaa3c73d",
+    "experiments/validate_visual_gate.py": "90276513c390b1e5dfedb7cde7a9c53a68b0ccee56ea1f369421e0ca8c7d447e"
+  }
+}

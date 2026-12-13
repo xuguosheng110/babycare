@@ -1,0 +1,386 @@
+"""Three-layer hybrid Action Recognition & Verification for Babycare 2.1.
+
+Pure local YOLO person-boxes cannot reliably separate feeding vs diaper change
+vs burping/soothing on a crib camera. This module implements a truthful,
+high-recall 3-layer workflow:
+  Layer 1 (Local multi-signal proposal): fuses caregiver face visits, crib away
+      durations, cry events, night motion clips, and time-since-last-feeding
+      into structured ``action_candidates`` with evidence hints.
+  Layer 2 (Optional Cloud VLM verification): on-demand DeepSeek / OpenAI vision
+      check over blurred keyframes (fail-closed adult face blur + private window
+      skip + daily CNY budget cap + circuit breaker).
+  Layer 3 (Parent 1-tap confirmation): confirming on 8088 or the 3.5" SPI touch
+      kiosk records ground-truth in ``action_verifications``, auto-syncs feeding
+      or diaper entries into ``care_logs``, and pins matching clips (``pinned=1``)
+      for future Phase-2 local model fine-tuning.
+"""
+import base64
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import re
+import time
+
+from . import feedback
+from .analytics import StructuredEventLogger
+from .cloud_ai.client import NON_MEDICAL_SYSTEM_PROMPT, blur_regions_jpeg
+from .gate import intervals
+
+LOCAL_TZ = timezone(timedelta(hours=8))
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS action_verifications(
+  cand_id TEXT PRIMARY KEY,
+  day TEXT NOT NULL,
+  source_kind TEXT NOT NULL,
+  start_ts REAL NOT NULL,
+  end_ts REAL,
+  suggested_action TEXT,
+  vlm_action TEXT,
+  vlm_confidence REAL,
+  vlm_evidence TEXT,
+  verified_action TEXT,
+  care_log_id INTEGER,
+  clip_file TEXT,
+  reviewer TEXT,
+  verified_ts REAL,
+  updated_ts REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS action_verifications_day ON action_verifications(day, start_ts);
+"""
+
+ACTION_LABELS = {
+    'feed_bottle': '🍼 瓶喂',
+    'feed_breast': '🤱 亲喂',
+    'diaper_wet': '💧 换尿湿片',
+    'diaper_dirty': '💩 换大便片',
+    'diaper_both': '💧💩 换尿+便',
+    'holding_soothe': '🤗 抱哄 / 拍嗝',
+    'rollover_awake': '🔄 翻身 / 踢被醒来',
+    'cry_soothe': '😭 哭闹安抚',
+    'other': '📝 其他照护',
+    'ignored': '✗ 误报 / 忽略',
+}
+
+CARE_SYNC_ACTIONS = {'feed_bottle', 'feed_breast', 'diaper_wet', 'diaper_dirty', 'diaper_both'}
+
+
+def ensure_schema(db):
+    db.executescript(SCHEMA)
+    db.executescript(feedback.SCHEMA)
+
+
+def _day_window(day_str=None):
+    if not day_str:
+        day_str = datetime.fromtimestamp(time.time(), LOCAL_TZ).strftime('%Y-%m-%d')
+    dt0 = datetime.strptime(day_str, '%Y-%m-%d').replace(tzinfo=LOCAL_TZ)
+    return day_str, dt0.timestamp(), (dt0 + timedelta(days=1)).timestamp()
+
+
+def _find_overlapping_clip(clips_dir: Path, start_ts: float, end_ts: float):
+    if not clips_dir or not clips_dir.is_dir():
+        return None
+    s0, e0 = float(start_ts) - 30.0, float(end_ts or start_ts) + 30.0
+    for jp in sorted(clips_dir.glob('*.json'), reverse=True):
+        try:
+            meta = json.loads(jp.read_text(encoding='utf-8'))
+            act = meta.get('actual') or [meta.get('start'), meta.get('end')]
+            if not act or act[0] is None:
+                continue
+            cs = float(act[0])
+            ce = float(act[1]) if len(act) > 1 and act[1] is not None else cs
+            if cs <= e0 and ce >= s0 and meta.get('file') and (clips_dir / meta['file']).is_file():
+                return meta['file']
+        except Exception:
+            continue
+    return None
+
+
+def _last_feed_before(db, ts):
+    row = db.execute(
+        "SELECT ts FROM care_logs WHERE kind IN ('feed_bottle','feed_breast','feed') AND ts <= ? "
+        "ORDER BY ts DESC LIMIT 1", (float(ts),)
+    ).fetchone()
+    return float(row[0]) if row else None
+
+
+def _has_care_log_near(db, start_ts, end_ts, pad_s=600.0):
+    s = float(start_ts) - pad_s
+    e = float(end_ts or start_ts) + pad_s
+    row = db.execute(
+        "SELECT log_id, kind FROM care_logs WHERE kind IN "
+        "('feed_bottle','feed_breast','feed','diaper_wet','diaper_dirty','diaper_both') "
+        "AND ts >= ? AND ts <= ? LIMIT 1", (s, e)
+    ).fetchone()
+    return row is not None
+
+
+def list_action_candidates(db, clips_dir=None, day_str=None):
+    """Mine multi-signal evidence to propose verifiable newborn care actions."""
+    ensure_schema(db)
+    day, win_s, win_e = _day_window(day_str)
+    cdir = Path(clips_dir) if clips_dir else None
+
+    # Load existing verification / VLM annotations for this day
+    existing = {}
+    for row in db.execute(
+        'SELECT cand_id, vlm_action, vlm_confidence, vlm_evidence, verified_action, care_log_id, reviewer, verified_ts '
+        'FROM action_verifications WHERE day=?', (day,)
+    ):
+        existing[row[0]] = {
+            'vlm_action': row[1], 'vlm_confidence': row[2], 'vlm_evidence': row[3],
+            'verified_action': row[4], 'care_log_id': row[5], 'reviewer': row[6], 'verified_ts': row[7],
+        }
+
+    candidates = []
+
+    # Signal 1: Caregiver bedside interactions >= 45s
+    for iid, name, role, kind, s, e, dur, lat in db.execute(
+        'SELECT interaction_id, person_name, role, kind, start_ts, end_ts, duration_s, cry_response_latency_s '
+        'FROM caregiver_interactions WHERE start_ts >= ? AND start_ts < ? ORDER BY start_ts DESC', (win_s, win_e)
+    ):
+        dur_s = float(dur or ((e - s) if e else 0.0))
+        if dur_s < 45.0:
+            continue
+        cid = f'cg-{iid}'
+        last_feed = _last_feed_before(db, s)
+        since_feed_h = round((s - last_feed) / 3600.0, 1) if last_feed else None
+        already_logged = _has_care_log_near(db, s, e)
+        if already_logged and cid not in existing:
+            continue
+        hints = [f'{name or role}床边照护 {int(round(dur_s))} 秒']
+        if lat is not None:
+            hints.append(f'哭声后 {int(round(lat))} 秒到场安抚')
+        if since_feed_h is not None and since_feed_h >= 2.0:
+            hints.append(f'距上次喂奶 {since_feed_h}h（高概率喂奶/换片）')
+            suggested = 'feed_bottle'
+        elif dur_s >= 180.0:
+            hints.append('持续 >=3 分钟，疑似喂奶或哄睡')
+            suggested = 'feed_bottle'
+        else:
+            suggested = 'holding_soothe'
+        clip = _find_overlapping_clip(cdir, s, e) if cdir else None
+        rec = existing.get(cid, {})
+        candidates.append({
+            'cand_id': cid, 'day': day, 'source_kind': 'caregiver_visit',
+            'start_ts': s, 'end_ts': e, 'duration_s': round(dur_s, 1),
+            'title': f'{name or role} 床边照护（{int(round(dur_s // 60)) or 1} 分钟）',
+            'hints': hints,
+            'suggested_action': rec.get('vlm_action') or suggested,
+            'clip_file': clip,
+            'vlm_action': rec.get('vlm_action'),
+            'vlm_confidence': rec.get('vlm_confidence'),
+            'vlm_evidence': rec.get('vlm_evidence'),
+            'verified_action': rec.get('verified_action'),
+            'reviewer': rec.get('reviewer'),
+        })
+
+    # Signal 2: Baby picked up / away >= 120s (often feeding / diaper change off-crib)
+    for aid, kind, eid, s, e, dur in db.execute(
+        "SELECT action_id, kind, event_id, start_ts, end_ts, duration_s "
+        "FROM action_events WHERE start_ts >= ? AND start_ts < ? ORDER BY start_ts DESC", (win_s, win_e)
+    ):
+        dur_s = float(dur or ((e - s) if e else 0.0))
+        if kind == 'leaving' and dur_s < 120.0:
+            continue
+        cid = f'act-{aid}'
+        if _has_care_log_near(db, s, e) and cid not in existing:
+            continue
+        last_feed = _last_feed_before(db, s)
+        since_feed_h = round((s - last_feed) / 3600.0, 1) if last_feed else None
+        if kind == 'leaving':
+            hints = [f'离开婴儿床 {int(round(dur_s // 60))} 分钟']
+            if since_feed_h is not None and since_feed_h >= 2.0:
+                hints.append(f'距上次喂奶 {since_feed_h}h，疑似抱出喂奶或换尿布')
+            suggested = 'feed_bottle' if (since_feed_h is None or since_feed_h >= 2.0) else 'holding_soothe'
+            title = f'抱离婴儿床 {int(round(dur_s // 60))} 分钟（待确认是否喂奶/换片）'
+        else:
+            hints = [f'静止保持超 {int(round(dur_s // 60))} 分钟，建议确认宝宝睡姿安全']
+            suggested = 'rollover_awake'
+            title = '长时间静止待确认'
+        clip = _find_overlapping_clip(cdir, s, e) if cdir else None
+        rec = existing.get(cid, {})
+        candidates.append({
+            'cand_id': cid, 'day': day, 'source_kind': kind,
+            'start_ts': s, 'end_ts': e, 'duration_s': round(dur_s, 1),
+            'title': title, 'hints': hints,
+            'suggested_action': rec.get('vlm_action') or suggested,
+            'clip_file': clip,
+            'vlm_action': rec.get('vlm_action'),
+            'vlm_confidence': rec.get('vlm_confidence'),
+            'vlm_evidence': rec.get('vlm_evidence'),
+            'verified_action': rec.get('verified_action'),
+            'reviewer': rec.get('reviewer'),
+        })
+
+    # Signal 3: Confirmed cry events without verification
+    for crid, eid, s, e, dur, sc in db.execute(
+        'SELECT cry_id, event_id, start_ts, end_ts, duration_s, trigger_score '
+        'FROM cry_events WHERE start_ts >= ? AND start_ts < ? ORDER BY start_ts DESC', (win_s, win_e)
+    ):
+        cid = f'cry-{crid}'
+        dur_s = float(dur or ((e - s) if e else 0.0))
+        last_feed = _last_feed_before(db, s)
+        since_feed_h = round((s - last_feed) / 3600.0, 1) if last_feed else None
+        hints = [f'确认哭声 {int(round(dur_s))} 秒（得分 {round(float(sc or 0), 2)}）']
+        if since_feed_h is not None and since_feed_h >= 2.2:
+            hints.append(f'距上次喂奶 {since_feed_h}h，优先核实是否饿了')
+            suggested = 'feed_bottle'
+        else:
+            suggested = 'cry_soothe'
+        clip = _find_overlapping_clip(cdir, s, e) if cdir else None
+        rec = existing.get(cid, {})
+        candidates.append({
+            'cand_id': cid, 'day': day, 'source_kind': 'cry',
+            'start_ts': s, 'end_ts': e, 'duration_s': round(dur_s, 1),
+            'title': f'哭声波次（{int(round(dur_s))} 秒）待标注原因/处理',
+            'hints': hints,
+            'suggested_action': rec.get('vlm_action') or suggested,
+            'clip_file': clip,
+            'vlm_action': rec.get('vlm_action'),
+            'vlm_confidence': rec.get('vlm_confidence'),
+            'vlm_evidence': rec.get('vlm_evidence'),
+            'verified_action': rec.get('verified_action'),
+            'reviewer': rec.get('reviewer'),
+        })
+
+    # Sort: unverified first, then newest first
+    candidates.sort(key=lambda c: (0 if not c.get('verified_action') else 1, -(c.get('start_ts') or 0.0)))
+    pending_count = sum(1 for c in candidates if not c.get('verified_action'))
+    verified_count = sum(1 for c in candidates if c.get('verified_action'))
+    return {
+        'day': day,
+        'pending_count': pending_count,
+        'verified_count': verified_count,
+        'candidates': candidates[:40],
+        'action_labels': ACTION_LABELS,
+    }
+
+
+def _parse_vlm_json(text):
+    m = re.search(r'\{[\s\S]*\}', text or '')
+    if not m:
+        return None
+    try:
+        return json.loads(m.group(0))
+    except json.JSONDecodeError:
+        return None
+
+
+def verify_candidate_vlm(db, cloud_ai, cand_id, jpg_bytes, context_text='',
+                         adult_face_boxes=(), day_str=None, start_ts=None,
+                         source_kind='manual', now=None, log_dir=None):
+    """Layer 2: Multimodal DeepSeek/OpenAI verification with fail-closed face blur & privacy gate."""
+    ensure_schema(db)
+    t = time.time() if now is None else float(now)
+    day = day_str or datetime.fromtimestamp(t, LOCAL_TZ).strftime('%Y-%m-%d')
+    blocked = cloud_ai._guard_check(db, vision=True, now=t)
+    if blocked:
+        return {'ok': False, 'status': blocked}
+
+    safe_jpg = jpg_bytes
+    if cloud_ai.cfg.get('blur_adult_faces', True) and adult_face_boxes:
+        safe_jpg = blur_regions_jpeg(jpg_bytes, adult_face_boxes)
+
+    b64 = base64.b64encode(safe_jpg).decode('ascii')
+    prompt = (
+        '请客观分析这张婴儿床监控画面（成人人脸已脱敏）及上下文，判断最可能的新生儿照护动作，'
+        '仅返回严格 JSON（不要多余文字）：\n'
+        '{"action":"feed_bottle|feed_breast|diaper_wet|diaper_dirty|holding_soothe|rollover_awake|other",'
+        '"confidence":0.0到1.0,"evidence":"一句简短客观中文依据（<=40字），不做医疗诊断"}\n'
+        '上下文：' + str(context_text or '婴儿床常规照护核验')
+    )
+    messages = [
+        {'role': 'system', 'content': NON_MEDICAL_SYSTEM_PROMPT},
+        {'role': 'user', 'content': [
+            {'type': 'text', 'text': prompt},
+            {'type': 'image_url', 'image_url': {'url': f'data:image/jpeg;base64,{b64}'}},
+        ]},
+    ]
+    mdl = cloud_ai.cfg.get('vision_model') or cloud_ai.cfg.get('model', 'deepseek-flash')
+    burl = cloud_ai.cfg.get('vision_base_url') or cloud_ai.cfg.get('base_url', 'https://api.deepseek.com/v1')
+    key = cloud_ai.cfg.get('vision_api_key') or cloud_ai.cfg.get('api_key', '')
+    try:
+        text, usage, used_mdl = cloud_ai._call_chat(messages, model=mdl, base_url=burl, api_key=key)
+        cloud_ai._mark_success()
+        cost = cloud_ai._estimate_cost_cny(usage)
+        parsed = _parse_vlm_json(text) or {}
+        act = parsed.get('action') if parsed.get('action') in ACTION_LABELS else 'other'
+        conf = round(max(0.0, min(1.0, float(parsed.get('confidence', 0.5)))), 2)
+        evid = str(parsed.get('evidence') or text)[:160]
+        cloud_ai._record_review(db, f'actv-{cand_id}', used_mdl, 'action_verify_v1', act, evid, cost, 'ok',
+                                now=t, log_dir=log_dir)
+        db.execute(
+            'INSERT INTO action_verifications(cand_id, day, source_kind, start_ts, vlm_action, '
+            'vlm_confidence, vlm_evidence, updated_ts) VALUES (?,?,?,?,?,?,?,?) '
+            'ON CONFLICT(cand_id) DO UPDATE SET vlm_action=excluded.vlm_action, '
+            'vlm_confidence=excluded.vlm_confidence, vlm_evidence=excluded.vlm_evidence, '
+            'updated_ts=excluded.updated_ts',
+            (cand_id, day, source_kind, float(start_ts or t), act, conf, evid, t)
+        )
+        db.commit()
+        return {
+            'ok': True, 'cand_id': cand_id, 'action': act,
+            'action_label': ACTION_LABELS.get(act, act),
+            'confidence': conf, 'evidence': evid, 'cost_cny': cost, 'model': used_mdl,
+        }
+    except Exception as e:
+        cloud_ai._mark_failure(t)
+        cloud_ai._record_review(db, f'actv-{cand_id}', mdl, 'action_verify_v1', 'error', str(e)[:200], 0.0, 'failed', now=t)
+        return {'ok': False, 'status': 'error', 'error': str(e)}
+
+
+def confirm_action_candidate(db, cand_id, verified_action, *, day_str=None, source_kind='candidate',
+                             start_ts=None, end_ts=None, amount_ml=None, note='',
+                             reviewer='家长', clip_file='', now=None, log_dir=None):
+    """Layer 3: Parent 1-tap confirmation -> persist truth, auto-sync care_logs & pin clip."""
+    ensure_schema(db)
+    if verified_action not in ACTION_LABELS:
+        raise ValueError(f'Unsupported verified_action: {verified_action}')
+    t = time.time() if now is None else float(now)
+    ts_event = float(start_ts) if start_ts is not None else t
+    day = day_str or datetime.fromtimestamp(ts_event, LOCAL_TZ).strftime('%Y-%m-%d')
+
+    care_log_id = None
+    if verified_action in CARE_SYNC_ACTIONS:
+        auto_note = (note or f'动作验证确认 ({cand_id})').strip()[:200]
+        care_log_id = intervals.add_care_log(
+            db, verified_action, ts_event,
+            amount_ml=float(amount_ml) if amount_ml not in (None, '') else None,
+            note=auto_note, is_private=False, reviewer=reviewer, created_ts=t,
+        )
+
+    pinned = False
+    if clip_file and verified_action != 'ignored':
+        eid = f'actv-{cand_id}'
+        if db.execute('SELECT 1 FROM events WHERE event_id=?', (eid,)).fetchone() is None:
+            feedback.add_event(db, eid, verified_action, ts_event, source='action_verify', end_ts=end_ts or ts_event)
+        feedback.attach_clip(db, eid, f'clips/{os.path.basename(clip_file)}', ts_event, end_ts or ts_event, pinned=1)
+        feedback.mark(db, eid, 'correct', note=f'[{verified_action}] {note}'.strip(), reviewer=reviewer)
+        pinned = True
+
+    db.execute(
+        'INSERT INTO action_verifications(cand_id, day, source_kind, start_ts, end_ts, '
+        'verified_action, care_log_id, clip_file, reviewer, verified_ts, updated_ts) '
+        'VALUES (?,?,?,?,?,?,?,?,?,?,?) '
+        'ON CONFLICT(cand_id) DO UPDATE SET verified_action=excluded.verified_action, '
+        'care_log_id=COALESCE(excluded.care_log_id, action_verifications.care_log_id), '
+        'clip_file=COALESCE(excluded.clip_file, action_verifications.clip_file), '
+        'reviewer=excluded.reviewer, verified_ts=excluded.verified_ts, updated_ts=excluded.updated_ts',
+        (cand_id, day, source_kind, ts_event, end_ts, verified_action, care_log_id,
+         clip_file or None, reviewer, t, t)
+    )
+    db.commit()
+
+    if log_dir:
+        StructuredEventLogger(db, log_dir=str(log_dir)).emit(
+            'action_verify', verified_action, t, source='manual_parent', subject=reviewer,
+            payload={'cand_id': cand_id, 'care_log_id': care_log_id, 'amount_ml': amount_ml,
+                     'pinned': pinned, 'note': note}
+        )
+    return {
+        'ok': True, 'cand_id': cand_id, 'verified_action': verified_action,
+        'label': ACTION_LABELS[verified_action],
+        'care_log_id': care_log_id, 'pinned': pinned,
+    }

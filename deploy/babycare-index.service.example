@@ -1,0 +1,12 @@
+[Unit]
+Description=Babycare independent metadata index (unverified content)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/babycare-index/RELEASE
+ExecStart=/usr/bin/python3 -m babycare.index_worker --capture-config /etc/babycare/capture.json --state-dir /var/lib/babycare-index --max-sessions 4
+TimeoutStartSec=50
+UMask=0077
+NoNewPrivileges=true
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+*.local.json
+.env
+data/
+private/
+*.mp4
+*.mkv
+*.wav
+*.sqlite*
+*.log
+third_party/rdk-lcd35f/build/

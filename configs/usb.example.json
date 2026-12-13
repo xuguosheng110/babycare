@@ -1,0 +1,15 @@
+{
+  "source": "usb",
+  "device_id": "usb-camera",
+  "storage_root": "/mnt/data/babycare",
+  "required_mount": "/mnt/data",
+  "video_device": "/dev/video0",
+  "audio_device": "hw:CARD=PIXY,DEV=0",
+  "audio_channels": 1,
+  "input_format": "mjpeg",
+  "width": 1280,
+  "height": 720,
+  "fps": 15,
+  "segment_seconds": 60,
+  "input_fps": 30
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "implementation_status": "planned_not_loaded_by_capture_cli",
+  "enabled": false,
+  "providers": [
+    {"id": "aliyun-vision", "provider": "aliyun", "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "model": "qwen3.8-flash", "api_key_env": "BABYCARE_ALIYUN_API_KEY", "region_verified": false},
+    {"id": "zhipu-vision", "provider": "zhipu", "base_url": "https://open.bigmodel.cn/api/paas/v4", "model": "glm-4.6v-flash", "api_key_env": "BABYCARE_ZHIPU_API_KEY", "region_verified": false}
+  ],
+  "timeout_seconds": 20,
+  "max_retries": 2,
+  "concurrency": 1,
+  "daily_budget": {"currency": "CNY", "amount": 0},
+  "max_requests_per_day": 0,
+  "max_clip_seconds": 20,
+  "max_images": 8,
+  "allow_video": false,
+  "allow_audio": false,
+  "excluded_events": ["breastfeeding", "diaper_change", "private_care"]
+}

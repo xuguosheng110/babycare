@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Generic Babycare IPC stream watchdog (replaces USB PIXY-specific watchdog).
+# Probes go2rtc loopback frame endpoint; after 3 consecutive failures, rate-limited
+# to once per 120s, restarts babycare-go2rtc and babycare-audio.
+set -euo pipefail
+
+URL="${BABYCARE_WATCHDOG_URL:-http://127.0.0.1:1984/api/frame.jpeg?src=ipc_sub}"
+STATE_DIR="/run/babycare"
+FAIL_FILE="${STATE_DIR}/ipc-watchdog.fails"
+LAST_RESTART_FILE="${STATE_DIR}/ipc-watchdog.last_restart"
+COOLDOWN_S=120
+
+mkdir -p "${STATE_DIR}"
+
+if curl -fsS -m 5 -o /dev/null "${URL}"; then
+  echo 0 > "${FAIL_FILE}"
+  exit 0
+fi
+
+FAILS=0
+[ -f "${FAIL_FILE}" ] && FAILS="$(cat "${FAIL_FILE}" 2>/dev/null || echo 0)"
+FAILS=$((FAILS + 1))
+echo "${FAILS}" > "${FAIL_FILE}"
+logger -t babycare-ipc-watchdog "frame probe failed (${FAILS}/3) url=${URL}"
+
+if [ "${FAILS}" -lt 3 ]; then
+  exit 0
+fi
+
+NOW="$(date +%s)"
+LAST=0
+[ -f "${LAST_RESTART_FILE}" ] && LAST="$(cat "${LAST_RESTART_FILE}" 2>/dev/null || echo 0)"
+if [ $((NOW - LAST)) -lt "${COOLDOWN_S}" ]; then
+  logger -t babycare-ipc-watchdog "rate-limited (cooldown ${COOLDOWN_S}s), skipping restart"
+  exit 0
+fi
+
+echo "${NOW}" > "${LAST_RESTART_FILE}"
+echo 0 > "${FAIL_FILE}"
+logger -t babycare-ipc-watchdog "3 consecutive probe failures -> restarting babycare-go2rtc and babycare-audio"
+systemctl restart babycare-go2rtc
+sleep 2
+systemctl restart babycare-audio

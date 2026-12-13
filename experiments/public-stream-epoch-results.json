@@ -1,0 +1,50 @@
+[
+  {
+    "input": "live-x5.json",
+    "input_sha256": "3451a2c7d293820bbcad13cc6d0702248a8d7394f8e8c9e43f0cc1bb05b9a040",
+    "samples": 120,
+    "epochs": 2,
+    "boundaries": [
+      {
+        "index": 0,
+        "epoch": 1,
+        "reasons": [
+          "start"
+        ]
+      },
+      {
+        "index": 1,
+        "epoch": 2,
+        "reasons": [
+          "pts_non_increasing"
+        ]
+      }
+    ],
+    "chronology_eligible": 118,
+    "clock_mapping_valid": false
+  },
+  {
+    "input": "copyts-x5.json",
+    "input_sha256": "34a7449e1a0acd915f1af50be95df789e067bbd62fe41656acfcced568d79d8e",
+    "samples": 120,
+    "epochs": 2,
+    "boundaries": [
+      {
+        "index": 0,
+        "epoch": 1,
+        "reasons": [
+          "start"
+        ]
+      },
+      {
+        "index": 1,
+        "epoch": 2,
+        "reasons": [
+          "pts_non_increasing"
+        ]
+      }
+    ],
+    "chronology_eligible": 118,
+    "clock_mapping_valid": false
+  }
+]

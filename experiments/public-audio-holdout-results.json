@@ -1,0 +1,176 @@
+{
+  "scope": "Previously unused project files, not proof of model-training independence or household performance",
+  "clips": 72,
+  "positive_clips": 8,
+  "negative_clips": 64,
+  "distinct_sources": 60,
+  "positive_sources": 3,
+  "windows": 648,
+  "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+  "labels_sha256": "8e1267a120c1932b7273c0d0e0c5529edbb9a35512b437b1c8982baa59047051",
+  "code_sha256": {
+    "audio_holdout.py": "e3399c7566edf60bda79886586f77cc9ae50e9309ffbbf3caed9e2ad4e0d314a",
+    "cpu_baseline.py": "8a90e910b9892110495dd5b0dc96eb14c57ae6543a27cf449452792b99e429dd"
+  },
+  "protocol_sha256": "90991d5df157b1485677f12f351d3b25dbc9182278e3fbf0e321e83e6b071485",
+  "assets_sha256": "37b4cd5eb6e861e12882124a7ebafac98da3cb5db0126c6352e43876e74aa05c",
+  "versions": {
+    "tflite-runtime": "2.14.0",
+    "numpy": "1.26.4"
+  },
+  "results": [
+    {
+      "rule": {
+        "name": "baseline",
+        "kind": "baby",
+        "threshold": 0.5,
+        "consecutive_windows": 2
+      },
+      "positive_candidates": [
+        "3-151080-A-20.wav",
+        "3-151081-A-20.wav",
+        "3-151081-B-20.wav",
+        "3-152007-A-20.wav",
+        "3-152007-B-20.wav",
+        "3-152007-C-20.wav",
+        "3-152007-D-20.wav",
+        "3-152007-E-20.wav"
+      ],
+      "negative_candidates": []
+    },
+    {
+      "rule": {
+        "name": "baby_0.3",
+        "kind": "baby",
+        "threshold": 0.3,
+        "consecutive_windows": 2
+      },
+      "positive_candidates": [
+        "3-151080-A-20.wav",
+        "3-151081-A-20.wav",
+        "3-151081-B-20.wav",
+        "3-152007-A-20.wav",
+        "3-152007-B-20.wav",
+        "3-152007-C-20.wav",
+        "3-152007-D-20.wav",
+        "3-152007-E-20.wav"
+      ],
+      "negative_candidates": []
+    },
+    {
+      "rule": {
+        "name": "baby_0.2",
+        "kind": "baby",
+        "threshold": 0.2,
+        "consecutive_windows": 2
+      },
+      "positive_candidates": [
+        "3-151080-A-20.wav",
+        "3-151081-A-20.wav",
+        "3-151081-B-20.wav",
+        "3-152007-A-20.wav",
+        "3-152007-B-20.wav",
+        "3-152007-C-20.wav",
+        "3-152007-D-20.wav",
+        "3-152007-E-20.wav"
+      ],
+      "negative_candidates": []
+    },
+    {
+      "rule": {
+        "name": "broad_0.3",
+        "kind": "broad",
+        "threshold": 0.3,
+        "consecutive_windows": 2
+      },
+      "positive_candidates": [
+        "3-151080-A-20.wav",
+        "3-151081-A-20.wav",
+        "3-151081-B-20.wav",
+        "3-152007-A-20.wav",
+        "3-152007-B-20.wav",
+        "3-152007-C-20.wav",
+        "3-152007-D-20.wav",
+        "3-152007-E-20.wav"
+      ],
+      "negative_candidates": []
+    },
+    {
+      "rule": {
+        "name": "broad_0.1",
+        "kind": "broad",
+        "threshold": 0.1,
+        "consecutive_windows": 2
+      },
+      "positive_candidates": [
+        "3-151080-A-20.wav",
+        "3-151081-A-20.wav",
+        "3-151081-B-20.wav",
+        "3-152007-A-20.wav",
+        "3-152007-B-20.wav",
+        "3-152007-C-20.wav",
+        "3-152007-D-20.wav",
+        "3-152007-E-20.wav"
+      ],
+      "negative_candidates": [
+        "3-112557-A-23.wav",
+        "3-112557-B-23.wav",
+        "3-146964-A-5.wav"
+      ]
+    }
+  ],
+  "production_promoted": false,
+  "onset_latency_validated": false,
+  "multimodal_validated": false,
+  "accelerator_validated": false,
+  "negative_cases": [
+    {
+      "file": "3-112557-A-23.wav",
+      "category": "breathing",
+      "src_file": "112557",
+      "max_baby_score": 0.109375,
+      "candidates": {
+        "baseline": null,
+        "baby_0.3": null,
+        "baby_0.2": null,
+        "broad_0.3": null,
+        "broad_0.1": 3.375
+      }
+    },
+    {
+      "file": "3-112557-B-23.wav",
+      "category": "breathing",
+      "src_file": "112557",
+      "max_baby_score": 0.01953125,
+      "candidates": {
+        "baseline": null,
+        "baby_0.3": null,
+        "baby_0.2": null,
+        "broad_0.3": null,
+        "broad_0.1": 1.455
+      }
+    },
+    {
+      "file": "3-146964-A-5.wav",
+      "category": "cat",
+      "src_file": "146964",
+      "max_baby_score": 0.1484375,
+      "candidates": {
+        "baseline": null,
+        "baby_0.3": null,
+        "baby_0.2": null,
+        "broad_0.3": null,
+        "broad_0.1": 1.455
+      }
+    }
+  ],
+  "positive_clips_per_source": {
+    "151080": 1,
+    "151081": 2,
+    "152007": 5
+  },
+  "baseline_candidate_time_from_clip_start_range_s": [
+    1.455,
+    4.335
+  ]
+}

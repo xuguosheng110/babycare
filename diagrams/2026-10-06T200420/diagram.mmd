@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant C as 采集与存储
+    participant A as 音频观察
+    participant V as 视觉观察
+    participant F as 对齐与融合
+    participant E as 事件与复核
+    C->>A: 连续音频、PTS与质量
+    C->>V: 3至5fps、宝宝ROI
+    A->>F: 哭声分数、缺失状态
+    F->>E: 强音频独立候选，不等视觉
+    V->>F: 嘴眼手时序、对象与可见性
+    F->>F: 时间对齐、质量门控、防重复
+    F->>E: 弱音频加视觉支持形成候选
+    F->>E: 视觉单路待复核，缺失记unknown
+    E-->>F: 人工标注与错误样本
+    Note over C,E: 设计方案；融合目前只通过合成规则测试

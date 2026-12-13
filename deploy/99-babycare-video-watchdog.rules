@@ -1,0 +1,2 @@
+# PIXY video node re-added -> watchdog restarts go2rtc (rate-limited 2min). Rollback: rm this file; udevadm control --reload-rules
+ACTION=="add", SUBSYSTEM=="video4linux", ATTRS{idVendor}=="328f", ATTRS{idProduct}=="00c0", ATTR{index}=="0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="babycare-video-watchdog-udev.service"

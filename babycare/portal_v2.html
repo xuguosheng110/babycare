@@ -1,0 +1,1695 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Babycare 2.0 家长看护与成长主站</title>
+<style>
+:root{
+  --bg:#f6f4ef;
+  --bg-grad:radial-gradient(1200px 420px at 12% -10%, rgba(13,148,136,.10), transparent 60%), radial-gradient(900px 380px at 92% -12%, rgba(99,102,241,.08), transparent 58%);
+  --card:#ffffff;
+  --card-soft:#faf9f6;
+  --ink:#1c1917;
+  --ink-2:#44403c;
+  --muted:#78716c;
+  --line:#ebe6dd;
+  --line-strong:#dcd5c9;
+  --teal:#0d9488;
+  --teal-dark:#0f766e;
+  --teal-bg:#f0fdfa;
+  --teal-bd:#99f6e4;
+  --indigo:#4f46e5;
+  --indigo-bg:#eef2ff;
+  --sky:#0284c7;
+  --sky-bg:#f0f9ff;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+  --amber-bd:#fde68a;
+  --rose:#e11d48;
+  --rose-bg:#fff1f2;
+  --rose-bd:#fecdd3;
+  --sage:#059669;
+  --sage-bg:#ecfdf5;
+  --plum:#7c3aed;
+  --plum-bg:#f5f3ff;
+  --header-bg:rgba(255,255,255,.86);
+  --shadow:0 6px 24px rgba(28,25,23,.05), 0 1px 2px rgba(28,25,23,.04);
+  --shadow-sm:0 2px 8px rgba(28,25,23,.04);
+  --radius:18px;
+  --radius-sm:12px;
+}
+[data-theme="dark"]{
+  --bg:#0d131a;
+  --bg-grad:radial-gradient(1100px 420px at 15% -15%, rgba(20,184,166,.12), transparent 62%), radial-gradient(880px 360px at 88% -12%, rgba(99,102,241,.11), transparent 60%);
+  --card:#151e28;
+  --card-soft:#1a2531;
+  --ink:#edf2f7;
+  --ink-2:#cbd5e1;
+  --muted:#8fa1b5;
+  --line:#243242;
+  --line-strong:#314358;
+  --teal:#2dd4bf;
+  --teal-dark:#14b8a6;
+  --teal-bg:rgba(20,184,166,.14);
+  --teal-bd:rgba(45,212,191,.34);
+  --indigo:#818cf8;
+  --indigo-bg:rgba(99,102,241,.16);
+  --sky:#38bdf8;
+  --sky-bg:rgba(14,165,233,.15);
+  --amber:#fbbf24;
+  --amber-bg:rgba(245,158,11,.15);
+  --amber-bd:rgba(251,191,36,.32);
+  --rose:#fb7185;
+  --rose-bg:rgba(244,63,94,.16);
+  --rose-bd:rgba(251,113,133,.34);
+  --sage:#34d399;
+  --sage-bg:rgba(16,185,129,.15);
+  --plum:#c084fc;
+  --plum-bg:rgba(168,85,247,.16);
+  --header-bg:rgba(13,19,26,.86);
+  --shadow:0 8px 28px rgba(0,0,0,.32), 0 1px 2px rgba(0,0,0,.22);
+  --shadow-sm:0 2px 10px rgba(0,0,0,.24);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background-color:var(--bg);
+  background-image:var(--bg-grad);
+  background-attachment:fixed;
+  color:var(--ink);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .22s ease,color .22s ease;
+}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:30;
+  background:var(--header-bg);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:10px 18px;
+}
+.hdr-inner{
+  max-width:1120px;margin:0 auto;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand-logo{
+  width:36px;height:36px;border-radius:12px;
+  background:linear-gradient(135deg,#0d9488 0%,#2563eb 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(13,148,136,.28);flex-shrink:0;
+}
+.brand-title{font-weight:800;font-size:16px;letter-spacing:-.2px;line-height:1.15;display:flex;align-items:center;gap:7px}
+.brand-sub{font-size:11px;color:var(--muted);font-weight:500;margin-top:1px}
+.dot{
+  width:9px;height:9px;border-radius:50%;background:#10b981;
+  display:inline-block;position:relative;flex-shrink:0;
+}
+.dot::after{
+  content:"";position:absolute;inset:-3px;border-radius:50%;
+  background:rgba(16,185,129,.28);animation:pulse 2.2s infinite;
+}
+.dot.warn{background:#f59e0b}.dot.warn::after{background:rgba(245,158,11,.3)}
+.dot.err{background:#ef4444}.dot.err::after{background:rgba(239,68,68,.35)}
+@keyframes pulse{0%{transform:scale(.85);opacity:.9}70%{transform:scale(1.85);opacity:0}100%{transform:scale(.85);opacity:0}}
+
+.hdr-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+input[type=date],select,input[type=text],input[type=number]{
+  border:1px solid var(--line-strong);border-radius:10px;padding:6px 10px;
+  font-size:13px;background:var(--card);color:var(--ink);
+  transition:border-color .16s ease,box-shadow .16s ease;outline:none;
+}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-bg)}
+
+/* Buttons */
+.btn{
+  border:1px solid var(--line-strong);background:var(--card);color:var(--ink);
+  border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  text-decoration:none;transition:transform .12s ease,background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+  user-select:none;
+}
+.btn:hover{border-color:var(--teal);background:var(--card-soft)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.58;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(13,148,136,.24)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.soft{background:var(--teal-bg);border-color:var(--teal-bd);color:var(--teal-dark)}
+[data-theme="dark"] .btn.soft{color:var(--teal)}
+.btn.warn{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
+.btn.danger{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--card-soft);color:var(--ink)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:9px}
+.btn.xs{padding:3px 8px;font-size:11.5px;border-radius:8px}
+
+/* Layout & Cards */
+main{max-width:1120px;margin:0 auto;padding:16px 14px 48px;display:grid;gap:16px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);
+  transition:background-color .22s ease,border-color .22s ease;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;margin-bottom:14px;
+}
+.card-title{
+  margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.15px;
+  display:flex;align-items:center;gap:8px;color:var(--ink);
+}
+.card-icon{
+  width:28px;height:28px;border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--teal-bg);color:var(--teal);flex-shrink:0;
+}
+.top-grid{display:grid;gap:16px}
+@media(min-width:900px){.top-grid{grid-template-columns:1.2fr 1fr}}
+
+/* Alert Banner */
+#alertBanner{
+  display:none;
+  background:linear-gradient(135deg,#e11d48 0%,#be123c 100%);
+  color:#fff;padding:13px 16px;border-radius:16px;
+  align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  box-shadow:0 10px 26px rgba(225,29,72,.30);
+}
+#alertBanner .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.32);color:#fff}
+#alertBanner .btn:hover{background:rgba(255,255,255,.28)}
+
+/* Live Camera Card */
+.snap-wrap{
+  position:relative;border-radius:14px;overflow:hidden;
+  background:#0c1118;aspect-ratio:16/9;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:1px solid var(--line);
+}
+.snap-wrap img,.snap-wrap video{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s ease}
+.snap-wrap video{position:absolute;inset:0;background:#000}
+.ov-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ov-hud{
+  position:absolute;left:10px;bottom:10px;
+  background:rgba(12,17,24,.66);backdrop-filter:blur(6px);
+  color:#e2e8f0;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;
+  font-variant-numeric:tabular-nums;border:1px solid rgba(255,255,255,.12);
+}
+.snap-badge{
+  position:absolute;left:10px;top:10px;
+  background:rgba(12,17,24,.68);backdrop-filter:blur(8px);
+  color:#fff;font-size:11.5px;font-weight:600;
+  padding:4px 10px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid rgba(255,255,255,.14);
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.snap-hint{
+  position:absolute;right:10px;bottom:10px;
+  background:rgba(12,17,24,.56);backdrop-filter:blur(6px);
+  color:rgba(255,255,255,.88);font-size:11px;padding:3px 9px;border-radius:999px;
+}
+.cam-bar{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;align-items:center}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.pill{
+  font-size:12px;padding:4px 10px;border-radius:999px;
+  background:var(--card-soft);border:1px solid var(--line);
+  color:var(--ink-2);font-weight:600;display:inline-flex;align-items:center;gap:5px;
+}
+.pill.ok{background:var(--sage-bg);border-color:rgba(5,150,105,.24);color:var(--sage)}
+.pill.info{background:var(--indigo-bg);border-color:rgba(79,70,229,.24);color:var(--indigo)}
+.pill.warn{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
+.pill.err{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose)}
+
+/* 3-Second Quick Log Pad */
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.qbtn{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  gap:8px;padding:14px;border-radius:15px;border:1px solid var(--line);
+  background:var(--card-soft);cursor:pointer;text-align:left;color:var(--ink);
+  transition:transform .14s ease,box-shadow .16s ease,border-color .16s ease;
+  position:relative;overflow:hidden;
+}
+.qbtn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.qbtn:active{transform:scale(.97)}
+.qbtn-top{display:flex;align-items:center;justify-content:space-between;width:100%}
+.qbtn-ico{
+  width:38px;height:38px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+}
+.qbtn-label{font-size:15px;font-weight:800;line-height:1.2}
+.qbtn-sub{font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px;display:block}
+.qbtn.feed{background:linear-gradient(145deg,var(--sky-bg),var(--card));border-color:rgba(2,132,199,.22)}
+.qbtn.feed .qbtn-ico{background:rgba(2,132,199,.14);color:var(--sky)}
+.qbtn.wet{background:linear-gradient(145deg,var(--teal-bg),var(--card));border-color:rgba(13,148,136,.24)}
+.qbtn.wet .qbtn-ico{background:rgba(13,148,136,.15);color:var(--teal)}
+.qbtn.dirty{background:linear-gradient(145deg,var(--amber-bg),var(--card));border-color:rgba(217,119,6,.25)}
+.qbtn.dirty .qbtn-ico{background:rgba(217,119,6,.15);color:var(--amber)}
+.qbtn.priv{background:linear-gradient(145deg,var(--plum-bg),var(--card));border-color:rgba(124,58,237,.22)}
+.qbtn.priv .qbtn-ico{background:rgba(124,58,237,.15);color:var(--plum)}
+
+.drawer{
+  margin-top:11px;padding:12px 13px;border-radius:14px;
+  background:var(--card-soft);border:1px solid var(--line-strong);
+  display:none;animation:fadeSlide .16s ease;
+}
+.drawer.open{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.ml-row{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 9px}
+.who-bar{
+  margin-top:12px;padding-top:11px;border-top:1px dashed var(--line-strong);
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+}
+.who-chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.chip{
+  font-size:11.5px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line-strong);background:var(--card);color:var(--ink-2);
+  cursor:pointer;font-weight:600;transition:all .14s ease;
+}
+.chip:hover,.chip.active{background:var(--teal-bg);border-color:var(--teal);color:var(--teal-dark)}
+[data-theme="dark"] .chip.active{color:var(--teal)}
+
+/* Budget Bar & KPIs */
+.bar{
+  height:16px;border-radius:999px;overflow:hidden;display:flex;
+  background:var(--line);margin:4px 0 10px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.08);
+}
+.bar div{height:100%;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink-2);font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:720px){.kpi-grid{grid-template-columns:repeat(3,1fr)}}
+.kpi{
+  padding:13px 14px;border-radius:14px;background:var(--card-soft);
+  border:1px solid var(--line);position:relative;overflow:hidden;
+  transition:transform .14s ease,border-color .16s ease;
+}
+.kpi:hover{transform:translateY(-1px);border-color:var(--line-strong)}
+.kpi::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--accent,var(--teal));opacity:.85}
+.kpi .label{font-size:12px;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.kpi .val{font-size:21px;font-weight:800;margin-top:4px;letter-spacing:-.3px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.kpi .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* Caregiver Avatar Cards */
+.cg-section{margin-top:15px;padding-top:14px;border-top:1px solid var(--line)}
+.cg-title{font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.cg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.cg-card{
+  display:flex;align-items:center;gap:11px;padding:11px 12px;
+  border-radius:14px;background:var(--card-soft);border:1px solid var(--line);
+}
+.avatar{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:15px;color:#fff;flex-shrink:0;
+}
+.cg-info{min-width:0;flex:1}
+.cg-name{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+.cg-role{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.cg-stat{font-size:12px;color:var(--ink-2);margin-top:2px}
+.cg-sub{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* AI Daily Review Card */
+.ai-card{
+  background:linear-gradient(150deg,var(--card) 0%,var(--indigo-bg) 100%);
+  border-color:rgba(79,70,229,.18);
+}
+[data-theme="dark"] .ai-card{
+  background:linear-gradient(150deg,var(--card) 0%,rgba(79,70,229,.12) 100%);
+  border-color:rgba(129,140,248,.24);
+}
+.ai-body{
+  font-size:13.5px;line-height:1.72;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:15px 17px;color:var(--ink);
+}
+.ai-body h3,.ai-body h4{margin:12px 0 6px;font-size:14.5px;font-weight:800;color:var(--teal-dark)}
+[data-theme="dark"] .ai-body h3,[data-theme="dark"] .ai-body h4{color:var(--teal)}
+.ai-body h3:first-child,.ai-body h4:first-child{margin-top:0}
+.ai-body p{margin:6px 0}
+.ai-body ul{margin:6px 0;padding-left:18px}
+.ai-body li{margin:4px 0}
+.ai-body strong{color:var(--ink);font-weight:700}
+.ai-foot{margin-top:8px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+
+/* Tabs & Filter Bar */
+.tabs{
+  display:flex;gap:6px;flex-wrap:wrap;
+  background:var(--card-soft);padding:5px;border-radius:13px;
+  border:1px solid var(--line);margin-bottom:14px;width:fit-content;max-width:100%;
+}
+.tab{
+  padding:7px 14px;border-radius:9px;font-size:13px;font-weight:700;
+  cursor:pointer;color:var(--muted);background:transparent;border:none;
+  transition:all .16s ease;
+}
+.tab.active{background:var(--card);color:var(--teal-dark);box-shadow:var(--shadow-sm)}
+[data-theme="dark"] .tab.active{color:var(--teal)}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+
+/* Timeline Rail */
+.tl-wrap{position:relative;padding-left:20px}
+.tl-wrap::before{
+  content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;
+  background:var(--line);border-radius:2px;
+}
+.tl-item{
+  position:relative;background:var(--card-soft);border:1px solid var(--line);
+  border-radius:14px;padding:11px 14px;margin-bottom:10px;
+  transition:border-color .16s ease;
+}
+.tl-item:hover{border-color:var(--line-strong)}
+.tl-dot{
+  position:absolute;left:-19px;top:15px;width:12px;height:12px;border-radius:50%;
+  background:var(--teal);border:2.5px solid var(--card);box-shadow:0 0 0 1px var(--line-strong);
+}
+.tl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tl-main{font-size:13.5px;color:var(--ink)}
+.tl-time{
+  font-size:12px;color:var(--muted);font-weight:600;
+  font-variant-numeric:tabular-nums;background:var(--card);
+  padding:2px 8px;border-radius:999px;border:1px solid var(--line);
+}
+.tl-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}
+video{width:100%;max-height:360px;border-radius:12px;background:#000;margin-top:10px;box-shadow:var(--shadow-sm)}
+
+/* 7-Day Trend SVG Charts */
+.chart-grid{display:grid;gap:12px;margin-bottom:16px}
+@media(min-width:760px){.chart-grid{grid-template-columns:1fr 1fr}}
+.chart-box{
+  background:var(--card-soft);border:1px solid var(--line);
+  border-radius:14px;padding:13px 14px;
+}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--ink)}
+.chart-svg{width:100%;height:165px;display:block;overflow:visible}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+th{color:var(--muted);font-weight:700;background:var(--card-soft);font-size:12px}
+tbody tr:hover{background:var(--card-soft)}
+tr.today-row td{background:var(--teal-bg)}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11.5px;background:var(--card-soft);border:1px solid var(--line);
+  padding:1px 5px;border-radius:6px;color:var(--ink-2);
+}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:#1c1917;color:#fff;padding:10px 16px;border-radius:999px;
+  font-size:13px;font-weight:600;display:none;align-items:center;gap:10px;
+  z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.28);max-width:92vw;
+}
+[data-theme="dark"] #toast{background:#273549;border:1px solid #3c506b}
+#toast .undo-btn{
+  background:rgba(45,212,191,.22);color:#5eead4;border:1px solid rgba(94,234,212,.4);
+  border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.muted-text{color:var(--muted);font-size:12px}
+.empty-box{
+  padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;
+  background:var(--card-soft);border:1px dashed var(--line-strong);border-radius:14px;
+}
+.modal-bg{
+  position:fixed;inset:0;z-index:80;background:rgba(12,17,24,.56);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.32);max-height:86vh;overflow-y:auto;
+}
+.audit-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:12px;background:var(--card-soft);border:1px solid var(--line);margin-bottom:8px;
+}
+
+/* Board Hardware Telemetry & Developer Log Center */
+.hw-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){.hw-grid{grid-template-columns:repeat(3,1fr)}}
+.hw-tile{
+  padding:12px 13px;border-radius:14px;background:var(--card-soft);
+  border:1px solid var(--line);display:flex;flex-direction:column;gap:5px;
+}
+.hw-lbl{font-size:11.5px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.hw-val{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hw-sub{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:2px}
+.meter > i{display:block;height:100%;border-radius:999px;transition:width .35s ease}
+.svc-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line-strong)}
+.svc-chip{
+  font-size:11.5px;padding:3px 9px;border-radius:999px;
+  background:var(--card-soft);border:1px solid var(--line);
+  color:var(--ink-2);font-weight:600;display:inline-flex;align-items:center;gap:5px;
+  font-variant-numeric:tabular-nums;
+}
+.svc-chip.ok{border-color:rgba(5,150,105,.28)}
+.svc-chip.err{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose)}
+
+.dev-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px}
+.log-term{
+  background:#0f172a;color:#e2e8f0;border:1px solid #243242;border-radius:13px;
+  padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11.5px;line-height:1.6;max-height:440px;overflow:auto;white-space:pre;
+}
+.log-line{padding:1px 4px;border-radius:4px}
+.log-line.warn{color:#fcd34d;background:rgba(245,158,11,.10)}
+.log-line.err{color:#fda4af;background:rgba(244,63,94,.16);font-weight:600}
+.fault-box{margin-bottom:12px;display:grid;gap:7px}
+.fault-item{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:8px 11px;border-radius:11px;background:var(--card-soft);border:1px solid var(--line);font-size:12px;
+}
+.scheme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:10px 0 12px}
+@media(min-width:860px){.scheme-grid{grid-template-columns:repeat(4,1fr)}}
+.scheme-card{
+  padding:11px 12px;border-radius:13px;background:var(--card-soft);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:5px;
+}
+.scheme-card.active{border-color:var(--teal);background:var(--teal-bg)}
+.scene-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+@media(min-width:760px){.scene-grid{grid-template-columns:repeat(4,1fr)}}
+.scene-tile{
+  padding:10px 12px;border-radius:13px;background:var(--card-soft);border:1px solid var(--line);
+  position:relative;overflow:hidden;
+}
+.scene-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sc,#0d9488)}
+@media(max-width:600px){
+  main{padding:12px 10px 44px;gap:12px}
+  .card{padding:14px}
+  .kpi .val{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          <path d="M19 3v4"/><path d="M21 5h-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title"><span id="connDot" class="dot"></span>Babycare 2.0 家长看护主站</div>
+        <div class="brand-sub" id="subDate">本地局域网守护 · 2TB 离线录像与成长分析</div>
+      </div>
+    </div>
+    <div class="hdr-tools">
+      <input type="date" id="dayPick" aria-label="选择日期">
+      <button class="btn sm" id="todayBtn" onclick="jumpToday()" style="display:none">回到今天</button>
+      <button class="btn sm" id="themeBtn" onclick="toggleTheme()" title="切换夜间护眼模式">🌙 夜间</button>
+      <button class="btn sm" onclick="openAuditModal()">🩺 系统自检</button>
+      <button class="btn sm" id="soundBtn" onclick="toggleSound()">🔔 响铃：关</button>
+      <button class="btn sm" onclick="mute15()">🔕 静音15分</button>
+      <a class="btn sm" href="/wifi" target="_blank" title="离线热点与 Wi-Fi 配网">📶 配网</a>
+      <a class="btn sm" href="/kiosk" target="_blank" title="480×320 SPI 触控屏模式">📱 3.5寸屏</a>
+      <a class="btn sm soft" id="panelLink" href="#" target="_blank">⚙️ 8090管理</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="alertBanner">
+    <span id="alertText" style="font-weight:700">⚠️ 检测到宝宝哭声或设备告警</span>
+    <div style="display:flex;gap:7px">
+      <button class="btn sm" onclick="ackAlerts()">我知道了</button>
+      <button class="btn sm" onclick="mute15()">静音15分</button>
+    </div>
+  </div>
+
+  <div class="top-grid">
+    <!-- Live Camera & Health -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span class="card-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          </span>
+          实时画面与设备守护
+        </h2>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn xs soft" id="liveToggleBtn" onclick="toggleLiveStream()">⚡ 满帧直通：开</button>
+          <button class="btn xs" id="muteVidBtn" onclick="toggleVidMute()" title="开关实时监听声音">🔇 静音</button>
+          <button class="btn xs soft" id="ovToggleBtn" onclick="toggleOverlay()">🟩 AI框：开</button>
+          <button class="btn xs" onclick="refreshSnap()">🔄 重连</button>
+        </div>
+      </div>
+      <div class="snap-wrap" onclick="toggleLiveStream()" title="点击切换原生满帧 / 省流抓拍">
+        <video id="liveVid" autoplay muted playsinline style="display:none"></video>
+        <img id="liveImg" alt="婴儿床实时画面">
+        <svg id="ovSvg" class="ov-svg" viewBox="0 0 640 360" preserveAspectRatio="none"></svg>
+        <span class="snap-badge"><span class="live-dot"></span><span id="snapTag">正在建立 WebRTC 原生满帧直通…</span></span>
+        <span class="ov-hud" id="ovHud">AI 检测就绪</span>
+        <span class="snap-hint" id="snapHint">原生满帧 · 0% 板端转码</span>
+      </div>
+      <div class="cam-bar">
+        <button class="btn sm soft" onclick="lockCribHome()">📌 锁定婴儿床机位</button>
+        <button class="btn sm" onclick="gotoCribHome()">🎯 云台一键归位</button>
+        <span class="muted-text" style="margin-left:auto">防跟人跑偏 · ONVIF 预设位</span>
+      </div>
+      <div class="pills" id="statusPills"></div>
+    </section>
+
+    <!-- 3-Second Quick Log -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span class="card-icon" style="background:var(--sky-bg);color:var(--sky)" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </span>
+          3 秒一键打点
+        </h2>
+        <span class="pill ok" id="privBadge" style="display:none"></span>
+      </div>
+      <div class="quick-grid">
+        <button class="qbtn feed" onclick="openDrawer('feed')">
+          <div class="qbtn-top">
+            <span class="qbtn-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><path d="M12 2v3"/><path d="M8 8a4 4 0 0 1 8 0v11a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3Z"/><path d="M8 13h4"/><path d="M8 17h3"/></svg></span>
+            <span class="muted-text">奶量 / 亲喂</span>
+          </div>
+          <div><div class="qbtn-label">喂奶记录</div><span class="qbtn-sub">30–150ml 快捷选择</span></div>
+        </button>
+
+        <button class="qbtn wet" onclick="quickLog('diaper_wet')">
+          <div class="qbtn-top">
+            <span class="qbtn-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
+            <span class="muted-text">一点即记</span>
+          </div>
+          <div><div class="qbtn-label">尿湿换片</div><span class="qbtn-sub">60 秒自动防重</span></div>
+        </button>
+
+        <button class="qbtn dirty" onclick="openDrawer('dirty')">
+          <div class="qbtn-top">
+            <span class="qbtn-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></span>
+            <span class="muted-text">含性状备注</span>
+          </div>
+          <div><div class="qbtn-label">大便 / 尿+便</div><span class="qbtn-sub">金黄软便 / 偏稀</span></div>
+        </button>
+
+        <button class="qbtn priv" onclick="quickLog('private',null,'30分钟私密时段',true)">
+          <div class="qbtn-top">
+            <span class="qbtn-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <span class="muted-text">隐私守护</span>
+          </div>
+          <div><div class="qbtn-label">私密 30 分钟</div><span class="qbtn-sub">跳过全部云端复核</span></div>
+        </button>
+      </div>
+
+      <div id="feedDrawer" class="drawer">
+        <div class="muted-text">点击常用奶量直接保存，或选择亲喂 / 自定义：</div>
+        <div class="ml-row">
+          <button class="btn sm soft" onclick="submitFeed(30)">30ml</button>
+          <button class="btn sm soft" onclick="submitFeed(60)">60ml</button>
+          <button class="btn sm soft" onclick="submitFeed(90)">90ml</button>
+          <button class="btn sm soft" onclick="submitFeed(120)">120ml</button>
+          <button class="btn sm soft" onclick="submitFeed(150)">150ml</button>
+          <button class="btn sm" onclick="submitFeed(null,'feed_breast')">🤱 亲喂</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input type="number" id="feedMl" placeholder="自定义 ml" style="width:108px">
+          <input type="text" id="feedNote" placeholder="备注（如拍嗝顺利）" style="flex:1;min-width:130px">
+          <button class="btn sm primary" onclick="submitFeed()">确认记入</button>
+        </div>
+      </div>
+
+      <div id="dirtyDrawer" class="drawer">
+        <div class="muted-text">快捷选择大便性状：</div>
+        <div class="ml-row">
+          <button class="btn sm warn" onclick="quickLog('diaper_dirty',null,'金黄软便');closeDrawers()">金黄软便</button>
+          <button class="btn sm warn" onclick="quickLog('diaper_both',null,'尿+便');closeDrawers()">尿 + 便</button>
+          <button class="btn sm warn" onclick="quickLog('diaper_dirty',null,'偏稀/水样');closeDrawers()">偏稀注意</button>
+          <button class="btn sm warn" onclick="quickLog('diaper_dirty',null,'偏干/奶瓣');closeDrawers()">奶瓣/偏干</button>
+        </div>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="dirtyNote" placeholder="自定义性状备注" style="flex:1">
+          <button class="btn sm primary" onclick="quickLog('diaper_dirty',null,document.getElementById('dirtyNote').value);closeDrawers()">保存</button>
+        </div>
+      </div>
+
+      <div class="who-bar">
+        <div class="who-chips">
+          <button class="btn xs soft" onclick="quickLog('happy_moment',null,'开心瞬间收藏')">✨ 开心瞬间</button>
+          <span class="chip" onclick="setWho('妈妈',this)">妈妈</span>
+          <span class="chip" onclick="setWho('爸爸',this)">爸爸</span>
+          <span class="chip" onclick="setWho('外婆',this)">外婆</span>
+          <span class="chip" onclick="setWho('月嫂',this)">月嫂</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="muted-text">记录人</span>
+          <input type="text" id="whoInput" value="家长" style="width:74px;padding:4px 8px;font-size:12px">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Daily Growth & Care Dashboard -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">
+        <span class="card-icon" style="background:var(--sage-bg);color:var(--sage)" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+        </span>
+        板卡硬件与资源监控（RDK X5）
+      </h2>
+      <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+        <span class="muted-text" id="hwUptime">运行时长：-</span>
+        <button class="btn xs" onclick="loadSystem()">🔄 刷新遥测</button>
+      </div>
+    </div>
+    <div class="hw-grid" id="hwGrid"><div class="muted-text">正在读取板卡温度、内存、带宽与磁盘状态…</div></div>
+    <div class="svc-strip" id="svcStrip"></div>
+  </section>
+
+  <!-- Daily Growth & Care Dashboard -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">
+        <span class="card-icon" style="background:var(--indigo-bg);color:var(--indigo)" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </span>
+        当日成长与照护统计
+      </h2>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="pill ok" id="covLabel">加载中…</span>
+        <button class="btn xs" onclick="exportReport('csv',7)">📥 导出7天CSV</button>
+        <button class="btn xs" onclick="exportReport('md',7)">📄 随访MD</button>
+      </div>
+    </div>
+    <div class="bar" id="budgetBar"></div>
+    <div class="legend" id="budgetLegend"></div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="cg-section">
+      <div class="cg-title">
+        <span>👨‍👩‍👧 家人床边陪护统计</span>
+        <span class="muted-text">离开超 2 分钟再入画计为新一次有效陪护</span>
+      </div>
+      <div class="cg-list" id="cgList"></div>
+    </div>
+  </section>
+
+  <!-- Multi-Scene Acoustic Perception & 4-Scheme Cry Verification -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">
+        <span class="card-icon" style="background:var(--rose-bg);color:var(--rose)" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </span>
+        多场景声学感知与 4 方案同步验证（YAMNet 521 类）
+      </h2>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="pill info" id="audioSchemeBadge">加载中…</span>
+        <button class="btn xs" onclick="loadAudioScenes()">🔄 刷新声场</button>
+      </div>
+    </div>
+    <div id="audioTopStrip" class="pills" style="margin-top:0;margin-bottom:10px"><span class="muted-text">正在读取实时环境声标签…</span></div>
+    <div class="muted-text" style="font-weight:700;margin-bottom:4px">📊 4 套哭闹/不适方案同帧影子验证（零额外算力，可在 8090 → 算法参数 一键切换主方案）</div>
+    <div id="schemeGrid" class="scheme-grid"></div>
+    <div class="muted-text" style="font-weight:700;margin-bottom:7px">🏠 7 大母婴与居家声学场景（实时置信度 + 当日累计识别）</div>
+    <div id="sceneGrid" class="scene-grid"></div>
+  </section>
+
+  <!-- Action Recognition & 3-Layer Verification -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">
+        <span class="card-icon" style="background:var(--amber-bg);color:var(--amber)" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        细粒度动作识别与待确认验证（喂奶 / 换片 / 抱哄 / 翻身）
+      </h2>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="pill warn" id="actVerBadge">检测中…</span>
+        <button class="btn xs soft" onclick="vlmLiveAction()">🤖 AI 复核当前实时画面</button>
+      </div>
+    </div>
+    <div id="actVerList" class="muted-text">正在扫描今日多信号动作候选…</div>
+  </section>
+
+  <!-- DeepSeek AI Daily Review -->
+  <section class="card ai-card">
+    <div class="card-head">
+      <h2 class="card-title">
+        <span class="card-icon" style="background:var(--indigo-bg);color:var(--indigo)" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        </span>
+        AI 每日成长复盘
+      </h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="pill info" id="aiMeta">加载中…</span>
+        <button class="btn sm primary" id="aiGenBtn" onclick="genAiReport()">✨ 生成 / 刷新日报</button>
+      </div>
+    </div>
+    <div id="aiBody" class="ai-body"><p class="muted-text" style="margin:0">正在加载今日 AI 成长复盘…</p></div>
+    <div class="ai-foot">
+      <span>支持 DeepSeek / 任意 OpenAI 兼容平台 · 含日预算硬限与熔断保护</span>
+      <span>本复盘仅供家庭日常成长记录参考，不构成医疗诊断建议</span>
+    </div>
+  </section>
+
+  <!-- Timeline / 7-Day Trend / Structured Event Log -->
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab active" onclick="switchTab('tl',this)">今日时间轴 &amp; 回放</button>
+      <button class="tab" onclick="switchTab('trend',this)">近 7 天成长趋势</button>
+      <button class="tab" onclick="switchTab('raw',this)">原始结构化日志</button>
+      <button class="tab" onclick="switchTab('dev',this)">🛠️ 开发者日志</button>
+    </div>
+    <div id="tab-tl"></div>
+    <div id="tab-trend" style="display:none"></div>
+    <div id="tab-raw" style="display:none"></div>
+    <div id="tab-dev" style="display:none">
+      <div class="dev-bar">
+        <select id="devUnit" onchange="loadDevLogs()">
+          <option value="all">全部 Babycare 服务</option>
+          <option value="gate">babycare-gate（视觉/人脸/睡眠）</option>
+          <option value="continuous">babycare-continuous（24h 连续底片录像）</option>
+          <option value="go2rtc">babycare-go2rtc（IPC 拉流中继）</option>
+          <option value="audio">babycare-audio（16kHz 音频流）</option>
+          <option value="alerts">babycare-alerts（告警/飞书推卡）</option>
+          <option value="watchdog">babycare-ipc-watchdog（断流看门狗）</option>
+          <option value="portal">babycare-portal（8088 主站）</option>
+          <option value="panel">babycare-panel（8090 管理面板）</option>
+          <option value="retention">babycare-retention（60天清理）</option>
+          <option value="digest">babycare-daily-digest（21:30 日报）</option>
+        </select>
+        <select id="devLevel" onchange="loadDevLogs()">
+          <option value="all">全部级别</option>
+          <option value="warn">⚠️ 警告 + 错误</option>
+          <option value="err">🔴 仅错误</option>
+        </select>
+        <select id="devSince" onchange="loadDevLogs()">
+          <option value="1h ago">近 1 小时</option>
+          <option value="6h ago">近 6 小时</option>
+          <option value="24h ago" selected>近 24 小时</option>
+          <option value="72h ago">近 72 小时</option>
+        </select>
+        <select id="devLines" onchange="loadDevLogs()">
+          <option value="100">100 行</option>
+          <option value="200" selected>200 行</option>
+          <option value="400">400 行</option>
+        </select>
+        <input type="text" id="devQuery" placeholder="关键词过滤（如 timeout / faceid / error）" style="flex:1;min-width:170px" onkeydown="if(event.key==='Enter')loadDevLogs()">
+        <button class="btn sm primary" onclick="loadDevLogs()">🔄 刷新</button>
+        <button class="btn sm soft" onclick="downloadDevLogs()">📥 导出脱敏日志</button>
+      </div>
+      <div id="devFaults" class="fault-box"></div>
+      <div class="muted-text" id="devMeta" style="margin-bottom:6px"></div>
+      <div id="devTerm" class="log-term">点击刷新加载板端 journald 开发者日志（RTSP 密码与 API Key 已自动脱敏）…</div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="auditModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="card-head" style="margin-bottom:10px">
+      <h2 class="card-title">🩺 Babycare 7 项健康自检</h2>
+      <div style="display:flex;gap:6px">
+        <button class="btn xs" onclick="runAudit(24)">近 24h</button>
+        <button class="btn xs" onclick="runAudit(72)">近 72h 浸泡</button>
+        <button class="btn xs" onclick="document.getElementById('auditModal').classList.remove('open')">关闭</button>
+      </div>
+    </div>
+    <div id="auditBody" class="muted-text">正在检测板端 7 项核心指标…</div>
+  </div>
+</div>
+
+<script>
+const KIND_ZH={
+  feed_bottle:'🍼 瓶喂',feed_breast:'🤱 亲喂',feed:'🍼 喂奶',
+  diaper_wet:'💧 尿湿',diaper_dirty:'💩 大便',diaper_both:'💧💩 尿+便',
+  private:'🔒 私密时段',happy_moment:'✨ 开心瞬间',note:'📝 备注'
+};
+const STATE_ZH={EMPTY:'无人',STILL:'静置',ACTIVE:'活动',ASLEEP:'睡眠中',AWAKE:'清醒',UNCERTAIN:'待确认',NO_PERSON:'无人',UNKNOWN:'未知'};
+const ROLE_ZH={mom:'妈妈',dad:'爸爸',grandma_maternal:'外婆',grandpa_maternal:'外公',grandma_paternal:'奶奶',grandpa_paternal:'爷爷',nanny:'月嫂',baby:'宝宝',parent:'家长',adult:'家人'};
+const ROLE_COLOR={mom:'#e11d48',dad:'#0284c7',grandma_maternal:'#d97706',grandpa_maternal:'#0d9488',grandma_paternal:'#ea580c',grandpa_paternal:'#4f46e5',nanny:'#059669',parent:'#7c3aed'};
+const TL_DOT={care_log:'#0284c7',clip:'#0d9488',cry:'#e11d48',caregiver:'#7c3aed',sleep:'#4f46e5',sound:'#d97706'};
+
+let soundOn=false, sse=null, liveStreamOn=true, overlayOn=true, ovTimer=null, cachedTlItems=[], cachedContSegs=[], cachedRawLogs=[], tlFilter='all', rawFilter='all';
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function todayISO(){const d=new Date(Date.now()+8*3600e3);return d.toISOString().slice(0,10);}
+function fmtTime(ts){if(!ts)return '--:--';const d=new Date(ts*1000);return d.toLocaleTimeString('zh-CN',{hour12:false});}
+function fmtDur(s){if(s==null)return '-';s=Math.round(s);if(s<60)return s+'秒';const m=Math.floor(s/60),h=Math.floor(m/60);return h?`${h}小时${m%60}分`:`${m}分${s%60}秒`;}
+
+function toast(msg,undoId=null){
+  const t=document.getElementById('toast');
+  t.innerHTML=`<span>${esc(msg)}</span>`+(undoId?`<button class="undo-btn" onclick="quickUndo(${undoId})">撤销</button>`:'');
+  t.style.display='flex';
+  clearTimeout(t._tm);
+  t._tm=setTimeout(()=>t.style.display='none',undoId?5200:2800);
+}
+
+/* Theme (Light / 3AM Night Feeding Dark Mode) */
+function applyTheme(dark){
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  document.getElementById('themeBtn').textContent=dark?'☀️ 日间':'🌙 夜间';
+  try{localStorage.setItem('bc_theme',dark?'dark':'light');}catch(e){}
+}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')!=='dark');}
+(function initTheme(){
+  try{
+    const saved=localStorage.getItem('bc_theme');
+    if(saved==='dark')document.documentElement.setAttribute('data-theme','dark');
+  }catch(e){}
+})();
+
+/* Safe lightweight Markdown renderer for DeepSeek AI daily review */
+function renderMarkdown(md){
+  const text=String(md||'').trim();
+  if(!text)return '<p class="muted-text" style="margin:0">暂无内容</p>';
+  const inline=s=>esc(s)
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>');
+  const lines=text.split(/\r?\n/);
+  let html='',inList=false;
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line){
+      if(inList){html+='</ul>';inList=false;}
+      continue;
+    }
+    const hm=line.match(/^(#{1,4})\s+(.+)$/);
+    if(hm){
+      if(inList){html+='</ul>';inList=false;}
+      html+=`<h4>${inline(hm[2])}</h4>`;
+      continue;
+    }
+    const lm=line.match(/^(?:[-*•]|\d+[.、)])\s+(.+)$/);
+    if(lm){
+      if(!inList){html+='<ul>';inList=true;}
+      html+=`<li>${inline(lm[1])}</li>`;
+      continue;
+    }
+    if(inList){html+='</ul>';inList=false;}
+    html+=`<p>${inline(line)}</p>`;
+  }
+  if(inList)html+='</ul>';
+  return html;
+}
+
+function playChime(){
+  if(!soundOn)return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [523.25,659.25,783.99].forEach((f,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=f;o.type='sine';g.gain.value=0.14;
+      o.connect(g);g.connect(ctx.destination);
+      o.start(ctx.currentTime+i*0.16);o.stop(ctx.currentTime+i*0.16+0.22);
+    });
+  }catch(e){}
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  document.getElementById('soundBtn').textContent=soundOn?'🔔 响铃：开':'🔔 响铃：关';
+  if(soundOn)playChime();
+}
+function closeDrawers(){['feed','dirty'].forEach(k=>document.getElementById(k+'Drawer').classList.remove('open'));}
+function openDrawer(which){
+  ['feed','dirty'].forEach(k=>{
+    const el=document.getElementById(k+'Drawer');
+    if(k===which)el.classList.toggle('open');else el.classList.remove('open');
+  });
+}
+function setWho(name,chipEl){
+  document.getElementById('whoInput').value=name;
+  document.querySelectorAll('.who-chips .chip').forEach(c=>c.classList.remove('active'));
+  if(chipEl)chipEl.classList.add('active');
+  try{localStorage.setItem('bc_who',name);}catch(e){}
+}
+function jumpToday(){
+  const dp=document.getElementById('dayPick');
+  dp.value=todayISO();
+  onDayChange();
+}
+function onDayChange(){
+  const day=document.getElementById('dayPick').value||todayISO();
+  document.getElementById('todayBtn').style.display=(day===todayISO()?'none':'inline-flex');
+  loadDay();loadTrend();loadAiReport();loadActionCandidates();loadAudioScenes();
+}
+
+async function quickLog(kind,ml=null,note='',isPrivate=false){
+  const reviewer=document.getElementById('whoInput').value||'家长';
+  const r=await fetch('/api/care_log',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({kind,amount_ml:ml,note,is_private:isPrivate,reviewer})});
+  const j=await r.json();
+  if(j.ok){
+    toast(`已记录：${KIND_ZH[kind]||kind}${ml?' '+ml+'ml':''}`,j.log_id);
+    loadDay();loadStatus();
+  }else{
+    toast(j.message||j.error||'记录失败');
+  }
+}
+function submitFeed(presetMl,kind='feed_bottle'){
+  const ml=presetMl!==undefined?presetMl:(document.getElementById('feedMl').value||null);
+  const note=document.getElementById('feedNote').value||'';
+  quickLog(kind,ml?Number(ml):null,note,false);
+  document.getElementById('feedMl').value='';
+  document.getElementById('feedNote').value='';
+  closeDrawers();
+}
+async function quickUndo(id){
+  await fetch('/api/care_log/'+id,{method:'DELETE'});
+  toast('已撤销刚才的打点');loadDay();loadStatus();
+}
+async function undoCare(id){
+  if(!confirm('撤销这条打点记录？'))return;
+  await fetch('/api/care_log/'+id,{method:'DELETE'});
+  toast('已撤销');loadDay();loadStatus();
+}
+async function markEvent(eid,kind,verdict,clipFile,s,e,reason=''){
+  const reviewer=document.getElementById('whoInput').value||'家长';
+  const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({event_id:eid,kind,verdict,cry_reason:reason,clip_file:clipFile||'',start_ts:s,end_ts:e,reviewer})});
+  const j=await r.json();
+  if(j.ok){toast(reason?`已标注「${reason}」（片段已防删 Pin）`:`已标记：${verdict}（片段已防删 Pin）`);loadDay();}
+}
+async function ackAlerts(){await fetch('/api/alerts/ack',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});document.getElementById('alertBanner').style.display='none';}
+async function lockCribHome(){
+  if(!confirm('将当前摄像头角度保存为 ONVIF 婴儿床基准位，并更新防跑偏参考画面？'))return;
+  const r=await fetch('/api/camera/lock_home',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  const j=await r.json();
+  toast(j.ok?'✅ 已锁定婴儿床机位（ONVIF 预设位 + 基准画面已更新）':'锁定失败：'+(j.error||'请检查 ONVIF'));
+  loadStatus();
+}
+async function gotoCribHome(){
+  const r=await fetch('/api/camera/goto_home',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  const j=await r.json();
+  toast(j.ok?'🎯 已发送 ONVIF 云台归位指令':'归位失败：'+(j.error||'请检查 ONVIF'));
+  setTimeout(refreshSnap,2500);
+}
+async function mute15(){await fetch('/api/alerts/mute',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({minutes:15})});toast('已静音 15 分钟');document.getElementById('alertBanner').style.display='none';}
+
+let livePC=null, liveProto='webrtc', fpsTimer=null, lastVidFrames=0, lastVidTs=0, liveFallbackTm=null;
+function teardownLiveVideo(){
+  clearTimeout(liveFallbackTm);liveFallbackTm=null;
+  clearInterval(fpsTimer);fpsTimer=null;
+  if(livePC){try{livePC.close();}catch(e){} livePC=null;}
+  const v=document.getElementById('liveVid');
+  if(v){try{v.pause();v.srcObject=null;v.removeAttribute('src');v.load();}catch(e){} v.style.display='none';}
+}
+function startFpsMeter(protoLabel){
+  clearInterval(fpsTimer);
+  const v=document.getElementById('liveVid');
+  lastVidFrames=0;lastVidTs=performance.now();
+  fpsTimer=setInterval(()=>{
+    if(!liveStreamOn||v.style.display==='none')return;
+    const q=v.getVideoPlaybackQuality?v.getVideoPlaybackQuality():null;
+    const now=performance.now();
+    if(q){
+      const df=q.totalVideoFrames-lastVidFrames;
+      const dt=(now-lastVidTs)/1000;
+      if(dt>=0.8&&df>=0){
+        const fps=(df/dt).toFixed(1);
+        document.getElementById('snapTag').textContent=`LIVE · ${protoLabel} · ${fps} fps · 零转码`;
+        lastVidFrames=q.totalVideoFrames;lastVidTs=now;
+      }
+    }
+  },1500);
+}
+function startFmp4Fallback(){
+  if(!liveStreamOn)return;
+  teardownLiveVideo();
+  liveProto='fmp4';
+  const v=document.getElementById('liveVid'), img=document.getElementById('liveImg');
+  img.src='';img.style.display='none';
+  v.style.display='block';
+  v.src='/api/stream/mp4?src=ipc_sub&t='+Date.now();
+  document.getElementById('snapTag').textContent='LIVE · fMP4 原生满帧 · 零转码';
+  document.getElementById('snapHint').textContent='HTTP fMP4 直通 · 点击切换省流';
+  v.onerror=()=>{if(liveStreamOn&&liveProto==='fmp4')startMjpegFallback();};
+  v.play().catch(()=>{});
+  startFpsMeter('fMP4直通');
+}
+function startMjpegFallback(){
+  if(!liveStreamOn)return;
+  teardownLiveVideo();
+  liveProto='mjpeg';
+  const img=document.getElementById('liveImg');
+  img.style.display='block';
+  img.src='/api/stream/live?fps=15&t='+Date.now();
+  document.getElementById('snapTag').textContent='LIVE · MJPEG 15fps 兼容流';
+  document.getElementById('snapHint').textContent='点击切换省流抓拍';
+}
+async function startLiveStream(){
+  teardownLiveVideo();
+  const img=document.getElementById('liveImg'), v=document.getElementById('liveVid');
+  document.getElementById('liveToggleBtn').textContent='⚡ 满帧直通：开';
+  if(typeof RTCPeerConnection==='undefined'){startFmp4Fallback();return;}
+  liveProto='webrtc';
+  document.getElementById('snapTag').textContent='连接 WebRTC 零转码满帧…';
+  document.getElementById('snapHint').textContent='硬件拉流直通 · 0% X5 转码';
+  try{
+    const pc=new RTCPeerConnection({iceServers:[]});
+    livePC=pc;
+    pc.addTransceiver('video',{direction:'recvonly'});
+    pc.addTransceiver('audio',{direction:'recvonly'});
+    pc.ontrack=ev=>{
+      if(livePC!==pc)return;
+      if(ev.streams&&ev.streams[0]){
+        v.srcObject=ev.streams[0];
+      }else{
+        const ms=v.srcObject||new MediaStream();
+        ms.addTrack(ev.track);
+        v.srcObject=ms;
+      }
+      img.src='';img.style.display='none';
+      v.style.display='block';
+      v.play().catch(()=>{});
+      clearTimeout(liveFallbackTm);
+      document.getElementById('snapTag').textContent='LIVE · WebRTC 原生满帧 · 零转码';
+      startFpsMeter('WebRTC');
+    };
+    pc.onconnectionstatechange=()=>{
+      if(livePC!==pc)return;
+      if(pc.connectionState==='failed'||pc.connectionState==='disconnected'){
+        if(liveStreamOn)startFmp4Fallback();
+      }
+    };
+    const offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await new Promise(res=>{
+      if(pc.iceGatheringState==='complete'){res();return;}
+      const tm=setTimeout(res,900);
+      pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(tm);res();}};
+    });
+    const r=await fetch('/api/webrtc?src=ipc_sub',{
+      method:'POST',
+      headers:{'Content-Type':'application/sdp'},
+      body:pc.localDescription.sdp,
+    });
+    if(!r.ok)throw new Error('webrtc HTTP '+r.status);
+    const ansSdp=await r.text();
+    if(livePC!==pc)return;
+    await pc.setRemoteDescription({type:'answer',sdp:ansSdp});
+    liveFallbackTm=setTimeout(()=>{
+      if(liveStreamOn&&livePC===pc&&v.style.display==='none')startFmp4Fallback();
+    },3200);
+  }catch(e){
+    if(liveStreamOn)startFmp4Fallback();
+  }
+}
+function stopLiveStream(showSnap=true){
+  teardownLiveVideo();
+  const img=document.getElementById('liveImg');
+  img.style.display='block';
+  if(showSnap){
+    img.src='/api/snapshot/live?t='+Date.now();
+    document.getElementById('snapTag').textContent='抓拍 · '+fmtTime(Date.now()/1000);
+  }else{
+    img.src='';
+  }
+  document.getElementById('liveToggleBtn').textContent='⏸ 省流抓拍';
+  document.getElementById('snapHint').textContent='点击恢复原生满帧直通';
+}
+function toggleVidMute(){
+  const v=document.getElementById('liveVid');
+  v.muted=!v.muted;
+  document.getElementById('muteVidBtn').textContent=v.muted?'🔇 静音':'🔊 监听中';
+  if(!v.muted&&v.paused)v.play().catch(()=>{});
+}
+function toggleLiveStream(){
+  liveStreamOn=!liveStreamOn;
+  if(liveStreamOn)startLiveStream();
+  else stopLiveStream(true);
+}
+function refreshSnap(){
+  if(liveStreamOn)startLiveStream();
+  else stopLiveStream(true);
+}
+function toggleOverlay(){
+  overlayOn=!overlayOn;
+  document.getElementById('ovToggleBtn').textContent=overlayOn?'🟩 AI框：开':'⬜ AI框：关';
+  if(!overlayOn){
+    document.getElementById('ovSvg').innerHTML='';
+    document.getElementById('ovHud').style.display='none';
+  }else{
+    document.getElementById('ovHud').style.display='inline-block';
+    pollOverlay();
+  }
+}
+async function pollOverlay(){
+  if(!overlayOn||document.hidden)return;
+  try{
+    const ov=await (await fetch('/api/overlay')).json();
+    const wh=ov.frame_wh||[640,360];
+    const W=wh[0]||640, H=wh[1]||360;
+    const svg=document.getElementById('ovSvg');
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    let els='';
+    if(ov.sleep_roi&&ov.sleep_roi.length===4){
+      const [rx1,ry1,rx2,ry2]=ov.sleep_roi;
+      els+=`<rect x="${(rx1*W).toFixed(1)}" y="${(ry1*H).toFixed(1)}" width="${((rx2-rx1)*W).toFixed(1)}" height="${((ry2-ry1)*H).toFixed(1)}" fill="rgba(99,102,241,0.08)" stroke="#818cf8" stroke-width="2" stroke-dasharray="6 4"/>`;
+      els+=`<text x="${(rx1*W+4).toFixed(1)}" y="${(ry1*H+14).toFixed(1)}" fill="#c7d2fe" font-size="12" font-weight="700">婴儿床 ROI</text>`;
+    }
+    (ov.boxes||[]).forEach((b,idx)=>{
+      const [x1,y1,x2,y2]=b;
+      const col=ov.gate_state==='ACTIVE'?'#fbbf24':'#34d399';
+      els+=`<rect x="${x1}" y="${y1}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,y2-y1)}" fill="none" stroke="${col}" stroke-width="2.2" rx="4"/>`;
+      els+=`<text x="${x1+3}" y="${Math.max(14,y1-4)}" fill="${col}" font-size="12" font-weight="800">人#${idx+1}</text>`;
+    });
+    (ov.faces||[]).forEach(f=>{
+      const [x1,y1,x2,y2]=f.box||[0,0,0,0];
+      const lbl=f.role?(ROLE_ZH[f.role]||f.role):'人脸';
+      els+=`<rect x="${x1}" y="${y1}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,y2-y1)}" fill="none" stroke="#38bdf8" stroke-width="2" rx="3"/>`;
+      els+=`<text x="${x1+2}" y="${Math.max(13,y1-4)}" fill="#7dd3fc" font-size="11.5" font-weight="800">${esc(lbl)} ${f.score??''}</text>`;
+    });
+    svg.innerHTML=els;
+    const hud=document.getElementById('ovHud');
+    hud.style.display='inline-block';
+    hud.textContent=`${STATE_ZH[ov.gate_state]||ov.gate_state} · 人数 ${ov.persons||0} · 动作分 ${(ov.motion||0).toFixed(3)}`;
+  }catch(e){}
+}
+
+async function loadStatus(){
+  try{
+    const st=await (await fetch('/api/status')).json();
+    const pills=[];
+    const gs=st.gate_state||'UNKNOWN';
+    pills.push(`<span class="pill ${gs==='ACTIVE'?'warn':gs==='STILL'?'info':'ok'}">👁 画面：${STATE_ZH[gs]||gs}</span>`);
+    const ss=(st.sleep&&st.sleep.state)||'UNKNOWN';
+    pills.push(`<span class="pill ${ss==='ASLEEP'?'ok':ss==='AWAKE'?'warn':'info'}">💤 睡眠：${STATE_ZH[ss]||ss}</span>`);
+    if(st.cry){
+      pills.push(`<span class="pill ${st.cry.open?'err':'ok'}">${st.cry.open?'😭 正在哭闹':'🔈 底噪 '+(st.cry.noise_floor_db??'--')+' dB · 省电跳过 '+(st.cry.skipped_quiet||0)+' 窗'}</span>`);
+    }
+    const d=st.health&&st.health.disk;
+    if(d) pills.push(`<span class="pill ${d.low_space?'err':'ok'}">💾 硬盘余 ${d.free_gib}/${d.total_gib} GiB</span>`);
+    if(st.camera_shift&&st.camera_shift.has_reference){
+      pills.push(`<span class="pill ${st.camera_shift.shifted?'err':'ok'}">${st.camera_shift.shifted?'🎯 镜头跑偏（相关 '+st.camera_shift.corr+'）':'🎯 机位锁定正常'}</span>`);
+    }
+    if(st.faceid){
+      if(st.faceid.enabled){
+        const lp=st.faceid.last_person;
+        const ltxt=lp?`👤 最近入画：${esc(lp)}（${fmtTime(st.faceid.last_seen_ts)}）`:'👤 四级人脸识别运行中';
+        pills.push(`<span class="pill info">${ltxt}</span>`);
+      }else{
+        pills.push('<span class="pill">👤 人脸识别未启用</span>');
+      }
+    }
+    pills.push(`<span class="pill ${st.health.audio_online&&st.health.gate_online?'ok':'err'}">${st.health.audio_online&&st.health.gate_online?'🟢 全链路在线':'🔴 检测到断流'}</span>`);
+    document.getElementById('statusPills').innerHTML=pills.join('');
+    const pb=document.getElementById('privBadge');
+    if(st.private_mode_active){pb.style.display='inline-flex';pb.textContent='🔒 私密时段生效中';}
+    else{pb.style.display='none';}
+  }catch(e){}
+}
+
+function renderTimeline(){
+  const filters=[
+    ['all','全部'],['clip','🎬 事件剪辑'],['cont','🎞️ 24h连续底片'],['care_log','🍼 打点'],
+    ['sleep','💤 睡眠'],['cry','😭 哭闹'],['sound','🎙️ 声学场景'],['caregiver','👤 家人']
+  ];
+  const fbar=`<div class="filter-bar">${filters.map(([k,lbl])=>`<button class="chip ${tlFilter===k?'active':''}" onclick="tlFilter='${k}';renderTimeline()">${lbl}${k==='cont'&&cachedContSegs.length?' ('+cachedContSegs.length+')':''}</button>`).join('')}</div>`;
+  if(tlFilter==='cont'){
+    if(!cachedContSegs.length){
+      document.getElementById('tab-tl').innerHTML=fbar+'<div class="empty-box">当日暂无 24h 连续底片分段（开启 babycare-continuous 后每 10 分钟生成一段无损底片，滚动保留 14 天）。</div>';
+      return;
+    }
+    const ch=cachedContSegs.map(c=>`<div class="tl-item"><span class="tl-dot" style="background:#0f766e"></span><div class="tl-head"><div class="tl-main">🎞️ <b>24h 连续底片</b> <code>${esc(c.file)}</code> · ${c.size_mib} MB</div><span class="tl-time">${esc(c.time_label)} 起</span></div><div class="tl-actions"><button class="btn xs soft" onclick="playClip(this,'${esc(c.url)}')">▶ 在线回放</button><a class="btn xs" href="${esc(c.url)}" download="${esc(c.file)}">📥 下载段</a></div></div>`).join('');
+    document.getElementById('tab-tl').innerHTML=fbar+`<div class="tl-wrap">${ch}</div>`;
+    return;
+  }
+  const items=tlFilter==='all'?cachedTlItems:cachedTlItems.filter(x=>x.type===tlFilter);
+  if(!items.length){
+    document.getElementById('tab-tl').innerHTML=fbar+'<div class="empty-box">当前筛选条件下暂无事件，可切换分类或查看「🎞️ 24h连续底片」。</div>';
+    return;
+  }
+  const html=items.map(it=>{
+    const dotColor=TL_DOT[it.type]||'#0d9488';
+    if(it.type==='care_log'){
+      return `<div class="tl-item"><span class="tl-dot" style="background:${dotColor}"></span><div class="tl-head"><div class="tl-main"><b>${esc(KIND_ZH[it.kind]||it.kind)}</b> ${it.amount_ml?`<span class="pill info">${it.amount_ml} ml</span>`:''} <span class="muted-text">${esc(it.note||'')} · ${esc(it.reviewer||'')}</span></div><div style="display:flex;gap:6px;align-items:center"><span class="tl-time">${fmtTime(it.ts)}</span><button class="btn xs" onclick="undoCare(${it.id})">撤销</button></div></div></div>`;
+    }
+    if(it.type==='clip'){
+      return `<div class="tl-item"><span class="tl-dot" style="background:${dotColor}"></span><div class="tl-head"><div class="tl-main">🎬 <b>录像剪辑</b> <code>${esc(it.event_id)}</code> · ${fmtDur(it.duration_s)} ${it.pinned?'<span class="pill ok">📌 已防删</span>':''} ${it.verdict?`<span class="pill info">${esc(it.verdict)}</span>`:''}</div><span class="tl-time">${fmtTime(it.ts)}</span></div>
+        <div class="tl-actions">
+          <button class="btn xs soft" onclick="playClip(this,'${esc(it.url)}')">▶ 播放</button>
+          <button class="btn xs" onclick="markEvent('${esc(it.event_id)}','clip','correct','${esc(it.file)}',${it.ts},${it.end_ts})">✓ 准确/收藏</button>
+          <button class="btn xs danger" onclick="markEvent('${esc(it.event_id)}','clip','false_positive','${esc(it.file)}',${it.ts},${it.end_ts})">✗ 误报</button>
+          <button class="btn xs" onclick="markEvent('${esc(it.event_id)}','cry','correct','${esc(it.file)}',${it.ts},${it.end_ts},'饿了')">🍼饿了</button>
+          <button class="btn xs" onclick="markEvent('${esc(it.event_id)}','cry','correct','${esc(it.file)}',${it.ts},${it.end_ts},'困了')">😴困了</button>
+          <button class="btn xs" onclick="markEvent('${esc(it.event_id)}','cry','correct','${esc(it.file)}',${it.ts},${it.end_ts},'尿湿')">💧尿湿</button>
+          <button class="btn xs" onclick="markEvent('${esc(it.event_id)}','cry','correct','${esc(it.file)}',${it.ts},${it.end_ts},'胀气')">💨胀气</button>
+          <button class="btn xs" onclick="markEvent('${esc(it.event_id)}','cry','correct','${esc(it.file)}',${it.ts},${it.end_ts},'求抱')">🤗求抱</button>
+        </div></div>`;
+    }
+    if(it.type==='cry'){
+      return `<div class="tl-item"><span class="tl-dot" style="background:${dotColor}"></span><div class="tl-head"><div class="tl-main">😭 <b>哭声波次</b> · ${fmtDur(it.duration_s)} <span class="muted-text">峰值置信 ${it.score??'-'}</span></div><span class="tl-time">${fmtTime(it.ts)}</span></div></div>`;
+    }
+    if(it.type==='sound'){
+      const pct=it.score!=null?Math.round(it.score*100)+'%':'-';
+      return `<div class="tl-item"><span class="tl-dot" style="background:${dotColor}"></span><div class="tl-head"><div class="tl-main">${esc(it.icon||'🎙️')} <b>${esc(it.zh||it.scene)}</b> · <span class="pill info">${esc(it.top_zh||it.top_label||'声音')} ${pct}</span></div><span class="tl-time">${fmtTime(it.ts)}</span></div></div>`;
+    }
+    if(it.type==='caregiver'){
+      return `<div class="tl-item"><span class="tl-dot" style="background:${dotColor}"></span><div class="tl-head"><div class="tl-main">👤 <b>${esc(it.person_name)}</b> ${it.kind==='cry_response'?'响应哭声安抚':'床边陪护'} · ${fmtDur(it.duration_s)} ${it.cry_response_latency_s!=null?`<span class="pill ok">${it.cry_response_latency_s}s 到场</span>`:''}</div><span class="tl-time">${fmtTime(it.ts)}</span></div></div>`;
+    }
+    return `<div class="tl-item"><span class="tl-dot" style="background:${dotColor}"></span><div class="tl-head"><div class="tl-main">💤 <b>睡眠状态 → ${esc(STATE_ZH[it.state]||it.state)}</b> · ${fmtDur(it.duration_s)}</div><span class="tl-time">${fmtTime(it.ts)}</span></div></div>`;
+  }).join('');
+  document.getElementById('tab-tl').innerHTML=fbar+`<div class="tl-wrap">${html}</div>`;
+}
+
+function renderRawLogs(){
+  const cats=['all',...new Set(cachedRawLogs.map(l=>l.category))];
+  const fbar=`<div class="filter-bar">${cats.map(c=>`<button class="chip ${rawFilter===c?'active':''}" onclick="rawFilter='${esc(c)}';renderRawLogs()">${c==='all'?'全部':esc(c)}</button>`).join('')}</div>`;
+  const logs=rawFilter==='all'?cachedRawLogs:cachedRawLogs.filter(l=>l.category===rawFilter);
+  if(!logs.length){
+    document.getElementById('tab-raw').innerHTML=fbar+'<div class="empty-box">当日暂无结构化日志。</div>';
+    return;
+  }
+  document.getElementById('tab-raw').innerHTML=fbar+`<div class="tbl-wrap"><table><thead><tr><th>时间</th><th>分类</th><th>事件</th><th>来源</th><th>对象</th><th>时长</th><th>详情</th></tr></thead><tbody>${logs.map(l=>`<tr><td><code>${fmtTime(l.ts)}</code></td><td><span class="pill">${esc(l.category)}</span></td><td><code>${esc(l.event_type)}</code></td><td>${esc(l.source)}</td><td>${esc(l.subject||'-')}</td><td>${fmtDur(l.duration_s)}</td><td><code>${esc(JSON.stringify(l.payload))}</code></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+async function loadDay(){
+  const day=document.getElementById('dayPick').value||todayISO();
+  const [sum,tl]=await Promise.all([
+    fetch('/api/summary?day='+day).then(r=>r.json()),
+    fetch('/api/timeline?day='+day).then(r=>r.json()),
+  ]);
+  const tb=sum.time_budget;
+  document.getElementById('covLabel').textContent=`有效覆盖率 ${tb.coverage_pct}% · 严格 100.0% 闭合`;
+  const segs=[
+    {k:'sleep_pct',n:'睡眠',c:'#4f46e5'},
+    {k:'awake_pct',n:'清醒',c:'#f59e0b'},
+    {k:'away_pct',n:'离开/无人',c:'#64748b'},
+    {k:'unknown_pct',n:'待确认',c:'#cbd5e1'},
+    {k:'offline_pct',n:'离线缺口',c:'#e11d48'},
+  ];
+  document.getElementById('budgetBar').innerHTML=segs.map(s=>`<div style="width:${tb[s.k]}%;background:${s.c}" title="${s.n} ${tb[s.k]}%"></div>`).join('');
+  document.getElementById('budgetLegend').innerHTML=segs.map(s=>`<span><i style="background:${s.c}"></i>${s.n} ${tb[s.k]}%</span>`).join('');
+
+  const sl=sum.sleep,aw=sum.away,cr=sum.cry,ca=sum.care;
+  const avgMl=ca.feed_count?Math.round(ca.feed_ml_total/ca.feed_count):0;
+  document.getElementById('kpiGrid').innerHTML=`
+    <div class="kpi" style="--accent:#4f46e5"><div class="label"><span>😴 睡眠次数 / 总时长</span></div><div class="val">${sl.sleep_count} 次 · ${(sl.total_sleep_s/3600).toFixed(1)}h</div><div class="sub">最长连续睡眠 ${fmtDur(sl.longest_sleep_s)}</div></div>
+    <div class="kpi" style="--accent:#d97706"><div class="label"><span>☀️ 醒来 / 🌙 夜醒</span></div><div class="val">${sl.wake_count} 次 / ${sl.night_wake_count} 次</div><div class="sub">平均清醒窗 ${fmtDur(sl.avg_wake_window_s)}</div></div>
+    <div class="kpi" style="--accent:#0284c7"><div class="label"><span>🍼 喂奶 / 累计奶量</span></div><div class="val">${ca.feed_count} 次 · ${Math.round(ca.feed_ml_total)} ml</div><div class="sub">${avgMl?'次均约 '+avgMl+' ml · ':''}3 秒打点实时累计</div></div>
+    <div class="kpi" style="--accent:#0d9488"><div class="label"><span>💧 尿湿 / 💩 大便</span></div><div class="val">${ca.diaper_wet_count} 次 / ${ca.diaper_dirty_count} 次</div><div class="sub">自动过滤 60s 误连点</div></div>
+    <div class="kpi" style="--accent:#64748b"><div class="label"><span>🚼 离开次数 / 总时长</span></div><div class="val">${aw.away_count} 次 · ${fmtDur(aw.total_away_s)}</div><div class="sub">过滤 &lt;60s 短遮挡</div></div>
+    <div class="kpi" style="--accent:#e11d48"><div class="label"><span>😭 哭闹波次 / 总时长</span></div><div class="val">${cr.cry_count} 次 · ${fmtDur(cr.total_cry_s)}</div><div class="sub">60s 断续哭声自动归并</div></div>
+  `;
+
+  const cgEntries=Object.entries(sum.caregivers.by_person||{});
+  document.getElementById('cgList').innerHTML=cgEntries.length
+    ? cgEntries.map(([name,v])=>{
+        const col=ROLE_COLOR[v.role]||'#0d9488';
+        const init=Array.from(String(name||'?'))[0];
+        return `<div class="cg-card"><div class="avatar" style="background:${col}">${esc(init)}</div><div class="cg-info"><div class="cg-name">${esc(name)} <span class="cg-role">${esc(ROLE_ZH[v.role]||v.role)}</span></div><div class="cg-stat">来访 <b>${v.visit_count} 次</b> · 累计 ${fmtDur(v.total_duration_s)}</div><div class="cg-sub">哭声安抚 ${v.cry_response_count} 次${v.avg_cry_response_s!=null?' · 平均 '+v.avg_cry_response_s+'s 到场':''}</div></div></div>`;
+      }).join('')
+    : '<div class="empty-box" style="grid-column:1/-1;padding:16px">当日暂无家人人脸来访记录（前往 8090 面板录入爸爸 / 妈妈 / 外婆人脸后自动统计陪护时长与安抚响应）</div>';
+
+  cachedTlItems=tl.items||[];
+  cachedContSegs=tl.continuous||[];
+  cachedRawLogs=tl.event_logs||[];
+  renderTimeline();
+  renderRawLogs();
+}
+
+function playClip(btn,url){
+  const parent=btn.closest('.tl-item');
+  const existing=parent.querySelector('video');
+  if(existing){existing.remove();btn.textContent='▶ 播放';return;}
+  const v=document.createElement('video');
+  v.controls=true;v.playsInline=true;v.src=url;
+  parent.appendChild(v);v.play().catch(()=>{});
+  btn.textContent='⏹ 收起';
+}
+
+function buildBarSvg(days,getVal,unit,color,subBadgeFn){
+  const W=440,H=158,padT=28,padB=26,padX=14;
+  const vals=days.map(getVal);
+  const maxV=Math.max(1,...vals)*1.18;
+  const slot=(W-padX*2)/Math.max(1,days.length);
+  const bw=Math.min(34,slot*0.56);
+  const baseY=H-padB;
+  let bars='',labels='',grid='';
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const y=baseY-(baseY-padT)*f;
+    grid+=`<line x1="${padX}" y1="${y.toFixed(1)}" x2="${W-padX}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.09" stroke-dasharray="3 3"/>`;
+  });
+  days.forEach((d,i)=>{
+    const v=vals[i];
+    const cx=padX+slot*(i+0.5);
+    const bh=Math.max(v>0?6:2,(v/maxV)*(baseY-padT));
+    const y=baseY-bh;
+    const isLast=i===days.length-1;
+    bars+=`<rect x="${(cx-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="${color}" fill-opacity="${isLast?'1':'0.72'}"><title>${d.day}: ${v}${unit}</title></rect>`;
+    bars+=`<text x="${cx.toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" fill-opacity="0.85">${v}${unit}</text>`;
+    const badge=subBadgeFn?subBadgeFn(d):'';
+    if(badge){
+      bars+=`<text x="${cx.toFixed(1)}" y="${Math.max(11,y-18).toFixed(1)}" text-anchor="middle" font-size="10" fill="#d97706" font-weight="700">${badge}</text>`;
+    }
+    labels+=`<text x="${cx.toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="${isLast?'700':'500'}" fill="currentColor" fill-opacity="${isLast?'0.95':'0.58'}">${d.day.slice(5)}</text>`;
+  });
+  return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}<line x1="${padX}" y1="${baseY}" x2="${W-padX}" y2="${baseY}" stroke="currentColor" stroke-opacity="0.16"/>${bars}${labels}</svg>`;
+}
+
+async function loadTrend(){
+  const day=document.getElementById('dayPick').value||todayISO();
+  const tr=await (await fetch('/api/trend?days=7&end='+day)).json();
+  const days=tr.days||[];
+  const sleepSvg=buildBarSvg(days,d=>Number(d.total_sleep_h||0),'h','#4f46e5',d=>d.night_wake_count?`🌙${d.night_wake_count}`:'');
+  const milkSvg=buildBarSvg(days,d=>Math.round(Number(d.feed_ml_total||0)),'ml','#0284c7',d=>d.feed_count?`${d.feed_count}次`:'');
+  const charts=`<div class="chart-grid">
+    <div class="chart-box"><div class="chart-head"><span>😴 每日总睡眠时长（h）</span><span class="muted-text">🌙 表示夜醒次数</span></div>${sleepSvg}</div>
+    <div class="chart-box"><div class="chart-head"><span>🍼 每日累计奶量（ml）</span><span class="muted-text">上方标注喂奶次数</span></div>${milkSvg}</div>
+  </div>`;
+  const tbl=`<div class="tbl-wrap"><table><thead><tr><th>日期</th><th>睡眠(次/h)</th><th>最长连睡</th><th>醒/夜醒</th><th>喂奶(次/ml)</th><th>尿/便</th><th>离开(次/分)</th><th>哭声</th><th>家人来访</th><th>覆盖率</th></tr></thead><tbody>${days.map(d=>`<tr class="${d.day===day?'today-row':''}"><td><b>${esc(d.day)}</b></td><td>${d.sleep_count}次 / ${d.total_sleep_h}h</td><td>${d.longest_sleep_h}h</td><td>${d.wake_count} / <b>${d.night_wake_count}</b></td><td>${d.feed_count}次 / ${Math.round(d.feed_ml_total)}</td><td>${d.diaper_wet_count} / ${d.diaper_dirty_count}</td><td>${d.away_count}次 / ${d.total_away_min}m</td><td>${d.cry_count}次</td><td>${d.caregiver_visits}次</td><td>${d.coverage_pct}%</td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('tab-trend').innerHTML=charts+tbl;
+}
+
+function switchTab(id,btn){
+  ['tl','trend','raw','dev'].forEach(k=>document.getElementById('tab-'+k).style.display=(k===id?'block':'none'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(id==='trend')loadTrend();
+  if(id==='dev')loadDevLogs();
+}
+
+function meterColor(pct){return pct>=85?'#e11d48':pct>=68?'#d97706':'#0d9488';}
+async function loadSystem(){
+  try{
+    const s=await (await fetch('/api/system')).json();
+    document.getElementById('hwUptime').textContent='持续运行 '+esc(s.uptime_human||'-');
+    const th=s.thermal||{};
+    const tempVal=th.cpu_c!=null?`${th.cpu_c}°C`:'-';
+    const tempPct=th.cpu_c!=null?Math.min(100,Math.round(th.cpu_c)):0;
+    const tempCol=th.status==='hot'?'#e11d48':th.status==='warm'?'#d97706':'#059669';
+
+    const cpu=s.cpu||{};
+    const cpuPct=cpu.pct!=null?cpu.pct:0;
+    const la=cpu.load_avg?cpu.load_avg.map(v=>v.toFixed(2)).join(' / '):'-';
+
+    const bpu=s.bpu||{};
+    const bpuAvail=Boolean(bpu.available);
+    const bpuPct=bpuAvail&&bpu.pct!=null?bpu.pct:0;
+    const bpuFreq=(bpu.cur_freq_mhz&&bpu.max_freq_mhz)?`${bpu.cur_freq_mhz}/${bpu.max_freq_mhz} MHz`:(bpuAvail?'在线':'未检测');
+    const bpuCol=bpuPct>=85?'#e11d48':bpuPct>=68?'#d97706':'#4f46e5';
+    const bpuSub=bpuAvail
+      ? `瞬时 ${bpu.ratio_pct??0}% · 推理 ${bpu.last_infer_ms!=null?bpu.last_infer_ms+'ms':'-'} · 任务 ${bpu.active_users||0}`+(bpu.temp_c!=null?` · ${bpu.temp_c}°C`:'')
+      : '当前主机无 BPU 硬件节点';
+
+    const mem=s.memory;
+    const memPct=mem?mem.used_pct:0;
+    const memVal=mem?`${(mem.used_mib/1024).toFixed(2)} / ${(mem.total_mib/1024).toFixed(1)} GiB`:'-';
+    const memSub=mem?`占用 ${mem.used_pct}% · 可用 ${(mem.avail_mib/1024).toFixed(2)} GiB`:'无数据';
+
+    const net=s.network;
+    const rxMb=net?net.rx_mbps:0, txMb=net?net.tx_mbps:0;
+    const netVal=net?`↓ ${rxMb} / ↑ ${txMb} Mbps`:'-';
+    const wifiStr=(net&&net.wifi)?`${net.wifi.iface} ${net.wifi.rssi_dbm} dBm`:(net?net.iface:'-');
+    const netSub=net?`${wifiStr} · 累计 ↓${net.rx_total_gib}G ↑${net.tx_total_gib}G`:'无数据';
+    const netPct=Math.min(100,Math.round((rxMb+txMb)*5));
+
+    const dd=s.disks&&s.disks.data, rd=s.disks&&s.disks.root, bk=s.disks&&s.disks.breakdown;
+    const diskPct=dd?dd.used_pct:0;
+    const diskUsedLabel=bk?bk.data_human:(dd&&dd.used_human?dd.used_human:'-');
+    const diskVal=dd?`已用 ${diskUsedLabel}`:'-';
+    const diskSub=dd
+      ? (bk
+        ? `余 ${dd.free_gib}G · 底片 ${bk.continuous_count}段(${bk.continuous_human}) · 剪辑 ${bk.clips_count}段 · 内存环 ${bk.shm_ring_human}`
+        : `余 ${dd.free_gib}G`+(rd?` · 系统盘 ${rd.used_pct}%`:''))
+      : '无数据';
+
+    document.getElementById('hwGrid').innerHTML=`
+      <div class="hw-tile">
+        <div class="hw-lbl"><span>🌡️ 板卡温度</span><span style="color:${tempCol}">${th.status==='ok'?'凉爽':th.status==='warm'?'偏暖':th.status==='hot'?'过热':'-'}</span></div>
+        <div class="hw-val">${tempVal}</div>
+        <div class="meter"><i style="width:${tempPct}%;background:${tempCol}"></i></div>
+        <div class="hw-sub">BPU ${th.bpu_c!=null?th.bpu_c+'°C':'-'} · DDR ${th.ddr_c!=null?th.ddr_c+'°C':'-'} · 峰值 ${th.max_c!=null?th.max_c+'°C':'-'}</div>
+      </div>
+      <div class="hw-tile">
+        <div class="hw-lbl"><span>⚡ CPU 占用</span><span>${cpu.cores||'-'} 核</span></div>
+        <div class="hw-val">${cpu.pct!=null?cpu.pct+'%':'-'}</div>
+        <div class="meter"><i style="width:${cpuPct}%;background:${meterColor(cpuPct)}"></i></div>
+        <div class="hw-sub">负载 ${la}</div>
+      </div>
+      <div class="hw-tile">
+        <div class="hw-lbl"><span>🤖 BPU 占用</span><span>${esc(bpuFreq)}</span></div>
+        <div class="hw-val">${bpuAvail?bpuPct+'%':'-'}</div>
+        <div class="meter"><i style="width:${bpuAvail?Math.max(bpuPct>0?3:0,Math.min(100,bpuPct)):0}%;background:${bpuCol}"></i></div>
+        <div class="hw-sub">${esc(bpuSub)}</div>
+      </div>
+      <div class="hw-tile">
+        <div class="hw-lbl"><span>🧠 内存占用</span><span>${mem?mem.used_pct+'%':'-'}</span></div>
+        <div class="hw-val">${memVal}</div>
+        <div class="meter"><i style="width:${memPct}%;background:${meterColor(memPct)}"></i></div>
+        <div class="hw-sub">${memSub}</div>
+      </div>
+      <div class="hw-tile">
+        <div class="hw-lbl"><span>📶 网络带宽</span><span>${net?net.rx_kbps+' KB/s':'-'}</span></div>
+        <div class="hw-val">${netVal}</div>
+        <div class="meter"><i style="width:${netPct}%;background:#0284c7"></i></div>
+        <div class="hw-sub">${esc(netSub)}</div>
+      </div>
+      <div class="hw-tile">
+        <div class="hw-lbl"><span>💾 2TB 硬盘</span><span>${dd?(diskPct>0&&diskPct<0.1?'<0.1%':diskPct+'%'):'-'}</span></div>
+        <div class="hw-val">${esc(diskVal)}</div>
+        <div class="meter"><i style="width:${Math.max(diskPct>0?2:0,Math.min(100,diskPct))}%;background:${meterColor(diskPct)}"></i></div>
+        <div class="hw-sub">${esc(diskSub)}</div>
+      </div>
+    `;
+    const svcs=s.services||[];
+    document.getElementById('svcStrip').innerHTML=svcs.map(u=>{
+      const short=u.unit.replace('babycare-','');
+      const memTag=u.rss_mib!=null?` ${u.rss_mib}M`:'';
+      const rstTag=u.restarts>0?` ↻${u.restarts}`:'';
+      return `<span class="svc-chip ${u.active?'ok':'err'}">${u.active?'🟢':'🔴'} ${esc(short)}${memTag}${rstTag}</span>`;
+    }).join('');
+  }catch(e){}
+}
+
+function devLogParams(){
+  const u=encodeURIComponent(document.getElementById('devUnit').value);
+  const lv=encodeURIComponent(document.getElementById('devLevel').value);
+  const sn=encodeURIComponent(document.getElementById('devSince').value);
+  const ln=encodeURIComponent(document.getElementById('devLines').value);
+  const q=encodeURIComponent(document.getElementById('devQuery').value||'');
+  return `unit=${u}&level=${lv}&since=${sn}&lines=${ln}&q=${q}`;
+}
+async function loadDevLogs(){
+  const term=document.getElementById('devTerm');
+  term.textContent='正在拉取板端 journald 开发者日志…';
+  try{
+    const r=await (await fetch('/api/dev/logs?'+devLogParams())).json();
+    const faults=r.faults||[];
+    const unacked=faults.filter(f=>!f.ack_ts).length;
+    document.getElementById('devFaults').innerHTML=faults.length
+      ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px"><b style="font-size:12.5px">🚨 历史告警与断流回溯（最近 ${faults.length} 条 · 未消警 ${unacked} 条）</b>${unacked?`<button class="btn xs soft" onclick="ackAlerts().then(loadDevLogs)">✓ 全部消警</button>`:''}</div>`+
+        faults.slice(0,8).map(f=>`<div class="fault-item"><div><b>${esc(f.title)}</b> <span class="muted-text">${esc(f.body||'')}</span></div><div style="display:flex;gap:6px;align-items:center"><span class="muted-text">${fmtTime(f.created_ts)}</span><span class="pill ${f.ack_ts?'ok':'warn'}">${f.ack_ts?'已消警':'待确认'}</span></div></div>`).join('')
+      : '<div class="muted-text">暂无历史故障告警记录。</div>';
+    document.getElementById('devMeta').textContent=`服务：${r.unit} ｜ 展示 ${r.count} / 命中 ${r.total_matched??r.count} 行（RTSP 密码、API Key、Webhook 已自动脱敏）`;
+    const lines=r.lines||[];
+    term.innerHTML=lines.length
+      ? lines.map(l=>`<div class="log-line ${l.sev}">${esc(l.text)}</div>`).join('')
+      : '<span style="color:#94a3b8">当前筛选条件下暂无日志输出。</span>';
+    term.scrollTop=term.scrollHeight;
+  }catch(e){term.textContent='加载日志失败：'+e.message;}
+}
+function downloadDevLogs(){
+  window.location.href='/api/dev/logs/download?'+devLogParams();
+  toast('正在导出脱敏开发者日志文件（.log）');
+}
+
+function connectSSE(){
+  if(sse)sse.close();
+  sse=new EventSource('/api/alerts/stream');
+  sse.addEventListener('status',e=>{
+    const d=JSON.parse(e.data);
+    const dot=document.getElementById('connDot');
+    dot.className='dot '+(d.audio_online&&d.gate_online?'':'err');
+    const banner=document.getElementById('alertBanner');
+    if(d.cry_open&&!d.muted){
+      document.getElementById('alertText').textContent='😭 实时提醒：检测到宝宝持续哭闹！';
+      banner.style.display='flex';
+      if(d.trigger_chime)playChime();
+    }else if((!d.audio_online||!d.gate_online||d.disk_low)&&!d.muted){
+      document.getElementById('alertText').textContent='⚠️ 设备提醒：检测到断流或录像盘空间不足，请检查！';
+      banner.style.display='flex';
+    }
+  });
+  sse.onerror=()=>{document.getElementById('connDot').className='dot warn';};
+}
+
+async function loadAiReport(){
+  const day=document.getElementById('dayPick').value||todayISO();
+  try{
+    const r=await (await fetch('/api/ai/daily_report?day='+day)).json();
+    document.getElementById('aiMeta').textContent=`${r.provider||'cloud'} · ${r.model||'-'} ｜ 今日 ¥${Number(r.spent_cny||0).toFixed(4)} / ¥${r.budget_cny}`;
+    if(r.report&&r.report.summary){
+      document.getElementById('aiBody').innerHTML=renderMarkdown(r.report.summary);
+    }else if(!r.enabled){
+      document.getElementById('aiBody').innerHTML='<p class="muted-text" style="margin:0">云 AI 尚未配置启用（在 <code>/etc/babycare/cloud-ai.json</code> 启用后即可一键生成成长日报）。</p>';
+    }else{
+      document.getElementById('aiBody').innerHTML='<p class="muted-text" style="margin:0">今日尚未生成 AI 成长日报，点击右上角「✨ 生成 / 刷新日报」即可基于今日实测数据一键生成。</p>';
+    }
+  }catch(e){}
+}
+async function genAiReport(){
+  const btn=document.getElementById('aiGenBtn');
+  const day=document.getElementById('dayPick').value||todayISO();
+  btn.disabled=true;btn.textContent='⏳ 生成中（约 5–15 秒）…';
+  try{
+    const r=await fetch('/api/ai/daily_report/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({day})});
+    const j=await r.json();
+    if(j.ok){
+      document.getElementById('aiBody').innerHTML=renderMarkdown(j.summary);
+      toast(`✨ AI 成长日报已生成（本次约 ¥${Number(j.cost_cny||0).toFixed(4)}）`);
+      loadAiReport();
+    }else{
+      toast('生成失败：'+(j.status||j.error||'未知错误'));
+    }
+  }finally{btn.disabled=false;btn.textContent='✨ 生成 / 刷新日报';}
+}
+
+function exportReport(fmt,days){
+  const day=document.getElementById('dayPick').value||todayISO();
+  window.location.href=`/api/export?format=${fmt}&days=${days}&end=${day}`;
+  toast(`正在导出近 ${days} 天成长报表（${fmt.toUpperCase()}）`);
+}
+function openAuditModal(){
+  document.getElementById('auditModal').classList.add('open');
+  runAudit(24);
+}
+const AUDIT_ZH={timeline_coverage:'时间线覆盖率',disk_free_space:'2TB 录像盘余量',audio_continuity:'音频连续率',camera_alignment:'摄像头机位锁定',unacked_faults:'未确认系统故障',systemd_units:'后台 9 项守护服务',gate_rss_memory:'主进程内存占用'};
+async function runAudit(hours){
+  const el=document.getElementById('auditBody');
+  el.innerHTML='<p class="muted-text">检测中…</p>';
+  try{
+    const r=await (await fetch('/api/soak_audit?hours='+hours)).json();
+    const badge=r.passed?'<span class="pill ok">✅ 全部通过 PASS</span>':'<span class="pill err">⚠️ 存在待处理项</span>';
+    el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>统计窗口：近 ${r.window_hours} 小时</b>${badge}</div>`+
+      (r.checks||[]).map(c=>`<div class="audit-row"><div><b>${esc(AUDIT_ZH[c.name]||c.name)}</b><div class="muted-text">达标线：${esc(c.target)}</div></div><span class="pill ${c.pass?'ok':'err'}">${c.pass?'✓':'✗'} ${esc(c.value)}</span></div>`).join('');
+  }catch(e){el.innerHTML='<p class="muted-text">检测失败：'+esc(e.message)+'</p>';}
+}
+
+async function loadActionCandidates(){
+  const day=document.getElementById('dayPick').value||todayISO();
+  try{
+    const r=await (await fetch('/api/action_candidates?day='+day)).json();
+    const b=document.getElementById('actVerBadge');
+    b.textContent=r.pending_count?`待确认 ${r.pending_count} 条 · 已验证 ${r.verified_count} 条`:`✅ 全部已核验 (${r.verified_count} 条)`;
+    b.className='pill '+(r.pending_count?'warn':'ok');
+    const cands=r.candidates||[];
+    if(!cands.length){
+      document.getElementById('actVerList').innerHTML='<div class="empty-box" style="padding:14px">当日暂无待核验的照护/动作候选（当检测到家人床边照护 ≥45s、抱离婴儿床 ≥2分钟或哭声波次时，将自动结合“距上次喂奶时长”生成待确认卡片，支持 DeepSeek 脱敏复核 + 1 秒确认并同步入库）。</div>';
+      return;
+    }
+    document.getElementById('actVerList').innerHTML=cands.slice(0,10).map(c=>{
+      const done=Boolean(c.verified_action);
+      const vlmTag=c.vlm_evidence?`<div style="margin-top:4px;font-size:12px;color:var(--teal-dark)">🤖 DeepSeek 视觉复核：<b>${esc((r.action_labels||{})[c.vlm_action]||c.vlm_action||'')}</b>（置信 ${Math.round((c.vlm_confidence||0)*100)}%）— ${esc(c.vlm_evidence)}</div>`:'';
+      const actions=done
+        ? `<span class="pill ok">✓ 已确认为 ${esc((r.action_labels||{})[c.verified_action]||c.verified_action)}（${esc(c.reviewer||'')}）</span>`
+        : `<button class="btn xs soft" onclick="confirmAction('${esc(c.cand_id)}','feed_bottle',90,${c.start_ts},'${esc(c.clip_file||'')}')">🍼 确认瓶喂 90ml</button>
+           <button class="btn xs soft" onclick="confirmAction('${esc(c.cand_id)}','feed_breast',null,${c.start_ts},'${esc(c.clip_file||'')}')">🤱 亲喂</button>
+           <button class="btn xs" onclick="confirmAction('${esc(c.cand_id)}','diaper_wet',null,${c.start_ts},'${esc(c.clip_file||'')}')">💧 尿湿</button>
+           <button class="btn xs warn" onclick="confirmAction('${esc(c.cand_id)}','diaper_dirty',null,${c.start_ts},'${esc(c.clip_file||'')}')">💩 大便</button>
+           <button class="btn xs" onclick="confirmAction('${esc(c.cand_id)}','holding_soothe',null,${c.start_ts},'${esc(c.clip_file||'')}')">🤗 抱哄/拍嗝</button>
+           <button class="btn xs" onclick="vlmAction('${esc(c.cand_id)}','${esc(c.title)}',${c.start_ts})">🤖 AI 复核画面</button>
+           <button class="btn xs danger" onclick="confirmAction('${esc(c.cand_id)}','ignored',null,${c.start_ts},'')">✗ 忽略</button>`;
+      return `<div class="tl-item" style="margin-bottom:8px"><div class="tl-head"><div class="tl-main"><b>${esc(c.title)}</b> <span class="muted-text">${esc((c.hints||[]).join(' · '))}</span>${vlmTag}</div><span class="tl-time">${fmtTime(c.start_ts)}</span></div><div class="tl-actions">${actions}</div></div>`;
+    }).join('');
+  }catch(e){}
+}
+async function confirmAction(cid,act,ml,ts,clip){
+  const reviewer=document.getElementById('whoInput').value||'家长';
+  const r=await fetch('/api/action_candidates/confirm',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({cand_id:cid,verified_action:act,amount_ml:ml,start_ts:ts,clip_file:clip,reviewer})});
+  const j=await r.json();
+  if(j.ok){toast(`✅ 已验证：${j.label}`+(j.care_log_id?'（已自动计入今日喂养/换片）':'')+(j.pinned?' · 片段已Pin':''));loadActionCandidates();loadDay();}
+}
+async function vlmAction(cid,ctx,ts){
+  toast('🤖 正在本地人脸打码并调用 DeepSeek 视觉复核…');
+  const r=await fetch('/api/action_candidates/verify_vlm',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({cand_id:cid,context:ctx,start_ts:ts})});
+  const j=await r.json();
+  if(j.ok){toast(`🤖 复核结果：${j.action_label}（置信 ${Math.round(j.confidence*100)}%）`);loadActionCandidates();}
+  else toast('复核跳过：'+(j.status||j.error||'请检查私密时段或云 AI 配置'));
+}
+function vlmLiveAction(){return vlmAction('live-'+Math.floor(Date.now()/1000),'家长在 8088 主动发起当前实时画面动作识别复核',Date.now()/1000);}
+
+async function loadAudioScenes(){
+  const day=document.getElementById('dayPick').value||todayISO();
+  try{
+    const r=await (await fetch('/api/audio/scenes?day='+day)).json();
+    const live=r.live||{}, tax=r.taxonomy||{}, daily=r.daily||{};
+    const actKey=live.active_scheme||'max_baby_crying';
+    const actName=(tax.schemes&&tax.schemes[actKey])?tax.schemes[actKey].zh:actKey;
+    document.getElementById('audioSchemeBadge').textContent=`主方案：${actName} · 推理 ${live.invoke_ms_p50?Math.round(live.invoke_ms_p50)+'ms':'-'}`;
+
+    const tops=live.top_labels||[];
+    const topPills=tops.length
+      ? tops.map((t,i)=>`<span class="pill ${i===0?'ok':'info'}">🎙️ ${esc(t.zh)} <b>${Math.round((t.score||0)*100)}%</b> <span class="muted-text" style="font-size:10.5px">#${t.index}</span></span>`)
+      : ['<span class="pill">🔈 当前环境安静（L0 能量门控省电跳过推理中）</span>'];
+    topPills.push(`<span class="pill">🎚️ 底噪 ${live.noise_floor_db??'--'} dB · 已分析 ${live.windows||0} 窗 / 省电跳过 ${live.skipped_quiet||0} 窗</span>`);
+    document.getElementById('audioTopStrip').innerHTML=topPills.join('');
+
+    const sScores=live.scheme_scores||{}, sFires=live.scheme_fires||{};
+    document.getElementById('schemeGrid').innerHTML=Object.entries(tax.schemes||{}).map(([k,def])=>{
+      const isAct=k===actKey;
+      const sc=Number(sScores[k]||0);
+      const pct=Math.min(100,Math.round(sc*100));
+      const fires=sFires[k]||0;
+      return `<div class="scheme-card ${isAct?'active':''}">
+        <div class="hw-lbl"><span><b>${esc(def.zh)}</b></span><span>${isAct?'<b style="color:var(--teal-dark)">🟢 启用</b>':'影子对照'}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <span style="font-size:16px;font-weight:800;font-variant-numeric:tabular-nums">${(sc*100).toFixed(1)}%</span>
+          <span class="muted-text">累计触发 <b>${fires}</b> 次</span>
+        </div>
+        <div class="meter"><i style="width:${Math.max(pct>0?4:0,pct)}%;background:${isAct?'#0d9488':'#6366f1'}"></i></div>
+        <div class="hw-sub" title="${esc(def.desc)}">${esc(def.desc)}</div>
+      </div>`;
+    }).join('');
+
+    const liveScenes=live.scenes||{};
+    document.getElementById('sceneGrid').innerHTML=Object.entries(tax.scenes||{}).map(([k,def])=>{
+      const ls=liveScenes[k]||{};
+      const ds=daily[k]||{count:0};
+      const scPct=Math.round((ls.score||0)*100);
+      const subLbl=ds.last_zh?`最近：${ds.last_zh} (${fmtTime(ds.last_ts).slice(0,5)})`:(ls.top_zh&&scPct>=3?`实时：${ls.top_zh} ${scPct}%`:'今日暂无触发');
+      return `<div class="scene-tile" style="--sc:${def.color||'#0d9488'}">
+        <div class="hw-lbl"><span>${esc(def.icon)} ${esc(def.zh)}</span><span>实时 ${scPct}%</span></div>
+        <div style="font-size:17px;font-weight:800;margin:3px 0 2px;font-variant-numeric:tabular-nums">${ds.count||0} 次</div>
+        <div class="hw-sub">${esc(subLbl)}</div>
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  applyTheme(document.documentElement.getAttribute('data-theme')==='dark');
+  try{
+    const savedWho=localStorage.getItem('bc_who');
+    if(savedWho)document.getElementById('whoInput').value=savedWho;
+  }catch(e){}
+  const dp=document.getElementById('dayPick');
+  dp.value=todayISO();
+  dp.addEventListener('change',onDayChange);
+  document.getElementById('panelLink').href=`${location.protocol}//${location.hostname}:8090/`;
+  refreshSnap();loadStatus();loadSystem();loadDay();loadAiReport();loadActionCandidates();loadAudioScenes();pollOverlay();connectSSE();
+  setInterval(loadStatus,8000);
+  setInterval(loadSystem,8000);
+  setInterval(loadAudioScenes,4500);
+  setInterval(loadActionCandidates,30000);
+  setInterval(pollOverlay,600);
+  setInterval(()=>{if(!liveStreamOn&&!document.hidden)stopLiveStream(true);},20000);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){if(liveStreamOn)stopLiveStream(false);}
+    else{if(liveStreamOn)startLiveStream();pollOverlay();}
+  });
+});
+</script>
+</body>
+</html>

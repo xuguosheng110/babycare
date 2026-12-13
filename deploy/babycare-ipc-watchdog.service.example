@@ -1,0 +1,7 @@
+[Unit]
+Description=Babycare 2.0 Generic IPC Stream Watchdog
+After=babycare-go2rtc.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/babycare/app/deploy/bin/ipc-stream-watchdog

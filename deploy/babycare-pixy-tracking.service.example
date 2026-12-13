@@ -1,0 +1,23 @@
+[Unit]
+Description=babycare: enable EMEET PIXY auto-tracking (HID oneshot)
+Documentation=file:///opt/babycare/app/deploy/pixy-tracking.md
+# Do not pull in or restart capture/gate/audio/portal.
+After=local-fs.target
+DefaultDependencies=yes
+
+[Service]
+Type=oneshot
+# Short settle delay lives in the script (PIXY_TRACKING_DELAY_S).
+ExecStart=/opt/babycare/bin/pixy-tracking-on
+# Root needed for /dev/hidraw* (0600). Isolated from babycare services.
+User=root
+Nice=10
+# Cap impact if something goes wrong; no network, no other devices.
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+ReadWritePaths=/dev /var/log
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

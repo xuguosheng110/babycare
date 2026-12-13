@@ -1,0 +1,37 @@
+#!/bin/sh
+# Change only a headless X screen. Never resize a connected HDMI or DSI output.
+set -eu
+export LC_ALL=C
+mode=${1:-auto}
+case "$mode" in
+    auto) size=${LCD_DESKTOP:-480x320} ;;
+    native) size=480x320 ;;
+    wide) size=720x480 ;;
+    original) size=1024x768 ;;
+    *) echo 'Usage: rdk-screen35f [auto|native|wide|original]' >&2; exit 2 ;;
+esac
+case "$size" in
+    keep) exit 0 ;;
+    480x320|720x480|1024x768) ;;
+    *) echo "Unsupported LCD_DESKTOP value" >&2; exit 2 ;;
+esac
+tries=0
+until state=$(xrandr --current 2>/dev/null); do
+    tries=$((tries+1))
+    if [ "$mode" != auto ] || [ "$tries" -ge 30 ]; then
+        echo "X11 display unavailable" >&2
+        exit 1
+    fi
+    sleep 1
+done
+if printf '%s\n' "$state" | grep -Eq '^[^ ]+ (connected|unknown connection)'; then
+    echo "A physical X11 output is present. Keeping its mode."
+    exit 0
+fi
+printf '%s\n' "$state" | grep -Eq '^[^ ]+ disconnected' || exit 0
+if printf '%s\n' "$state" | grep -Fq "current ${size%x*} x ${size#*x},"; then
+    echo "X11 already at $size"
+else
+    xrandr --fb "$size" --dpi 96
+    echo "Set headless desktop to $size"
+fi

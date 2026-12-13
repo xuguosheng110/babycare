@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "scope": "local review tool validation, not human annotation or scene quality",
+  "real_sources_inspected": 3,
+  "real_reviews_written": 0,
+  "real_scored_seconds": 0,
+  "source_hashes_reverified": true,
+  "synthetic_revision_saved_on_authorized_disk": true,
+  "synthetic_unknown_scored_seconds": 0,
+  "synthetic_playback": {
+    "process_completed": true,
+    "scope": "synthetic headless SDL; not operator visual/audio review"
+  },
+  "models_run": 0,
+  "new_accelerator_calls": 0,
+  "event_quality_validated": false,
+  "code_sha256": {
+    "experiments/review_annotations.py": "3bd2ddc99e3f61d212c98623aa9e2576c1697cb0ae7e450e18beead3b72b3d52",
+    "experiments/annotations.py": "b739bc65125df61a8dddf876e69361f913d9dbbf944c70d4c04a756703ed7260",
+    "tests/test_annotation_review.py": "1d840c7e136bb772ff16ca2b107875c3197403c7f084f9fcaf0af190212f8d88"
+  },
+  "synthetic_source_sha256": "ab9fb775c49ad98b33948166a68beb9371389f3283b8a73dbf026ff0a9ac1091",
+  "tests": {
+    "annotation_related": 18,
+    "new_review_cases": 12,
+    "full_suite": 94,
+    "passed": 92,
+    "skipped_optional_ml": 2,
+    "elapsed_s": 27.842
+  }
+}

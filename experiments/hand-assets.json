@@ -1,0 +1,16 @@
+[
+  {
+    "file": "hand_landmarker.task",
+    "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+    "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+    "bytes": 7819105,
+    "license_note": "Official MediaPipe tutorial/model asset, research verification only; product redistribution rights not yet reviewed; no binary redistribution"
+  },
+  {
+    "file": "woman_hands.jpg",
+    "url": "https://storage.googleapis.com/mediapipe-tasks/hand_landmarker/woman_hands.jpg",
+    "sha256": "70cbeb38e198c9862202e0979c21a99b40ca980d3e7b250176c85b1636a40f12",
+    "bytes": 67719,
+    "license_note": "Official MediaPipe tutorial/model asset, research verification only; product redistribution rights not yet reviewed; no binary redistribution"
+  }
+]

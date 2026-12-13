@@ -1,0 +1,591 @@
+{
+  "task_id": "BC-HAND-DECODE-20261009-0300",
+  "base_commit": "c04d8cecb41aa20a0729453e82b365c693f386bf",
+  "source_repository": "https://github.com/D-Robotics/hand_lmk_detection",
+  "source_commit": "455abc11fb79ebdc0fb2080edb6a1945a226fb23",
+  "official_parser_sha256": "1bc883b5d848ac036620d68ac60d020d10f1d08d3c5b94e75123e513de036809",
+  "model_sha256": "768873724ca96a1b1d1cdca4c44edb0582bc36e7e5d201ea15721bdcec8d8a9c",
+  "public_input_sha256": "dcea70ccbf3b7fa82600aeb91fb101d20e40e6ccf17102a5c7383fa5a0388ab3",
+  "input_size": [
+    960,
+    544
+  ],
+  "public_image_roi_count": 2,
+  "invocations_per_input": 3,
+  "native_bpu_invocations": 9,
+  "native_binary_sha256": "146c7317a9f3eb54879f94a4a6c993b0472e91e4977e073d4d86241ca2300945",
+  "official_binary_sha256": "ff1ebd137dea2ce2890607a25d7efe4cd80495183d9a8d5de2b988eb85d83680",
+  "official_feedback_run": {
+    "public_image_runs": 1,
+    "roi_count": 2,
+    "landmark_count": 42,
+    "bounded_stop_exit": 124,
+    "stop_signal": "SIGINT",
+    "deadline_seconds": 15,
+    "source_mode": "feed_type=1, is_sync_mode=1",
+    "ros_localhost_only": true,
+    "ros_domain_id": 211
+  },
+  "runtime_warning": {
+    "hbrt_runtime": "3.15.55.0",
+    "model_build": "3.15.47.0"
+  },
+  "code_sha256": {
+    "experiments/x5_hand_roi.cpp": "a31448252300de904950dd569feb0d6e8e9208352cbecfeb30c67d26c4758211",
+    "experiments/hand_heatmap.py": "ed827d7e031b360bc42fca6a359b54f1922f49282f7d577ef676d10a21b9e44b",
+    "tests/test_hand_heatmap.py": "233389cd1832fcbf55c17f814551a22a81bcb7f748de57994f4aef57cbfdfd4f"
+  },
+  "acceptance": {
+    "o6n_tests": 9,
+    "x5_tests": 9,
+    "native_invalid_input_cases": 15,
+    "synthetic_reference_comparison": {
+      "synthetic_cases": 4,
+      "points_compared": 84,
+      "max_errors": [
+        0.0,
+        0.0,
+        5.000000413701855e-12,
+        5.000000413701855e-12
+      ],
+      "threshold": 0.0001
+    }
+  },
+  "semantic_quality_validated": false,
+  "production_enabled": false,
+  "infant_data_used": false,
+  "cpu_bpu_same_weights_parity_validated": false,
+  "results": [
+    {
+      "name": "roi1",
+      "native": {
+        "api": "hbDNNRoiInfer",
+        "mode": "nv12_960x544",
+        "roi": [
+          182,
+          12,
+          381,
+          185
+        ],
+        "input_width": 960,
+        "input_height": 544,
+        "output_bytes": 32768,
+        "output_props": {
+          "valid_shape": [
+            1,
+            32,
+            32,
+            21
+          ],
+          "aligned_shape": [
+            1,
+            32,
+            32,
+            32
+          ],
+          "layout": 0,
+          "tensor_type": 8,
+          "quanti_type": 1,
+          "shift": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ]
+        },
+        "elapsed_ms": [
+          1.90851,
+          1.15655,
+          1.05971
+        ],
+        "successful_invocations": 3,
+        "semantic_quality_validated": false
+      },
+      "raw_sha256": "ac828f6c0062db1c7761f6ec2631a763aa0ecb74c0156c1a09f05bf8296f3ab6",
+      "decoded": {
+        "landmarks": [
+          {
+            "x": 183.5546875,
+            "y": 159.3203125,
+            "score": 0.515625
+          },
+          {
+            "x": 202.2109375,
+            "y": 164.7265625,
+            "score": 0.5625
+          },
+          {
+            "x": 211.5390625,
+            "y": 162.0234375,
+            "score": 0.828125
+          },
+          {
+            "x": 208.4296875,
+            "y": 116.0703125,
+            "score": 0.984375
+          },
+          {
+            "x": 205.3203125,
+            "y": 78.2265625,
+            "score": 1.046875
+          },
+          {
+            "x": 276.8359375,
+            "y": 126.8828125,
+            "score": 1.046875
+          },
+          {
+            "x": 323.4765625,
+            "y": 126.8828125,
+            "score": 1.234375
+          },
+          {
+            "x": 354.5703125,
+            "y": 126.8828125,
+            "score": 1.015625
+          },
+          {
+            "x": 376.3359375,
+            "y": 124.1796875,
+            "score": 0.875
+          },
+          {
+            "x": 270.6171875,
+            "y": 99.8515625,
+            "score": 0.9375
+          },
+          {
+            "x": 311.0390625,
+            "y": 64.7109375,
+            "score": 1.046875
+          },
+          {
+            "x": 332.8046875,
+            "y": 43.0859375,
+            "score": 1.046875
+          },
+          {
+            "x": 357.6796875,
+            "y": 18.7578125,
+            "score": 1.0625
+          },
+          {
+            "x": 261.2890625,
+            "y": 86.3359375,
+            "score": 0.828125
+          },
+          {
+            "x": 261.2890625,
+            "y": 62.0078125,
+            "score": 0.984375
+          },
+          {
+            "x": 230.1953125,
+            "y": 67.4140625,
+            "score": 1.046875
+          },
+          {
+            "x": 208.4296875,
+            "y": 78.2265625,
+            "score": 0.84375
+          },
+          {
+            "x": 245.7421875,
+            "y": 72.8203125,
+            "score": 0.578125
+          },
+          {
+            "x": 242.6328125,
+            "y": 62.0078125,
+            "score": 0.65625
+          },
+          {
+            "x": 220.8671875,
+            "y": 67.4140625,
+            "score": 0.953125
+          },
+          {
+            "x": 205.3203125,
+            "y": 75.5234375,
+            "score": 1.03125
+          }
+        ],
+        "semantic_quality_validated": false,
+        "subject_verified": false
+      },
+      "verbatim_reference_max_error": 0.0,
+      "official_log_max_error": 0.00043750000000386535
+    },
+    {
+      "name": "roi2",
+      "native": {
+        "api": "hbDNNRoiInfer",
+        "mode": "nv12_960x544",
+        "roi": [
+          626,
+          212,
+          805,
+          443
+        ],
+        "input_width": 960,
+        "input_height": 544,
+        "output_bytes": 32768,
+        "output_props": {
+          "valid_shape": [
+            1,
+            32,
+            32,
+            21
+          ],
+          "aligned_shape": [
+            1,
+            32,
+            32,
+            32
+          ],
+          "layout": 0,
+          "tensor_type": 8,
+          "quanti_type": 1,
+          "shift": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ]
+        },
+        "elapsed_ms": [
+          1.93359,
+          1.13671,
+          1.0475
+        ],
+        "successful_invocations": 3,
+        "semantic_quality_validated": false
+      },
+      "raw_sha256": "369a5b44407d3cb155ed4c6456b459ddfbab0127265a4aea1ddd0aa06c1873de",
+      "decoded": {
+        "landmarks": [
+          {
+            "x": 770.0390625,
+            "y": 433.9765625,
+            "score": 0.75
+          },
+          {
+            "x": 744.8671875,
+            "y": 419.5390625,
+            "score": 0.71875
+          },
+          {
+            "x": 736.4765625,
+            "y": 405.1015625,
+            "score": 0.921875
+          },
+          {
+            "x": 756.0546875,
+            "y": 376.2265625,
+            "score": 0.9375
+          },
+          {
+            "x": 778.4296875,
+            "y": 343.7421875,
+            "score": 0.984375
+          },
+          {
+            "x": 711.3046875,
+            "y": 350.9609375,
+            "score": 0.921875
+          },
+          {
+            "x": 674.9453125,
+            "y": 318.4765625,
+            "score": 1.265625
+          },
+          {
+            "x": 655.3671875,
+            "y": 300.4296875,
+            "score": 1.265625
+          },
+          {
+            "x": 627.3984375,
+            "y": 278.7734375,
+            "score": 1.140625
+          },
+          {
+            "x": 728.0859375,
+            "y": 332.9140625,
+            "score": 1.046875
+          },
+          {
+            "x": 716.8984375,
+            "y": 282.3828125,
+            "score": 1.375
+          },
+          {
+            "x": 711.3046875,
+            "y": 249.8984375,
+            "score": 1.234375
+          },
+          {
+            "x": 702.9140625,
+            "y": 213.8046875,
+            "score": 1.265625
+          },
+          {
+            "x": 744.8671875,
+            "y": 332.9140625,
+            "score": 1.078125
+          },
+          {
+            "x": 764.4453125,
+            "y": 307.6484375,
+            "score": 1.15625
+          },
+          {
+            "x": 775.6328125,
+            "y": 336.5234375,
+            "score": 0.9375
+          },
+          {
+            "x": 775.6328125,
+            "y": 365.3984375,
+            "score": 0.796875
+          },
+          {
+            "x": 767.2421875,
+            "y": 332.9140625,
+            "score": 0.828125
+          },
+          {
+            "x": 781.2265625,
+            "y": 322.0859375,
+            "score": 0.9375
+          },
+          {
+            "x": 789.6171875,
+            "y": 343.7421875,
+            "score": 0.921875
+          },
+          {
+            "x": 786.8203125,
+            "y": 361.7890625,
+            "score": 0.875
+          }
+        ],
+        "semantic_quality_validated": false,
+        "subject_verified": false
+      },
+      "verbatim_reference_max_error": 0.0,
+      "official_log_max_error": 0.00043750000000386535
+    },
+    {
+      "name": "gray",
+      "native": {
+        "api": "hbDNNRoiInfer",
+        "mode": "grey128",
+        "roi": [
+          0,
+          0,
+          127,
+          127
+        ],
+        "input_width": 128,
+        "input_height": 128,
+        "output_bytes": 32768,
+        "output_props": {
+          "valid_shape": [
+            1,
+            32,
+            32,
+            21
+          ],
+          "aligned_shape": [
+            1,
+            32,
+            32,
+            32
+          ],
+          "layout": 0,
+          "tensor_type": 8,
+          "quanti_type": 1,
+          "shift": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ]
+        },
+        "elapsed_ms": [
+          1.83851,
+          1.12909,
+          1.07346
+        ],
+        "successful_invocations": 3,
+        "semantic_quality_validated": false
+      },
+      "raw_sha256": "e89e0a445c834919552c179d87c908333cc3e5b4894d08c64eb680a3d5b6ce67",
+      "decoded": {
+        "landmarks": [
+          {
+            "x": 98.2265625,
+            "y": 82.3515625,
+            "score": 0.21875
+          },
+          {
+            "x": 92.2734375,
+            "y": 64.4921875,
+            "score": 0.21875
+          },
+          {
+            "x": 80.3671875,
+            "y": 34.7265625,
+            "score": 0.203125
+          },
+          {
+            "x": 82.3515625,
+            "y": 32.7421875,
+            "score": 0.1875
+          },
+          {
+            "x": 18.8515625,
+            "y": 50.6015625,
+            "score": 0.171875
+          },
+          {
+            "x": 64.4921875,
+            "y": 64.4921875,
+            "score": 0.296875
+          },
+          {
+            "x": 50.6015625,
+            "y": 46.6328125,
+            "score": 0.25
+          },
+          {
+            "x": 52.5859375,
+            "y": 32.7421875,
+            "score": 0.265625
+          },
+          {
+            "x": 46.6328125,
+            "y": 20.8359375,
+            "score": 0.25
+          },
+          {
+            "x": 64.4921875,
+            "y": 64.4921875,
+            "score": 0.328125
+          },
+          {
+            "x": 50.6015625,
+            "y": 48.6171875,
+            "score": 0.234375
+          },
+          {
+            "x": 38.6953125,
+            "y": 48.6171875,
+            "score": 0.203125
+          },
+          {
+            "x": 32.7421875,
+            "y": 34.7265625,
+            "score": 0.1875
+          },
+          {
+            "x": 66.4765625,
+            "y": 66.4765625,
+            "score": 0.25
+          },
+          {
+            "x": 44.6484375,
+            "y": 54.5703125,
+            "score": 0.21875
+          },
+          {
+            "x": 96.2421875,
+            "y": 48.6171875,
+            "score": 0.203125
+          },
+          {
+            "x": 66.4765625,
+            "y": 66.4765625,
+            "score": 0.1875
+          },
+          {
+            "x": 76.3984375,
+            "y": 82.3515625,
+            "score": 0.265625
+          },
+          {
+            "x": 80.3671875,
+            "y": 80.3671875,
+            "score": 0.21875
+          },
+          {
+            "x": 80.3671875,
+            "y": 80.3671875,
+            "score": 0.21875
+          },
+          {
+            "x": 34.7265625,
+            "y": 80.3671875,
+            "score": 0.171875
+          }
+        ],
+        "semantic_quality_validated": false,
+        "subject_verified": false
+      },
+      "verbatim_reference_max_error": 0.0
+    }
+  ],
+  "earlier_trial_native_invocations": 9
+}

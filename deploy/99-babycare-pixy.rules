@@ -1,0 +1,4 @@
+# EMEET PIXY: ensure capture nodes are accessible to the babycare service user.
+# On RDK X5 the USB audio device lands in group "misc"; add babycare there too.
+SUBSYSTEM=="sound", ATTRS{idVendor}=="328f", ATTRS{idProduct}=="00c0", GROUP="audio", MODE="0660"
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="328f", ATTRS{idProduct}=="00c0", GROUP="video", MODE="0660"

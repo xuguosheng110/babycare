@@ -1,0 +1,7 @@
+{
+  "source": "synthetic",
+  "device_id": "synthetic-test",
+  "storage_root": "/mnt/data/babycare",
+  "required_mount": "/mnt/data",
+  "segment_seconds": 5
+}

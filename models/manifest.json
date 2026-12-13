@@ -1,0 +1,56 @@
+{
+  "yamnet": {
+    "path": "yamnet/yamnet_classification.tflite",
+    "url": "https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/audio_classification/android/lite-model_yamnet_classification_tflite_1.tflite",
+    "sha256": "10c95ea3eb9a7bb4cb8bddf6feb023250381008177ac162ce169694d05c317de",
+    "license": "Apache-2.0 (TensorFlow Hub / TF Lite task library YAMNet)"
+  },
+  "go2rtc": {
+    "path": "../third_party/go2rtc/v1.9.14/go2rtc",
+    "url": "https://github.com/AlexxIT/go2rtc/releases/download/v1.9.14/go2rtc_linux_arm64",
+    "sha256": "359fabade8a7a51e81a55fe6df6b0ef81764a5e1d63179577534eaaa71904b50",
+    "version": "1.9.14",
+    "license": "MIT (AlexxIT/go2rtc)"
+  },
+  "yolov8s_pose": {
+    "path": "pose/yolov8s_pose_bayese_640x640_nv12.bin",
+    "url": "https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_x5/ultralytics_YOLO/yolov8s_pose_bayese_640x640_nv12.bin",
+    "sha256": "797ec7cd8cc378770bb9443f15ee0954a6e5739a99ff49c4eaa9fbd3b8af776f",
+    "license": "AGPL-3.0 weights (Ultralytics YOLOv8) / Apache-2.0 runtime (D-Robotics rdk_model_zoo rdk_x5)"
+  },
+  "yolov8s_pose_runtime": {
+    "commit": "4f378d74fcf3507ba1336a14f5bf66bfecab2990",
+    "root": "pose/rdk_model_zoo",
+    "files": [
+      {
+        "path": "samples/vision/ultralytics_yolo/runtime/python/ultralytics_yolo_pose.py",
+        "sha256": "ceabb0d926fcaf315350d095e3850d6606979a1da8630b6b0eb9b1bc36be1776"
+      },
+      {
+        "path": "utils/py_utils/preprocess.py",
+        "sha256": "63c2bd0c64fb7d7f397e00d8b631d0437aef8817759f46e5b4633db5b8eb06f4"
+      },
+      {
+        "path": "utils/py_utils/postprocess.py",
+        "sha256": "3f007c21e8b5b2b6e27d90f88e7150cf5f8129d31dbe7762b1321cb6b0688646"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+      }
+    ],
+    "url_prefix": "https://raw.githubusercontent.com/D-Robotics/rdk_model_zoo/4f378d74fcf3507ba1336a14f5bf66bfecab2990/"
+  },
+  "faceid": {
+    "path": "faceid/faceID.hbm",
+    "url": "https://raw.githubusercontent.com/D-Robotics/faceid/1d2dee111b813cf6bf45373f6a9859e2c4e3fc02/config/x5/faceID.hbm",
+    "sha256": "aa3ab3230f0957bc60a9b0c3dbd21e7900a14fe7aa7b1031f3b78fb0e0ab7ce1",
+    "license": "Apache-2.0 (D-Robotics/faceid)"
+  },
+  "yunet": {
+    "path": "faceid/face_detection_yunet_2023mar.onnx",
+    "url": "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+    "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+    "license": "MIT (opencv_zoo YuNet)"
+  }
+}

@@ -1,0 +1,20 @@
+[Unit]
+Description=Babycare 2.0 Dual-Path Real-Time Alert Engine (LAN SSE + Outbound Feishu Bot)
+After=network-online.target babycare-gate.service babycare-portal.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.alerts.engine --data-root /mnt/babycare-data/babycare/gate-clips --run-dir /run/babycare --config /etc/babycare/alerts.json
+Restart=always
+RestartSec=5
+Nice=10
+User=babycare
+Group=babycare
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

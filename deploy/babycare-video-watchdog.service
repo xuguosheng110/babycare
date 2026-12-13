@@ -1,0 +1,6 @@
+[Unit]
+Description=babycare: restart go2rtc if PIXY video is stale (watchdog)
+[Service]
+Type=oneshot
+ExecStart=/opt/babycare/bin/pixy-video-watchdog
+TimeoutStartSec=150

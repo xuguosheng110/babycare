@@ -1,0 +1,68 @@
+{
+  "backend": "mediapipe_cpu",
+  "mediapipe": "1.1.0",
+  "numpy": "2.4.6",
+  "public_control_faces": 1,
+  "blank_control_faces": 0,
+  "landmark_count_per_face": 478,
+  "coefficient_count_per_face": 52,
+  "assets": [
+    {
+      "file": "face_landmarker.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+      "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+      "group": "vision_probe",
+      "license_note": "Google MediaPipe model bundle v1; verify model terms before product redistribution"
+    },
+    {
+      "file": "business-person.png",
+      "url": "https://storage.googleapis.com/mediapipe-assets/business-person.png",
+      "sha256": "1f61cf0603cef77ffca4e24848ddf8290b5651d03b957e93b742c9ef963b5c11",
+      "group": "vision_probe",
+      "license_note": "Official tutorial sample attributed to Unsplash https://unsplash.com/photos/mt2fyrdXxzk; evaluation only, no image redistributed"
+    }
+  ],
+  "bundle_members": [
+    {
+      "file": "face_detector.tflite",
+      "sha256": "b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f"
+    },
+    {
+      "file": "face_landmarks_detector.tflite",
+      "sha256": "c7d54204ce0448474c7f3fa9af494787c0965cbdd6f20fc72867e43046bd43d5"
+    },
+    {
+      "file": "geometry_pipeline_metadata_landmarks.binarypb",
+      "sha256": "bdbcda96dfcb7da883da124aaa2c55dee49770d934f0fcc71747f8c21bdc75b4"
+    },
+    {
+      "file": "face_blendshapes.tflite",
+      "sha256": "4f36dded049db18d76048567439b2a7f58f1daabc00d78bfe8f3ad396a2d2082"
+    }
+  ],
+  "video": [
+    {
+      "fps": 3,
+      "frames": 15,
+      "frames_with_face": 0,
+      "baby_identity_validated": false,
+      "visual_cry_validated": false,
+      "live_throughput_validated": false,
+      "accelerator_validated": false
+    },
+    {
+      "fps": 5,
+      "frames": 25,
+      "frames_with_face": 0,
+      "baby_identity_validated": false,
+      "visual_cry_validated": false,
+      "live_throughput_validated": false,
+      "accelerator_validated": false
+    }
+  ],
+  "production_enabled": false,
+  "code_sha256": {
+    "face_probe.py": "b61a8b1950b0b5e5774ec07dd131550b932d4cefcab5b05b396291c5d3d1dfbf",
+    "pts_replay.py": "b46ee0f1a1652afbc082ddaa78b9b1b9fb0c19bcd69c219044ab630221852f40"
+  }
+}

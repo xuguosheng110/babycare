@@ -1,0 +1,16 @@
+[Unit]
+Description=babycare go2rtc video capture (PIXY single-source distribution)
+After=network.target
+
+[Service]
+ExecStart=/opt/babycare/third_party/go2rtc/current/go2rtc -config /etc/babycare/go2rtc.yaml
+Restart=always
+RestartSec=3
+User=babycare
+Group=babycare
+SupplementaryGroups=video
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

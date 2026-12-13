@@ -1,0 +1,2328 @@
+{
+ "meta": {
+  "esc_pos": 40,
+  "esc_neg": 1960,
+  "donateacry": 457,
+  "speech_hours": 1.816,
+  "speech_files": 1089,
+  "office_hours": 2.49,
+  "office_files": 69
+ },
+ "rows": [
+  {
+   "variant": "baby",
+   "thr": 0.05,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 1.0,
+   "recall_donateacry": 0.9234135667396062,
+   "latency_p50_s": 0.975,
+   "esc_neg_fp_rate": 0.017346938775510204,
+   "esc_neg_top": [
+    [
+     "cat",
+     13
+    ],
+    [
+     "door_wood_creaks",
+     8
+    ],
+    [
+     "laughing",
+     5
+    ],
+    [
+     "brushing_teeth",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.05,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.975,
+   "recall_donateacry": 0.8358862144420132,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.007653061224489796,
+   "esc_neg_top": [
+    [
+     "cat",
+     6
+    ],
+    [
+     "door_wood_creaks",
+     6
+    ],
+    [
+     "frog",
+     1
+    ],
+    [
+     "brushing_teeth",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.05,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 1.0,
+   "recall_donateacry": 0.8468271334792122,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.00816326530612245,
+   "esc_neg_top": [
+    [
+     "cat",
+     7
+    ],
+    [
+     "door_wood_creaks",
+     6
+    ],
+    [
+     "frog",
+     1
+    ],
+    [
+     "brushing_teeth",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.05,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7483588621444202,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.05,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7592997811816192,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.05,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6608315098468271,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.1,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 1.0,
+   "recall_donateacry": 0.8840262582056893,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.012755102040816327,
+   "esc_neg_top": [
+    [
+     "cat",
+     11
+    ],
+    [
+     "door_wood_creaks",
+     7
+    ],
+    [
+     "laughing",
+     3
+    ],
+    [
+     "brushing_teeth",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.1,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.774617067833698,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.0035714285714285713,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     3
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.1,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.95,
+   "recall_donateacry": 0.7833698030634574,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.0035714285714285713,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     3
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.1,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6827133479212254,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.1,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6980306345733042,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.1,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.775,
+   "recall_donateacry": 0.5820568927789934,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.15,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.975,
+   "recall_donateacry": 0.838074398249453,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.008673469387755102,
+   "esc_neg_top": [
+    [
+     "cat",
+     7
+    ],
+    [
+     "door_wood_creaks",
+     5
+    ],
+    [
+     "brushing_teeth",
+     2
+    ],
+    [
+     "laughing",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.15,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.875,
+   "recall_donateacry": 0.7089715536105032,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.15,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7177242888402626,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.15,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.775,
+   "recall_donateacry": 0.612691466083151,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.15,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.8,
+   "recall_donateacry": 0.6280087527352297,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.15,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.725,
+   "recall_donateacry": 0.5164113785557987,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "cat",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.2,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.95,
+   "recall_donateacry": 0.8030634573304157,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.006122448979591836,
+   "esc_neg_top": [
+    [
+     "cat",
+     5
+    ],
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "brushing_teeth",
+     1
+    ],
+    [
+     "laughing",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.2,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.875,
+   "recall_donateacry": 0.6761487964989059,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.2,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.9,
+   "recall_donateacry": 0.6805251641137856,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.2,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.725,
+   "recall_donateacry": 0.5667396061269147,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.2,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.725,
+   "recall_donateacry": 0.5776805251641138,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.2,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.675,
+   "recall_donateacry": 0.47921225382932164,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.3,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.774617067833698,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.004591836734693878,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "door_wood_creaks",
+     3
+    ],
+    [
+     "brushing_teeth",
+     1
+    ],
+    [
+     "sneezing",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.3,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6345733041575492,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     2
+    ],
+    [
+     "cat",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.3,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6433260393873085,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.0020408163265306124,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.3,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.675,
+   "recall_donateacry": 0.5273522975929978,
+   "latency_p50_s": 2.725,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.3,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.7,
+   "recall_donateacry": 0.5426695842450766,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.3,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.625,
+   "recall_donateacry": 0.437636761487965,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.4,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.9,
+   "recall_donateacry": 0.7308533916849015,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.004081632653061225,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ],
+    [
+     "brushing_teeth",
+     1
+    ],
+    [
+     "sneezing",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.4,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.5995623632385121,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     2
+    ],
+    [
+     "cat",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.4,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6061269146608315,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.0020408163265306124,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.4,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.65,
+   "recall_donateacry": 0.47045951859956237,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.4,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.675,
+   "recall_donateacry": 0.4923413566739606,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.4,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.575,
+   "recall_donateacry": 0.40700218818380746,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.5,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.9,
+   "recall_donateacry": 0.6914660831509847,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "cat",
+     3
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ],
+    [
+     "brushing_teeth",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.5,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.775,
+   "recall_donateacry": 0.5470459518599562,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     2
+    ],
+    [
+     "cat",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.5,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.775,
+   "recall_donateacry": 0.5579868708971554,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0020408163265306124,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.5,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.6,
+   "recall_donateacry": 0.4223194748358862,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.5,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.6,
+   "recall_donateacry": 0.4573304157549234,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.5,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.525,
+   "recall_donateacry": 0.36980306345733044,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.6,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.775,
+   "recall_donateacry": 0.5908096280087527,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.6,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.675,
+   "recall_donateacry": 0.4617067833698031,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.6,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.675,
+   "recall_donateacry": 0.47702407002188185,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.6,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.475,
+   "recall_donateacry": 0.31947483588621445,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.6,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.475,
+   "recall_donateacry": 0.3479212253829322,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.6,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.325,
+   "recall_donateacry": 0.2713347921225383,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.7,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.75,
+   "recall_donateacry": 0.5492341356673961,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "cat",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.7,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.475,
+   "recall_donateacry": 0.4026258205689278,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.7,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.475,
+   "recall_donateacry": 0.4201312910284464,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.7,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.325,
+   "recall_donateacry": 0.27571115973741794,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.7,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.325,
+   "recall_donateacry": 0.2975929978118162,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "baby",
+   "thr": 0.7,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.25,
+   "recall_donateacry": 0.22319474835886213,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.05,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 1.0,
+   "recall_donateacry": 0.9452954048140044,
+   "latency_p50_s": 0.975,
+   "esc_neg_fp_rate": 0.036224489795918365,
+   "esc_neg_top": [
+    [
+     "cat",
+     20
+    ],
+    [
+     "breathing",
+     13
+    ],
+    [
+     "laughing",
+     12
+    ],
+    [
+     "door_wood_creaks",
+     8
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.8030784674585913
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.05,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 1.0,
+   "recall_donateacry": 0.8774617067833698,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.01683673469387755,
+   "esc_neg_top": [
+    [
+     "cat",
+     10
+    ],
+    [
+     "breathing",
+     7
+    ],
+    [
+     "door_wood_creaks",
+     6
+    ],
+    [
+     "laughing",
+     5
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.05,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 1.0,
+   "recall_donateacry": 0.8840262582056893,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.017857142857142856,
+   "esc_neg_top": [
+    [
+     "cat",
+     12
+    ],
+    [
+     "breathing",
+     7
+    ],
+    [
+     "door_wood_creaks",
+     6
+    ],
+    [
+     "laughing",
+     5
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.05,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.975,
+   "recall_donateacry": 0.7986870897155361,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.01020408163265306,
+   "esc_neg_top": [
+    [
+     "cat",
+     7
+    ],
+    [
+     "breathing",
+     6
+    ],
+    [
+     "door_wood_creaks",
+     3
+    ],
+    [
+     "laughing",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.05,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.975,
+   "recall_donateacry": 0.8096280087527352,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.01020408163265306,
+   "esc_neg_top": [
+    [
+     "cat",
+     7
+    ],
+    [
+     "breathing",
+     6
+    ],
+    [
+     "door_wood_creaks",
+     3
+    ],
+    [
+     "laughing",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.05,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7352297592997812,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.00510204081632653,
+   "esc_neg_top": [
+    [
+     "breathing",
+     5
+    ],
+    [
+     "cat",
+     3
+    ],
+    [
+     "laughing",
+     1
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.1,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 1.0,
+   "recall_donateacry": 0.912472647702407,
+   "latency_p50_s": 0.975,
+   "esc_neg_fp_rate": 0.02346938775510204,
+   "esc_neg_top": [
+    [
+     "cat",
+     16
+    ],
+    [
+     "breathing",
+     9
+    ],
+    [
+     "door_wood_creaks",
+     8
+    ],
+    [
+     "laughing",
+     5
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.1,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.975,
+   "recall_donateacry": 0.8293216630196937,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.009693877551020408,
+   "esc_neg_top": [
+    [
+     "cat",
+     8
+    ],
+    [
+     "door_wood_creaks",
+     6
+    ],
+    [
+     "breathing",
+     3
+    ],
+    [
+     "frog",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.1,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 1.0,
+   "recall_donateacry": 0.8446389496717724,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.01020408163265306,
+   "esc_neg_top": [
+    [
+     "cat",
+     9
+    ],
+    [
+     "door_wood_creaks",
+     6
+    ],
+    [
+     "breathing",
+     3
+    ],
+    [
+     "frog",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.1,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7308533916849015,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0035714285714285713,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "laughing",
+     1
+    ],
+    [
+     "breathing",
+     1
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.1,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7417943107221007,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0035714285714285713,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "laughing",
+     1
+    ],
+    [
+     "breathing",
+     1
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.1,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6520787746170679,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.002551020408163265,
+   "esc_neg_top": [
+    [
+     "cat",
+     3
+    ],
+    [
+     "breathing",
+     1
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.15,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 1.0,
+   "recall_donateacry": 0.8708971553610503,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.013775510204081633,
+   "esc_neg_top": [
+    [
+     "cat",
+     13
+    ],
+    [
+     "door_wood_creaks",
+     7
+    ],
+    [
+     "laughing",
+     3
+    ],
+    [
+     "brushing_teeth",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.15,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7614879649890591,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.004081632653061225,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "door_wood_creaks",
+     4
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.15,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.95,
+   "recall_donateacry": 0.7724288840262582,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.004591836734693878,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "breathing",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.15,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6695842450765864,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0020408163265306124,
+   "esc_neg_top": [
+    [
+     "cat",
+     3
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.15,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.85,
+   "recall_donateacry": 0.6827133479212254,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.002551020408163265,
+   "esc_neg_top": [
+    [
+     "cat",
+     3
+    ],
+    [
+     "breathing",
+     1
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.15,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.775,
+   "recall_donateacry": 0.5776805251641138,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.2,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.975,
+   "recall_donateacry": 0.8468271334792122,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.010714285714285714,
+   "esc_neg_top": [
+    [
+     "cat",
+     10
+    ],
+    [
+     "door_wood_creaks",
+     6
+    ],
+    [
+     "laughing",
+     3
+    ],
+    [
+     "brushing_teeth",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.2,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.9,
+   "recall_donateacry": 0.7286652078774617,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.2,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7396061269146609,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.2,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6367614879649891,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.2,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.85,
+   "recall_donateacry": 0.6477024070021882,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.2,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.75,
+   "recall_donateacry": 0.5382932166301969,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "cat",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.3,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.95,
+   "recall_donateacry": 0.824945295404814,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.007142857142857143,
+   "esc_neg_top": [
+    [
+     "cat",
+     5
+    ],
+    [
+     "door_wood_creaks",
+     5
+    ],
+    [
+     "laughing",
+     2
+    ],
+    [
+     "brushing_teeth",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.3,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.875,
+   "recall_donateacry": 0.6958424507658644,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.3,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7024070021881839,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.003061224489795918,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     4
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.3,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.75,
+   "recall_donateacry": 0.5820568927789934,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.3,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.75,
+   "recall_donateacry": 0.6017505470459519,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.3,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.675,
+   "recall_donateacry": 0.4989059080962801,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.4,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7964989059080962,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.004591836734693878,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "door_wood_creaks",
+     3
+    ],
+    [
+     "brushing_teeth",
+     1
+    ],
+    [
+     "sneezing",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.4,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.875,
+   "recall_donateacry": 0.6564551422319475,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.002551020408163265,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     3
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.4,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.9,
+   "recall_donateacry": 0.6608315098468271,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.002551020408163265,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     3
+    ],
+    [
+     "cat",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.4,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.7,
+   "recall_donateacry": 0.5514223194748359,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0010204081632653062,
+   "esc_neg_top": [
+    [
+     "cat",
+     1
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.4,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.725,
+   "recall_donateacry": 0.5689277899343544,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0010204081632653062,
+   "esc_neg_top": [
+    [
+     "cat",
+     1
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.4,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.65,
+   "recall_donateacry": 0.4660831509846827,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.5,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.925,
+   "recall_donateacry": 0.7549234135667396,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.004591836734693878,
+   "esc_neg_top": [
+    [
+     "cat",
+     4
+    ],
+    [
+     "door_wood_creaks",
+     3
+    ],
+    [
+     "brushing_teeth",
+     1
+    ],
+    [
+     "sneezing",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.5,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6214442013129103,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.001530612244897959,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     2
+    ],
+    [
+     "cat",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.5,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.825,
+   "recall_donateacry": 0.6323851203501094,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.0020408163265306124,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.5,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.675,
+   "recall_donateacry": 0.4923413566739606,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.5,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.7,
+   "recall_donateacry": 0.5207877461706784,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0005102040816326531,
+   "esc_neg_top": [
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.5,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.65,
+   "recall_donateacry": 0.4288840262582057,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.6,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.9,
+   "recall_donateacry": 0.6717724288840262,
+   "latency_p50_s": 1.475,
+   "esc_neg_fp_rate": 0.002551020408163265,
+   "esc_neg_top": [
+    [
+     "cat",
+     3
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.6,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.75,
+   "recall_donateacry": 0.5273522975929978,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0010204081632653062,
+   "esc_neg_top": [
+    [
+     "cat",
+     1
+    ],
+    [
+     "door_wood_creaks",
+     1
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.6,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.775,
+   "recall_donateacry": 0.5426695842450766,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0020408163265306124,
+   "esc_neg_top": [
+    [
+     "cat",
+     2
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.6,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.575,
+   "recall_donateacry": 0.4135667396061269,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.6,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.575,
+   "recall_donateacry": 0.43544857768052514,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.6,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.5,
+   "recall_donateacry": 0.3413566739606127,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.7,
+   "k": 1,
+   "n": 1,
+   "recall_esc_cry": 0.875,
+   "recall_donateacry": 0.6323851203501094,
+   "latency_p50_s": 1.975,
+   "esc_neg_fp_rate": 0.002551020408163265,
+   "esc_neg_top": [
+    [
+     "cat",
+     3
+    ],
+    [
+     "door_wood_creaks",
+     2
+    ]
+   ],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.7,
+   "k": 2,
+   "n": 2,
+   "recall_esc_cry": 0.725,
+   "recall_donateacry": 0.49015317286652077,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.7,
+   "k": 2,
+   "n": 3,
+   "recall_esc_cry": 0.75,
+   "recall_donateacry": 0.5032822757111597,
+   "latency_p50_s": 2.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.7,
+   "k": 3,
+   "n": 4,
+   "recall_esc_cry": 0.525,
+   "recall_donateacry": 0.36323851203501095,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.7,
+   "k": 3,
+   "n": 5,
+   "recall_esc_cry": 0.525,
+   "recall_donateacry": 0.387308533916849,
+   "latency_p50_s": 2.975,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  },
+  {
+   "variant": "max_baby_crying",
+   "thr": 0.7,
+   "k": 4,
+   "n": 6,
+   "recall_esc_cry": 0.45,
+   "recall_donateacry": 0.29978118161925604,
+   "latency_p50_s": 3.475,
+   "esc_neg_fp_rate": 0.0,
+   "esc_neg_top": [],
+   "speech_fp_per_h": 0.0,
+   "office_fp_per_h": 0.0
+  }
+ ]
+}

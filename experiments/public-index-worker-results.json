@@ -1,0 +1,67 @@
+{
+  "release": "20261008-worker-v1",
+  "manifest": {
+    "babycare/__init__.py": "81db965ef29ebdf124b379c956079fb7b8a727df373c1aa049fee4bbd62483f8",
+    "babycare/config.py": "58111fa1152dfbb7998ee4deb4a33f9676311c7e180e03714299b8eec0cd0109",
+    "babycare/storage.py": "7de67cf5795c79f45aeb0a0f756886308b31870aaf364864ad758a33b1167f3a",
+    "babycare/timeline.py": "a15a8894a45ebe77f48568bcf1154b0a7f1ee15237cbe40198f6d01bd6abe659",
+    "babycare/index.py": "53ce8cf4c3d7b62a400b32ebc8bd40608ae630699bcede62ad802f581f974deb",
+    "babycare/index_worker.py": "9e1026da9a57dac0289a4d4b24777cc8beaf0f3a45253654d823d491c96cbf22",
+    "tests/test_index_worker.py": "d20978d92e748ad43136b76a58bb5bf56af56b44ae67a3de54e7d307e38b0f37"
+  },
+  "o6n_passes": [
+    {
+      "state": "indexed_unverified",
+      "updated_at": "2026-10-08T07:12:59.842100+00:00",
+      "elapsed_s": 0.0903110490180552,
+      "discovered_sessions": 2,
+      "remaining_sessions_in_cycle": 0,
+      "segments_per_session": [
+        1,
+        1069
+      ],
+      "file_states": [
+        {
+          "present": 1
+        },
+        {
+          "present": 1069
+        }
+      ]
+    },
+    {
+      "state": "indexed_unverified",
+      "updated_at": "2026-10-08T07:16:05.347681+00:00",
+      "elapsed_s": 0.09512326901312917,
+      "discovered_sessions": 2,
+      "remaining_sessions_in_cycle": 0,
+      "segments_per_session": [
+        1,
+        1072
+      ],
+      "file_states": [
+        {
+          "present": 1
+        },
+        {
+          "present": 1072
+        }
+      ]
+    }
+  ],
+  "x5_status": {
+    "state": "waiting_storage",
+    "code": "disk_unavailable_or_unbound",
+    "updated_at": "2026-10-08T07:16:28.825879+00:00",
+    "elapsed_s": 0.001144752954132855
+  },
+  "o6n_latest_service": "Result=success\nExecMainStatus=0\nMemoryPeak=11464704\nCPUUsageNSec=173667000\n",
+  "unit_tests": {
+    "run": 71,
+    "passed": 69,
+    "skipped": 2,
+    "x5_worker_passed": 8
+  },
+  "monitoring_validated": false,
+  "event_detection_enabled": false
+}

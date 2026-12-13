@@ -1,0 +1,18 @@
+[Unit]
+Description=Babycare Offline Wi-Fi Auto-AP Provisioning Watchdog
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/babycare/app
+Environment=PYTHONPATH=/opt/babycare/app
+ExecStart=/opt/babycare/venv/bin/python3 -m babycare.wifi_manager watchdog --interval 15
+RuntimeDirectory=babycare-wifi
+RuntimeDirectoryMode=0755
+Restart=always
+RestartSec=5
+User=root
+
+[Install]
+WantedBy=multi-user.target

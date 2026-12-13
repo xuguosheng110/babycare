@@ -1,0 +1,18 @@
+{
+  "capture_config": "/etc/babycare/capture-company-usb.json",
+  "state_dir": "/var/lib/babycare-agent",
+  "spool_parent": "/run/babycare-live",
+  "segment_seconds": 600,
+  "enable_absence": false,
+  "absence_seconds": 30,
+  "max_gap_s": 4,
+  "stale_seconds": 5,
+  "detector_timeout_s": 5,
+  "detector": {
+    "model_path": "/opt/babycare-models/yolo26m.bin",
+    "upstream_root": "/opt/babycare-models/rdk-model-zoo",
+    "source_manifest": "/opt/babycare-models/upstream-source.json",
+    "expected_model_sha256": "5c727aa1ba6adee75fd802d7d05845b77c987df9ec3b907b98a9d0dbffb56269",
+    "expected_manifest_sha256": "0895ed5b5fd0800f90d40737e09ecb30e81c1c6d248fb2ad4c4a919111421e6b"
+  }
+}

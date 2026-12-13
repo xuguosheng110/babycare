@@ -1,0 +1,36 @@
+{
+  "fixture": "synthetic_metadata_only",
+  "sqlite_version": "3.46.1",
+  "before_commit_kill": {
+    "boundary": "before",
+    "returncode": -9,
+    "wal_bytes_before_kill": 407912,
+    "elapsed_s": 0.30888381402473897,
+    "reopened": {
+      "rows": 1,
+      "summary_rows": 1,
+      "integrity": "ok",
+      "foreign_key_errors": 0
+    }
+  },
+  "after_commit_kill": {
+    "boundary": "after",
+    "returncode": -9,
+    "wal_bytes_before_kill": 688072,
+    "elapsed_s": 0.25112876802450046,
+    "reopened": {
+      "rows": 2002,
+      "summary_rows": 2002,
+      "integrity": "ok",
+      "foreign_key_errors": 0
+    }
+  },
+  "resume_rows": 2001,
+  "idempotent_final_rows": 2002,
+  "physical_power_loss_tested": false,
+  "production_process_interrupted": false,
+  "code_sha256": {
+    "babycare/index.py": "53ce8cf4c3d7b62a400b32ebc8bd40608ae630699bcede62ad802f581f974deb",
+    "experiments/index_recovery.py": "e6377deb59a2e71745a7a15763b862d1428838ecd48d1505eab853fe96192424"
+  }
+}

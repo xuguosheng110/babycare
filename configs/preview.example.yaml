@@ -1,0 +1,15 @@
+# Fill private values locally; do not commit real camera credentials.
+api:
+  listen: "192.168.1.100:1984"
+  username: babycare
+  password: REPLACE_WITH_RANDOM_PRIVATE_PASSWORD
+  local_auth: true
+rtsp:
+  listen: "127.0.0.1:8554"
+webrtc:
+  listen: ""
+streams:
+  ipc_sub: rtsp://CAMERA_USER:CAMERA_PASSWORD@CAMERA_HOST:554/stream2
+  usb_pixy: "exec:ffmpeg -nostdin -hide_banner -loglevel error -f v4l2 -input_format mjpeg -video_size 1280x720 -framerate 30 -i /dev/video0 -an -vf fps=10 -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -g 20 -rtsp_transport tcp -f rtsp {output}"
+log:
+  level: error

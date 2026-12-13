@@ -1,0 +1,18 @@
+# Example only. PENDING COORDINATOR DEPLOYMENT on O6N/X5; not yet verified on real hardware.
+# Replace YOUR_USER and paths with the actual per-node layout before installing.
+# Advisory only: claude_health.py never performs production actions.
+[Unit]
+Description=Babycare Claude Code operational summary (advisory only)
+After=network-online.target babycare-agent.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/YOUR_USER/babycare/current/deploy/claude_health.py --config /home/YOUR_USER/.config/babycare-claude/health-config.json
+TimeoutStartSec=150
+UMask=0077
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/YOUR_USER/.local/state/babycare-claude /home/YOUR_USER/.config/babycare-claude/client
+# Create these directories first; substitute /root for X5 system deployment.

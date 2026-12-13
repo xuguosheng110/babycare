@@ -1,0 +1,43 @@
+{
+  "upstream": {
+    "commit": "d1b24f65b7307e38e747fe39829e794c455a6a22",
+    "files": [
+      {
+        "path": "samples/vision/ultralytics_yolo26/runtime/python/yolo26_det.py",
+        "sha256": "038cb791a774ab3303a4dc12abdda70566bebdf2a2e6056f496efec61940e5d8"
+      },
+      {
+        "path": "utils/py_utils/preprocess.py",
+        "sha256": "63c2bd0c64fb7d7f397e00d8b631d0437aef8817759f46e5b4633db5b8eb06f4"
+      },
+      {
+        "path": "utils/py_utils/postprocess.py",
+        "sha256": "3f007c21e8b5b2b6e27d90f88e7150cf5f8129d31dbe7762b1321cb6b0688646"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+      }
+    ]
+  },
+  "models": [
+    {
+      "file": "yolo26s_detect_bayese_640x640_nv12.bin",
+      "url": "https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_x5/Ultralytics_YOLO_OE_1.2.8/yolo26s_detect_bayese_640x640_nv12.bin",
+      "sha256": "fb31906ed8968d6fc84c79d7b9951b5d83521022cb0853b78a3923f8ab29de02",
+      "bytes": 11408720
+    },
+    {
+      "file": "yolo26m_detect_bayese_640x640_nv12.bin",
+      "url": "https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_x5/Ultralytics_YOLO_OE_1.2.8/yolo26m_detect_bayese_640x640_nv12.bin",
+      "sha256": "5c727aa1ba6adee75fd802d7d05845b77c987df9ec3b907b98a9d0dbffb56269",
+      "bytes": 21697872
+    }
+  ],
+  "sample": {
+    "file": "bus.jpg",
+    "sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63"
+  },
+  "source_url": "https://github.com/D-Robotics/rdk_model_zoo",
+  "license_note": "Upstream code Apache-2.0; Ultralytics model terms apply separately. No weights or images redistributed."
+}

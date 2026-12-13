@@ -1,0 +1,57 @@
+{
+  "date": "2026-10-07",
+  "reports": [
+    {
+      "model": "yolo26s",
+      "backend": "x5_bpu_hbm_runtime",
+      "report_sha256": "99dc35a276b634cdc670a3364065d2499dd6f682538503da62d0325b7de42fa8",
+      "model_sha256": "fb31906ed8968d6fc84c79d7b9951b5d83521022cb0853b78a3923f8ab29de02",
+      "image_sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+      "upstream_commit": "d1b24f65b7307e38e747fe39829e794c455a6a22",
+      "iterations": 20,
+      "requested_fps": 5,
+      "experiment": "repeated_single_image_not_video_accuracy",
+      "forward_ms": {
+        "p50": 25.431482499698177,
+        "p95": 25.679127339390106
+      },
+      "pipeline_ms": {
+        "p50": 59.73657898721285,
+        "p95": 61.69892224424984
+      },
+      "over_period": 0,
+      "every_iteration_counts": true,
+      "class_counts": {
+        "person": 4,
+        "bus": 1
+      },
+      "event_quality_validated": false
+    },
+    {
+      "model": "yolo26m",
+      "backend": "x5_bpu_hbm_runtime",
+      "report_sha256": "194fe36e7a7d52bc4fa29a49eda0e77f103f6f06a6b4aa6912229fed9fb22bd6",
+      "model_sha256": "5c727aa1ba6adee75fd802d7d05845b77c987df9ec3b907b98a9d0dbffb56269",
+      "image_sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+      "upstream_commit": "d1b24f65b7307e38e747fe39829e794c455a6a22",
+      "iterations": 20,
+      "requested_fps": 5,
+      "experiment": "repeated_single_image_not_video_accuracy",
+      "forward_ms": {
+        "p50": 44.85598602332175,
+        "p95": 49.935009601176716
+      },
+      "pipeline_ms": {
+        "p50": 79.53008249751292,
+        "p95": 91.66253878502175
+      },
+      "over_period": 0,
+      "every_iteration_counts": true,
+      "class_counts": {
+        "person": 4,
+        "bus": 1
+      },
+      "event_quality_validated": false
+    }
+  ]
+}

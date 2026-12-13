@@ -1,0 +1,4 @@
+# EMEET PIXY (328f:00c0): on HID add, request oneshot that enables auto-tracking.
+# Do NOT run long work in udev — only TAG+systemd / SYSTEMD_WANTS.
+# Rollback: rm this file; udevadm control --reload-rules; systemctl disable --now babycare-pixy-tracking.service
+ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="328f", ATTRS{idProduct}=="00c0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="babycare-pixy-tracking.service"

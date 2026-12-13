@@ -1,0 +1,678 @@
+{
+  "date": "2026-10-16",
+  "code_sha256": "ad464683ac948a8079e6b3bef9a42e1d1ce3f7dff98f3ffb2aea7c7bb090799f",
+  "real_replay": {
+    "status": "observed",
+    "reason": "bounded_replay_stage_comparison",
+    "seconds_requested": 10,
+    "preencode": {
+      "status": "observed",
+      "stage": "replay_normalized_pcm_before_aac",
+      "sample_rate": 48000,
+      "timebase": "1/48000",
+      "frames": 469,
+      "total_samples": 479989,
+      "first_pts": 240,
+      "last_pts": 479483,
+      "timing": {
+        "gap_count_over_1ms": 74,
+        "overlap_count_over_1ms": 61,
+        "max_gap_s": 0.002958333333333333,
+        "max_overlap_s": 0.0029375
+      }
+    },
+    "processing_timeout_s": 45,
+    "source_hashing_outside_timeout": true,
+    "postmux": {
+      "status": "observed",
+      "segments": [
+        {
+          "status": "observed",
+          "reason": "bounded_packet_sample_comparison",
+          "seconds_requested": 10,
+          "root_cause_known": false,
+          "clock_mapping_valid": false,
+          "inference_enabled": false,
+          "recording_control_enabled": false,
+          "probe_exit": 0,
+          "error_bytes": 0,
+          "codec": "aac",
+          "sample_rate": 48000,
+          "timebase": "1/48000",
+          "packets": 469,
+          "decoded_frames": 469,
+          "decoded_samples": 480256,
+          "frame_pts_fields": {
+            "pkt_pts": 469
+          },
+          "packet_timing": {
+            "gap_count_over_1ms": 0,
+            "overlap_count_over_1ms": 0,
+            "max_gap_s": 0.0,
+            "max_overlap_s": 0.0
+          },
+          "decoded_timing": {
+            "gap_count_over_1ms": 74,
+            "overlap_count_over_1ms": 61,
+            "max_gap_s": 0.002958333333333333,
+            "max_overlap_s": 0.0029375
+          },
+          "alignment": {
+            "paired_frames": 469,
+            "unmatched_frames": 0,
+            "ambiguous_frames": 0,
+            "unmatched_packets": 0
+          },
+          "boundary_or_side_data_excluded": 2,
+          "interior": {
+            "pairs": 467,
+            "duration_mismatch_over_1ms": 135,
+            "corroborated_discontinuities": 135,
+            "max_duration_error_s": 0.002958333333333333
+          },
+          "location": "encoded_timeline",
+          "source_unchanged": true
+        }
+      ],
+      "segment_count": 1
+    },
+    "source_original_alsa_observed": false,
+    "root_cause_known": false,
+    "clock_mapping_valid": false,
+    "packet_frame_pairing": false,
+    "inference_enabled": false,
+    "recording_control_enabled": false,
+    "live_capture_modified": false,
+    "limitations": [
+      "Replay PCM is decoded and format-normalized archived audio, not original ALSA.",
+      "AAC priming/reframing and output trimming prevent nth-frame/packet pairing.",
+      "Stage summaries do not establish a hardware, capture, or mux root cause.",
+      "No explicit timestamp repair or sample padding is requested; format/timebase conversion and AAC priming remain transformations.",
+      "This does not validate real-time inference."
+    ],
+    "ffmpeg_exit": 0,
+    "metadata_bytes": 95056,
+    "ffmpeg_warning_lines": 0,
+    "ffmpeg_error_lines": 0,
+    "elapsed_s": 1.567115,
+    "source_unchanged": true,
+    "original_archived_clock": {
+      "status": "observed",
+      "reason": "bounded_packet_sample_comparison",
+      "seconds_requested": 10,
+      "root_cause_known": false,
+      "clock_mapping_valid": false,
+      "inference_enabled": false,
+      "recording_control_enabled": false,
+      "probe_exit": 0,
+      "error_bytes": 0,
+      "codec": "aac",
+      "sample_rate": 48000,
+      "timebase": "1/48000",
+      "packets": 469,
+      "decoded_frames": 469,
+      "decoded_samples": 480256,
+      "frame_pts_fields": {
+        "pkt_pts": 469
+      },
+      "packet_timing": {
+        "gap_count_over_1ms": 0,
+        "overlap_count_over_1ms": 0,
+        "max_gap_s": 0.0,
+        "max_overlap_s": 0.0
+      },
+      "decoded_timing": {
+        "gap_count_over_1ms": 74,
+        "overlap_count_over_1ms": 61,
+        "max_gap_s": 0.002958333333333333,
+        "max_overlap_s": 0.0029375
+      },
+      "alignment": {
+        "paired_frames": 469,
+        "unmatched_frames": 0,
+        "ambiguous_frames": 0,
+        "unmatched_packets": 0
+      },
+      "boundary_or_side_data_excluded": 2,
+      "interior": {
+        "pairs": 467,
+        "duration_mismatch_over_1ms": 135,
+        "corroborated_discontinuities": 135,
+        "max_duration_error_s": 0.002958333333333333
+      },
+      "location": "encoded_timeline",
+      "source_unchanged": true
+    },
+    "source_matches_parallel_probe": true
+  },
+  "synthetic_controls": {
+    "continuous": {
+      "status": "observed",
+      "reason": "bounded_replay_stage_comparison",
+      "seconds_requested": 2,
+      "preencode": {
+        "status": "observed",
+        "stage": "replay_normalized_pcm_before_aac",
+        "sample_rate": 48000,
+        "timebase": "1/48000",
+        "frames": 100,
+        "total_samples": 96000,
+        "first_pts": 0,
+        "last_pts": 95040,
+        "timing": {
+          "gap_count_over_1ms": 0,
+          "overlap_count_over_1ms": 0,
+          "max_gap_s": 0.0,
+          "max_overlap_s": 0.0
+        }
+      },
+      "processing_timeout_s": 20,
+      "source_hashing_outside_timeout": true,
+      "postmux": {
+        "status": "observed",
+        "segments": [
+          {
+            "status": "observed",
+            "reason": "bounded_packet_sample_comparison",
+            "seconds_requested": 2,
+            "root_cause_known": false,
+            "clock_mapping_valid": false,
+            "inference_enabled": false,
+            "recording_control_enabled": false,
+            "probe_exit": 0,
+            "error_bytes": 0,
+            "codec": "aac",
+            "sample_rate": 48000,
+            "timebase": "1/48000",
+            "packets": 94,
+            "decoded_frames": 94,
+            "decoded_samples": 96256,
+            "frame_pts_fields": {
+              "pkt_pts": 94
+            },
+            "packet_timing": {
+              "gap_count_over_1ms": 0,
+              "overlap_count_over_1ms": 0,
+              "max_gap_s": 0.0,
+              "max_overlap_s": 0.0
+            },
+            "decoded_timing": {
+              "gap_count_over_1ms": 0,
+              "overlap_count_over_1ms": 0,
+              "max_gap_s": 0.0,
+              "max_overlap_s": 0.0
+            },
+            "alignment": {
+              "paired_frames": 94,
+              "unmatched_frames": 0,
+              "ambiguous_frames": 0,
+              "unmatched_packets": 0
+            },
+            "boundary_or_side_data_excluded": 2,
+            "interior": {
+              "pairs": 92,
+              "duration_mismatch_over_1ms": 0,
+              "corroborated_discontinuities": 0,
+              "max_duration_error_s": 0.0
+            },
+            "location": "no_discontinuity_observed",
+            "source_unchanged": true
+          }
+        ],
+        "segment_count": 1
+      },
+      "source_original_alsa_observed": false,
+      "root_cause_known": false,
+      "clock_mapping_valid": false,
+      "packet_frame_pairing": false,
+      "inference_enabled": false,
+      "recording_control_enabled": false,
+      "live_capture_modified": false,
+      "limitations": [
+        "Replay PCM is decoded and format-normalized archived audio, not original ALSA.",
+        "AAC priming/reframing and output trimming prevent nth-frame/packet pairing.",
+        "Stage summaries do not establish a hardware, capture, or mux root cause.",
+        "No explicit timestamp repair or sample padding is requested; format/timebase conversion and AAC priming remain transformations.",
+        "This does not validate real-time inference."
+      ],
+      "ffmpeg_exit": 0,
+      "metadata_bytes": 20565,
+      "ffmpeg_warning_lines": 1,
+      "ffmpeg_error_lines": 0,
+      "elapsed_s": 0.814561,
+      "source_unchanged": true
+    },
+    "step_3ms": {
+      "status": "observed",
+      "reason": "bounded_replay_stage_comparison",
+      "seconds_requested": 2,
+      "preencode": {
+        "status": "observed",
+        "stage": "replay_normalized_pcm_before_aac",
+        "sample_rate": 48000,
+        "timebase": "1/48000",
+        "frames": 100,
+        "total_samples": 95856,
+        "first_pts": 0,
+        "last_pts": 95184,
+        "timing": {
+          "gap_count_over_1ms": 1,
+          "overlap_count_over_1ms": 0,
+          "max_gap_s": 0.003,
+          "max_overlap_s": 0.0
+        }
+      },
+      "processing_timeout_s": 20,
+      "source_hashing_outside_timeout": true,
+      "postmux": {
+        "status": "observed",
+        "segments": [
+          {
+            "status": "observed",
+            "reason": "bounded_packet_sample_comparison",
+            "seconds_requested": 2,
+            "root_cause_known": false,
+            "clock_mapping_valid": false,
+            "inference_enabled": false,
+            "recording_control_enabled": false,
+            "probe_exit": 0,
+            "error_bytes": 0,
+            "codec": "aac",
+            "sample_rate": 48000,
+            "timebase": "1/48000",
+            "packets": 94,
+            "decoded_frames": 94,
+            "decoded_samples": 96256,
+            "frame_pts_fields": {
+              "pkt_pts": 94
+            },
+            "packet_timing": {
+              "gap_count_over_1ms": 0,
+              "overlap_count_over_1ms": 0,
+              "max_gap_s": 0.0,
+              "max_overlap_s": 0.0
+            },
+            "decoded_timing": {
+              "gap_count_over_1ms": 1,
+              "overlap_count_over_1ms": 0,
+              "max_gap_s": 0.003,
+              "max_overlap_s": 0.0
+            },
+            "alignment": {
+              "paired_frames": 94,
+              "unmatched_frames": 0,
+              "ambiguous_frames": 0,
+              "unmatched_packets": 0
+            },
+            "boundary_or_side_data_excluded": 2,
+            "interior": {
+              "pairs": 92,
+              "duration_mismatch_over_1ms": 1,
+              "corroborated_discontinuities": 1,
+              "max_duration_error_s": 0.003
+            },
+            "location": "encoded_timeline",
+            "source_unchanged": true
+          }
+        ],
+        "segment_count": 1
+      },
+      "source_original_alsa_observed": false,
+      "root_cause_known": false,
+      "clock_mapping_valid": false,
+      "packet_frame_pairing": false,
+      "inference_enabled": false,
+      "recording_control_enabled": false,
+      "live_capture_modified": false,
+      "limitations": [
+        "Replay PCM is decoded and format-normalized archived audio, not original ALSA.",
+        "AAC priming/reframing and output trimming prevent nth-frame/packet pairing.",
+        "Stage summaries do not establish a hardware, capture, or mux root cause.",
+        "No explicit timestamp repair or sample padding is requested; format/timebase conversion and AAC priming remain transformations.",
+        "This does not validate real-time inference."
+      ],
+      "ffmpeg_exit": 0,
+      "metadata_bytes": 20621,
+      "ffmpeg_warning_lines": 1,
+      "ffmpeg_error_lines": 0,
+      "elapsed_s": 0.771649,
+      "source_unchanged": true
+    }
+  },
+  "independent_input": {
+    "mode": "finalized_segment_replay",
+    "seconds_requested": 10.0,
+    "visual_fps": 3,
+    "tracks": {
+      "audio": {
+        "status": "decoded",
+        "reason": "bounded_replay_input",
+        "exit_code": 0,
+        "error_bytes": 0,
+        "frames": 469,
+        "duration_units": 159996,
+        "timebase": "1/16000",
+        "first_pts_s": 0.005,
+        "last_end_pts_s": 10.005,
+        "gap_count_over_1ms": 71,
+        "overlap_count_over_1ms": 59,
+        "max_gap_s": 0.0029375,
+        "max_overlap_s": 0.0029375,
+        "audio_window_gate": {
+          "frames": 469,
+          "eligible_windows": 0,
+          "discontinuities": 130,
+          "discarded_pending_samples": 156997,
+          "pending_samples": 2999,
+          "max_abs_delta_samples": 47,
+          "window_samples": 15600,
+          "hop_samples": 7680,
+          "tolerance_samples": 16,
+          "inference_enabled": false,
+          "clock_mapping_valid": false
+        },
+        "timing_status": "discontinuous",
+        "elapsed_s": 0.691118
+      },
+      "visual": {
+        "status": "decoded",
+        "reason": "bounded_replay_input",
+        "exit_code": 0,
+        "error_bytes": 0,
+        "frames": 30,
+        "duration_units": 30,
+        "timebase": "1/3",
+        "first_pts_s": 0.0,
+        "last_end_pts_s": 10.0,
+        "gap_count_over_1ms": 0,
+        "overlap_count_over_1ms": 0,
+        "max_gap_s": 0.0,
+        "max_overlap_s": 0.0,
+        "timing_status": "resampled_grid_not_source_timing",
+        "elapsed_s": 2.437883
+      }
+    },
+    "source_unchanged": true,
+    "elapsed_s": 2.440208,
+    "clock_mapping_valid": false,
+    "inference_enabled": false,
+    "recording_control_enabled": false,
+    "semantic_quality_validated": false,
+    "code_sha256": "5cd72f5d2d7b92f6409d7f694194669ed5c9b8d08fce88f3c2d2f4f830ba0ddd",
+    "finalized_segments": 100
+  },
+  "original_alsa_observed": false,
+  "inference_enabled": false,
+  "physical_tracking_retested": true,
+  "valid_72h_accepted": false,
+  "usb_events": {
+    "schema_version": 1,
+    "collected_at_utc": "2026-10-16T11:13:08.565930+00:00",
+    "board_identity": "D-Robotics RDK X5 V1.0",
+    "camera_identity": "EMEET PIXY 328f:00c0",
+    "data_disk": {
+      "mounted": true,
+      "filesystem": "ext4",
+      "bound_storage_check_passed": true,
+      "format_or_deletion_performed": false
+    },
+    "service": {
+      "name": "babycare-agent",
+      "active": true,
+      "systemd_NRestarts": 0,
+      "exec_main_start_cst": "2026-10-10T12:27:58+08:00",
+      "restart_scope": "NRestarts counts systemd service restarts, not supervised FFmpeg exits"
+    },
+    "events": [
+      {
+        "disconnect_utc": "2026-10-16T08:06:50.213202+00:00",
+        "capture_exited_utc": "2026-10-16T08:06:51.708973+00:00",
+        "reconnecting_utc": "2026-10-16T08:06:56.912771+00:00",
+        "resumed_progress_utc": "2026-10-16T08:06:59.000290+00:00",
+        "usb_path": "1-1.1",
+        "re_enumeration_device_numbers": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "observed_errors": [
+          "uvcvideo Failed to resubmit video URB (-19)",
+          "cannot submit urb: error -19 no device",
+          "cannot set config #1: error -71",
+          "failed to get current value ch0 (-22)",
+          "usbhid probe failed error -71"
+        ],
+        "last_reenumeration_identity_utc": "2026-10-16T08:06:56.519224+00:00",
+        "disconnect_cst": "2026-10-16T16:06:50.213202+08:00",
+        "capture_exited_cst": "2026-10-16T16:06:51.708973+08:00",
+        "reconnecting_cst": "2026-10-16T16:06:56.912771+08:00",
+        "resumed_progress_cst": "2026-10-16T16:06:59.000290+08:00",
+        "exit_to_first_progress_s": 7.291317,
+        "usb_disconnect_to_first_progress_s": 8.787088
+      },
+      {
+        "disconnect_utc": "2026-10-16T09:31:42.069270+00:00",
+        "capture_exited_utc": "2026-10-16T09:31:43.118235+00:00",
+        "reconnecting_utc": "2026-10-16T09:31:48.775792+00:00",
+        "resumed_progress_utc": "2026-10-16T09:31:50.328061+00:00",
+        "usb_path": "1-1.1",
+        "re_enumeration_device_numbers": [
+          10
+        ],
+        "observed_errors": [
+          "uvcvideo Failed to resubmit video URB (-19)",
+          "cannot submit urb: error -19 no device"
+        ],
+        "last_reenumeration_identity_utc": "2026-10-16T09:31:43.199272+00:00",
+        "concurrent_disk_usb_reset": {
+          "utc": "2026-10-16T09:31:42.320004+00:00",
+          "usb_path": "2-1.3",
+          "sysfs_current_mapping": "/dev/sda",
+          "vendor_product": "0480:0906",
+          "manufacturer": "TOSHIBA",
+          "product": "EXTERNAL_USB"
+        },
+        "disconnect_cst": "2026-10-16T17:31:42.069270+08:00",
+        "capture_exited_cst": "2026-10-16T17:31:43.118235+08:00",
+        "reconnecting_cst": "2026-10-16T17:31:48.775792+08:00",
+        "resumed_progress_cst": "2026-10-16T17:31:50.328061+08:00",
+        "exit_to_first_progress_s": 7.209826,
+        "usb_disconnect_to_first_progress_s": 8.258791
+      }
+    ],
+    "sources": [
+      "kernel journal 2026-10-16 08:00:00-09:40:00 UTC",
+      "agent health.jsonl selected fields",
+      "current sysfs USB/block mapping",
+      "check_storage on existing capture config"
+    ],
+    "limits": [
+      "Observed USB disconnect/re-enumeration is temporally correlated with both child capture exits; physical trigger was not identified.",
+      "No FFmpeg stderr retained by current capture service; service journal had no entries in the event interval.",
+      "Exit/progress intervals are control-plane observations, not decoded media gap measurements.",
+      "No physical tracking check, content review, media upload, service restart, ALSA proc polling or recorder change performed."
+    ]
+  },
+  "usb_evening_events": {
+    "usb_disconnects": [
+      {
+        "utc": "2026-10-16T11:18:24.273946+00:00",
+        "event": "PIXY USB disconnect",
+        "cst": "2026-10-16T19:18:24.273946+08:00"
+      },
+      {
+        "utc": "2026-10-16T11:18:26.829205+00:00",
+        "event": "PIXY USB disconnect",
+        "cst": "2026-10-16T19:18:26.829205+08:00"
+      },
+      {
+        "utc": "2026-10-16T11:18:38.864646+00:00",
+        "event": "PIXY USB disconnect",
+        "cst": "2026-10-16T19:18:38.864646+08:00"
+      },
+      {
+        "utc": "2026-10-16T11:18:41.159237+00:00",
+        "event": "PIXY USB disconnect",
+        "cst": "2026-10-16T19:18:41.159237+08:00"
+      },
+      {
+        "utc": "2026-10-16T11:18:43.209246+00:00",
+        "event": "PIXY USB disconnect",
+        "cst": "2026-10-16T19:18:43.209246+08:00"
+      },
+      {
+        "utc": "2026-10-16T11:18:50.383289+00:00",
+        "event": "PIXY USB disconnect",
+        "cst": "2026-10-16T19:18:50.383289+08:00"
+      },
+      {
+        "utc": "2026-10-16T11:20:50.691839+00:00",
+        "event": "PIXY USB disconnect",
+        "cst": "2026-10-16T19:20:50.691839+08:00"
+      },
+      {
+        "utc": "2026-10-16T11:21:51.614360+00:00",
+        "event": "PIXY USB disconnect",
+        "cst": "2026-10-16T19:21:51.614360+08:00"
+      }
+    ],
+    "capture_health_transitions": [
+      {
+        "updated_at": "2026-10-16T11:18:24.992198+00:00",
+        "state": "degraded",
+        "code": "capture_exited",
+        "last_progress_at": "2026-10-16T11:18:24.914205+00:00",
+        "updated_at_cst": "2026-10-16T19:18:24.992198+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:18:30.092419+00:00",
+        "state": "connecting",
+        "code": null,
+        "last_progress_at": null,
+        "updated_at_cst": "2026-10-16T19:18:30.092419+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:18:31.627734+00:00",
+        "state": "capturing_unverified",
+        "code": null,
+        "last_progress_at": "2026-10-16T11:18:31.627628+00:00",
+        "updated_at_cst": "2026-10-16T19:18:31.627734+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:18:39.861741+00:00",
+        "state": "degraded",
+        "code": "capture_exited",
+        "last_progress_at": "2026-10-16T11:18:39.793419+00:00",
+        "updated_at_cst": "2026-10-16T19:18:39.861741+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:18:44.972919+00:00",
+        "state": "connecting",
+        "code": null,
+        "last_progress_at": null,
+        "updated_at_cst": "2026-10-16T19:18:44.972919+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:18:46.615848+00:00",
+        "state": "capturing_unverified",
+        "code": null,
+        "last_progress_at": "2026-10-16T11:18:46.615741+00:00",
+        "updated_at_cst": "2026-10-16T19:18:46.615848+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:18:51.378348+00:00",
+        "state": "degraded",
+        "code": "capture_exited",
+        "last_progress_at": "2026-10-16T11:18:51.311106+00:00",
+        "updated_at_cst": "2026-10-16T19:18:51.378348+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:18:56.513983+00:00",
+        "state": "connecting",
+        "code": null,
+        "last_progress_at": null,
+        "updated_at_cst": "2026-10-16T19:18:56.513983+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:18:58.088881+00:00",
+        "state": "capturing_unverified",
+        "code": null,
+        "last_progress_at": "2026-10-16T11:18:58.088770+00:00",
+        "updated_at_cst": "2026-10-16T19:18:58.088881+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:20:51.338138+00:00",
+        "state": "degraded",
+        "code": "capture_exited",
+        "last_progress_at": "2026-10-16T11:20:51.277111+00:00",
+        "updated_at_cst": "2026-10-16T19:20:51.338138+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:20:56.558869+00:00",
+        "state": "connecting",
+        "code": null,
+        "last_progress_at": null,
+        "updated_at_cst": "2026-10-16T19:20:56.558869+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:20:58.145890+00:00",
+        "state": "capturing_unverified",
+        "code": null,
+        "last_progress_at": "2026-10-16T11:20:58.145788+00:00",
+        "updated_at_cst": "2026-10-16T19:20:58.145890+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:21:52.689633+00:00",
+        "state": "degraded",
+        "code": "capture_exited",
+        "last_progress_at": "2026-10-16T11:21:52.563558+00:00",
+        "updated_at_cst": "2026-10-16T19:21:52.689633+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:21:57.901150+00:00",
+        "state": "connecting",
+        "code": null,
+        "last_progress_at": null,
+        "updated_at_cst": "2026-10-16T19:21:57.901150+08:00"
+      },
+      {
+        "updated_at": "2026-10-16T11:21:59.453342+00:00",
+        "state": "capturing_unverified",
+        "code": null,
+        "last_progress_at": "2026-10-16T11:21:59.453240+00:00",
+        "updated_at_cst": "2026-10-16T19:21:59.453342+08:00"
+      }
+    ],
+    "schema_version": 1,
+    "window_start_cst": "2026-10-16T19:15:00+08:00",
+    "window_end_cst": "2026-10-16T19:24:44+08:00",
+    "usb_disconnect_count": 8,
+    "capture_exited_count": 5,
+    "last_progress_observed_utc": "2026-10-16T11:24:34.596020+00:00",
+    "last_progress_observed_cst": "2026-10-16T19:24:34.596020+08:00",
+    "systemd_NRestarts_observed": 0,
+    "tracking_reenable": {
+      "reported_by": "root agent",
+      "at_cst": "2026-10-16T19:24:44+08:00",
+      "command_scope": "previously verified track mode only",
+      "exit_code": 0,
+      "physical_follow_confirmed": true,
+      "basis": "User explicitly replied 已经恢复跟随 after slow lateral movement request"
+    },
+    "limits": [
+      "USB disconnects and child capture exits are separate event counts.",
+      "systemd NRestarts=0 does not mean no child FFmpeg exits.",
+      "Physical trigger not identified; user touching camera does not establish causation.",
+      "Progress recovery does not establish decoded coverage or physical follow."
+    ]
+  },
+  "tracking_confirmation": {
+    "date": "2026-10-16",
+    "action_at_utc": "2026-10-16T11:24:44.761721+00:00",
+    "user_reply": "已经恢复跟随",
+    "basis": "user physical movement confirmation after one re-enable command",
+    "reconnect_auto_restore_validated": false,
+    "infant_lock_validated": false
+  }
+}

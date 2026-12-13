@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "templates": 3,
+  "reviewed": 0,
+  "scored_seconds": 0.0,
+  "source_bytes_verified": true,
+  "models_run": 0,
+  "event_quality_validated": false,
+  "code_sha256": {
+    "prepare_annotations.py": "ae2093dd03573024998afe0ea1787218a80d96eb6f2a5322c5cc520d0c4c11c9",
+    "annotations.py": "b739bc65125df61a8dddf876e69361f913d9dbbf944c70d4c04a756703ed7260"
+  }
+}

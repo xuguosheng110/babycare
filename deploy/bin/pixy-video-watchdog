@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Restart babycare-go2rtc when PIXY re-enumerated (go2rtc holds a deleted /dev/video fd)
+# or frame grab fails N checks in a row; then re-enable PIXY tracking. Rate-limited.
+# Usage: pixy-video-watchdog [--dry-run] [--reason udev]
+set -uo pipefail
+DRY=0; REASON=timer
+while [[ $# -gt 0 ]]; do case "$1" in --dry-run) DRY=1;; --reason) REASON="$2"; shift;; esac; shift; done
+STATE=/run/babycare-watchdog; mkdir -p "$STATE"
+MIN_GAP_S=${WATCHDOG_MIN_GAP_S:-120}; FAIL_N=${WATCHDOG_FAIL_N:-3}
+URL='http://127.0.0.1:1984/api/frame.jpeg?src=pixy'
+log(){ logger -t babycare-watchdog "$*"; echo "$*"; }
+lsusb -d 328f:00c0 >/dev/null 2>&1 || { log "PIXY not on USB; skip"; exit 0; }
+[[ $REASON == udev ]] && sleep 5
+pid=$(systemctl show -p MainPID --value babycare-go2rtc)
+deleted=0
+if [[ -n "$pid" && "$pid" != 0 ]] && ls -l /proc/$pid/fd 2>/dev/null | grep -q '/dev/video.*(deleted)'; then deleted=1; fi
+code=$(curl -s -m 8 -o /dev/null -w '%{http_code}' "$URL" || true)
+fails=$(cat $STATE/fails 2>/dev/null || echo 0)
+if [[ $code == 200 ]]; then fails=0; else fails=$((fails+1)); fi
+[[ $DRY == 1 ]] || echo $fails > $STATE/fails
+need=0; why=""
+(( deleted )) && { need=1; why="deleted-fd/$REASON"; }
+(( fails >= FAIL_N )) && { need=1; why="$why frame-fail x$fails (http $code)"; }
+(( need )) || { [[ $DRY == 1 ]] && echo "ok: deleted=$deleted http=$code fails=$fails"; exit 0; }
+last=$(cat $STATE/last 2>/dev/null || echo 0); now=$(date +%s)
+if (( now - last < MIN_GAP_S )); then log "need restart ($why) but rate-limited"; exit 0; fi
+if [[ $DRY == 1 ]]; then log "DRY-RUN would restart babycare-go2rtc ($why)"; exit 0; fi
+echo $now > $STATE/last
+log "restarting babycare-go2rtc: $why"
+systemctl restart babycare-go2rtc; sleep 8
+code=$(curl -s -m 8 -o /dev/null -w '%{http_code}' "$URL" || true)
+log "after restart frame http=$code"
+[[ $code == 200 ]] && echo 0 > $STATE/fails
+systemctl start babycare-pixy-tracking || log "pixy-tracking start failed"

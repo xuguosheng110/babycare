@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "feishu_webhook": "",
+  "feishu_secret": "",
+  "lan_portal_url": "http://192.168.1.100:8088",
+  "poll_s": 2.0,
+  "cry_cooldown_s": 60.0,
+  "fault_cooldown_s": 300.0,
+  "heartbeat_stall_s": 45.0,
+  "min_free_gib": 50.0,
+  "note": "Copy to /etc/babycare/alerts.json (chmod 0600). Local 8088 SSE alerts always work even when feishu_webhook is empty or internet is offline."
+}

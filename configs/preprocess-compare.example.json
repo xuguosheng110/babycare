@@ -1,0 +1,9 @@
+{
+  "capture_config": "/etc/babycare/capture.json",
+  "source": "/media/DATA/babycare/validation/local-clip.mp4",
+  "output_dir": "/media/DATA/babycare/validation/preprocess-new-run",
+  "bpu_reports": "/media/DATA/babycare/validation/replay-run",
+  "models_dir": "/media/DATA/babycare/validation/cpu-models",
+  "host": "YOUR_X5_SSH_ALIAS",
+  "remote_root": "/opt/babycare-validation/accelerators-20261007"
+}

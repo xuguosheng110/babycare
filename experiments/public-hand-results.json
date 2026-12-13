@@ -1,0 +1,403 @@
+{
+  "task": {
+    "mediapipe": "1.1.0",
+    "numpy": "2.4.6",
+    "controls": [
+      {
+        "control": "public_original",
+        "elapsed_s": 0.123366,
+        "hand_count": 2,
+        "geometry_reasons": [
+          "geometry_available_unverified",
+          "geometry_available_unverified"
+        ],
+        "geometry_usable_count": 2,
+        "subject_verified": false,
+        "hand_mouth_contact": "unknown",
+        "finger_sucking": "unknown"
+      },
+      {
+        "control": "public_mirrored",
+        "elapsed_s": 0.082168,
+        "hand_count": 2,
+        "geometry_reasons": [
+          "geometry_available_unverified",
+          "geometry_available_unverified"
+        ],
+        "geometry_usable_count": 2,
+        "subject_verified": false,
+        "hand_mouth_contact": "unknown",
+        "finger_sucking": "unknown"
+      },
+      {
+        "control": "blank",
+        "elapsed_s": 0.030828,
+        "hand_count": 0,
+        "geometry_reasons": [
+          "no_hand"
+        ],
+        "geometry_usable_count": 0,
+        "subject_verified": false,
+        "hand_mouth_contact": "unknown",
+        "finger_sucking": "unknown"
+      }
+    ],
+    "blank_tensor_sha256": "8df6d450b5a7cb358b9e8373af9fd9304e5912389c644f6c4bc66068380e88a3",
+    "blank_shape": [
+      960,
+      640,
+      3
+    ],
+    "temporal_api_controls": [
+      {
+        "nominal_fps": 3,
+        "input_kind": "repeated_public_still",
+        "records": [
+          {
+            "timestamp_ms": 0,
+            "hand_count": 2,
+            "geometry_reasons": [
+              "geometry_available_unverified",
+              "geometry_available_unverified"
+            ],
+            "geometry_usable_count": 2,
+            "subject_verified": false,
+            "hand_mouth_contact": "unknown",
+            "finger_sucking": "unknown"
+          },
+          {
+            "timestamp_ms": 333,
+            "hand_count": 2,
+            "geometry_reasons": [
+              "geometry_available_unverified",
+              "geometry_available_unverified"
+            ],
+            "geometry_usable_count": 2,
+            "subject_verified": false,
+            "hand_mouth_contact": "unknown",
+            "finger_sucking": "unknown"
+          },
+          {
+            "timestamp_ms": 667,
+            "hand_count": 2,
+            "geometry_reasons": [
+              "geometry_available_unverified",
+              "geometry_available_unverified"
+            ],
+            "geometry_usable_count": 2,
+            "subject_verified": false,
+            "hand_mouth_contact": "unknown",
+            "finger_sucking": "unknown"
+          }
+        ]
+      },
+      {
+        "nominal_fps": 5,
+        "input_kind": "repeated_public_still",
+        "records": [
+          {
+            "timestamp_ms": 0,
+            "hand_count": 2,
+            "geometry_reasons": [
+              "geometry_available_unverified",
+              "geometry_available_unverified"
+            ],
+            "geometry_usable_count": 2,
+            "subject_verified": false,
+            "hand_mouth_contact": "unknown",
+            "finger_sucking": "unknown"
+          },
+          {
+            "timestamp_ms": 200,
+            "hand_count": 2,
+            "geometry_reasons": [
+              "geometry_available_unverified",
+              "geometry_available_unverified"
+            ],
+            "geometry_usable_count": 2,
+            "subject_verified": false,
+            "hand_mouth_contact": "unknown",
+            "finger_sucking": "unknown"
+          },
+          {
+            "timestamp_ms": 400,
+            "hand_count": 2,
+            "geometry_reasons": [
+              "geometry_available_unverified",
+              "geometry_available_unverified"
+            ],
+            "geometry_usable_count": 2,
+            "subject_verified": false,
+            "hand_mouth_contact": "unknown",
+            "finger_sucking": "unknown"
+          },
+          {
+            "timestamp_ms": 600,
+            "hand_count": 2,
+            "geometry_reasons": [
+              "geometry_available_unverified",
+              "geometry_available_unverified"
+            ],
+            "geometry_usable_count": 2,
+            "subject_verified": false,
+            "hand_mouth_contact": "unknown",
+            "finger_sucking": "unknown"
+          },
+          {
+            "timestamp_ms": 800,
+            "hand_count": 2,
+            "geometry_reasons": [
+              "geometry_available_unverified",
+              "geometry_available_unverified"
+            ],
+            "geometry_usable_count": 2,
+            "subject_verified": false,
+            "hand_mouth_contact": "unknown",
+            "finger_sucking": "unknown"
+          }
+        ]
+      }
+    ],
+    "control_expectations_passed": true,
+    "actual_movement_validated": false,
+    "infant_quality_validated": false,
+    "live_throughput_validated": false,
+    "mode": "task",
+    "assets": [
+      {
+        "file": "hand_landmarker.task",
+        "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+        "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+        "bytes": 7819105,
+        "license_note": "Official MediaPipe tutorial/model asset, research verification only; product redistribution rights not yet reviewed; no binary redistribution"
+      },
+      {
+        "file": "woman_hands.jpg",
+        "url": "https://storage.googleapis.com/mediapipe-tasks/hand_landmarker/woman_hands.jpg",
+        "sha256": "70cbeb38e198c9862202e0979c21a99b40ca980d3e7b250176c85b1636a40f12",
+        "bytes": 67719,
+        "license_note": "Official MediaPipe tutorial/model asset, research verification only; product redistribution rights not yet reviewed; no binary redistribution"
+      }
+    ],
+    "backend": "cpu",
+    "accelerator_validated": false,
+    "production_enabled": false,
+    "household_media_read": false,
+    "code_sha256": {
+      "hand_probe.py": "e50f9ed1768fda5815b47ec055bc59d956e42c80cd40d10c9da1566f90328dbf",
+      "hand_quality.py": "d4b2cdfad1ca7469ce35bd3bd0d1247b564b8b6c95b246c570ea02842a74bbe8"
+    }
+  },
+  "subnets": {
+    "submodels": [
+      {
+        "file": "hand_detector.tflite",
+        "sha256": "945f713bc23570bd4ed60f848c401dc8eaf95713183d43ba14cf12e467d27a7d",
+        "bytes": 2339878,
+        "operators": {
+          "DEQUANTIZE": 133,
+          "CONV_2D": 35,
+          "PRELU": 31,
+          "DEPTHWISE_CONV_2D": 28,
+          "ADD": 30,
+          "MAX_POOL_2D": 4,
+          "PAD": 3,
+          "RESIZE_BILINEAR": 2,
+          "RESHAPE": 4,
+          "CONCATENATION": 2
+        },
+        "inputs": [
+          {
+            "name": "input_1",
+            "shape": [
+              1,
+              192,
+              192,
+              3
+            ],
+            "dtype": "float32",
+            "quantization": [
+              0.0,
+              0
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Identity",
+            "shape": [
+              1,
+              2016,
+              18
+            ],
+            "dtype": "float32",
+            "quantization": [
+              0.0,
+              0
+            ]
+          },
+          {
+            "name": "Identity_1",
+            "shape": [
+              1,
+              2016,
+              1
+            ],
+            "dtype": "float32",
+            "quantization": [
+              0.0,
+              0
+            ]
+          }
+        ],
+        "outputs_finite": [
+          true,
+          true
+        ],
+        "synthetic_cpu_invoke_passed": true
+      },
+      {
+        "file": "hand_landmarks_detector.tflite",
+        "sha256": "6acda74af3fbf40e68265c20c7394b2bad81a16a481dcd79ad7a081887c3d6b9",
+        "bytes": 5478949,
+        "operators": {
+          "DEQUANTIZE": 102,
+          "CONV_2D": 31,
+          "DEPTHWISE_CONV_2D": 16,
+          "ADD": 9,
+          "MEAN": 1,
+          "FULLY_CONNECTED": 4,
+          "LOGISTIC": 2
+        },
+        "inputs": [
+          {
+            "name": "input_1",
+            "shape": [
+              1,
+              224,
+              224,
+              3
+            ],
+            "dtype": "float32",
+            "quantization": [
+              0.0,
+              0
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Identity",
+            "shape": [
+              1,
+              63
+            ],
+            "dtype": "float32",
+            "quantization": [
+              0.0,
+              0
+            ]
+          },
+          {
+            "name": "Identity_1",
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float32",
+            "quantization": [
+              0.0,
+              0
+            ]
+          },
+          {
+            "name": "Identity_2",
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float32",
+            "quantization": [
+              0.0,
+              0
+            ]
+          },
+          {
+            "name": "Identity_3",
+            "shape": [
+              1,
+              63
+            ],
+            "dtype": "float32",
+            "quantization": [
+              0.0,
+              0
+            ]
+          }
+        ],
+        "outputs_finite": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "synthetic_cpu_invoke_passed": true
+      }
+    ],
+    "numpy": "1.26.4",
+    "tflite_runtime": "2.14.0",
+    "input_kind": "synthetic_zero_tensors",
+    "task_graph_parity_validated": false,
+    "mode": "subnets",
+    "assets": [
+      {
+        "file": "hand_landmarker.task",
+        "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+        "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+        "bytes": 7819105,
+        "license_note": "Official MediaPipe tutorial/model asset, research verification only; product redistribution rights not yet reviewed; no binary redistribution"
+      },
+      {
+        "file": "woman_hands.jpg",
+        "url": "https://storage.googleapis.com/mediapipe-tasks/hand_landmarker/woman_hands.jpg",
+        "sha256": "70cbeb38e198c9862202e0979c21a99b40ca980d3e7b250176c85b1636a40f12",
+        "bytes": 67719,
+        "license_note": "Official MediaPipe tutorial/model asset, research verification only; product redistribution rights not yet reviewed; no binary redistribution"
+      }
+    ],
+    "backend": "cpu",
+    "accelerator_validated": false,
+    "production_enabled": false,
+    "household_media_read": false,
+    "code_sha256": {
+      "hand_probe.py": "e50f9ed1768fda5815b47ec055bc59d956e42c80cd40d10c9da1566f90328dbf",
+      "hand_quality.py": "d4b2cdfad1ca7469ce35bd3bd0d1247b564b8b6c95b246c570ea02842a74bbe8"
+    }
+  },
+  "x5_installed_roi_attempt": {
+    "backend": "x5_bpu_pyeasy_dnn",
+    "model_sha256": "768873724ca96a1b1d1cdca4c44edb0582bc36e7e5d201ea15721bdcec8d8a9c",
+    "input_kind": "synthetic_gray_nv12",
+    "input_sha256": "8c8362c09e7c37cf08d4d8d2b5b308f9d187a07803516cf2331e15661653ebdb",
+    "input_shape_metadata": [
+      1,
+      3,
+      128,
+      128
+    ],
+    "input_tensor_type": "NV12_SEPARATE",
+    "model_equivalent_to_mediapipe": false,
+    "semantic_quality_validated": false,
+    "production_enabled": false,
+    "runs": [],
+    "code_sha256": "535af819c8d7adff9fd068fc5f500c05ed1ba18dead8395b9a23b80728ff19dc",
+    "invocation_passed": false,
+    "error": "SystemError: <method 'forward' of 'dnnpy.Model' objects> returned a result with an exception set",
+    "runtime_diagnostic": "hbDNNInfer not support resizer model, please use hbDNNRoiInfer",
+    "version_warning": {
+      "hbrt_runtime": "3.15.55.0",
+      "model_build": "3.15.47.0"
+    },
+    "package_version": "2.4.1-jammy.20241225.040439"
+  }
+}

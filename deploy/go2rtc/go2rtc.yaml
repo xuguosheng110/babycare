@@ -1,0 +1,28 @@
+# babycare go2rtc config (v1 W1). Single owner of the PIXY video device.
+# All listeners are loopback-only; LAN preview is a later, explicit decision.
+log:
+  level: info
+api:
+  listen: "127.0.0.1:1984"
+  origin: ""
+rtsp:
+  listen: "127.0.0.1:8554"
+webrtc:
+  listen: ""          # disabled
+srtp:
+  listen: ""
+rtmp:
+  listen: ""
+streams:
+  # Native V4L2, MJPEG passthrough (no decode): detector frames + preview.
+  # @PIXY_VIDEO@ is replaced with the stable /dev/v4l/by-id/usb-EMEET_EMEET_PIXY_<serial>-video-index0
+  # path by install.sh / clap scripts (deploy/pixy-device.sh render). Never hardcode
+  # /dev/videoN: it changes when the camera re-enumerates.
+  pixy: v4l2:device?video=@PIXY_VIDEO@&input_format=mjpeg&video_size=1280x720&framerate=30
+  # Recording stream: 720p15 H.264 (GOP 2 s), transcoded on demand from the
+  # single source above. The transcoder reads go2rtc's own HTTP MJPEG output
+  # (never the V4L2 device). Measured on X5: an RTSP MJPEG consumer costs go2rtc
+  # ~100% of a core (RFC 2435 repacketisation), HTTP MJPEG ~3%.
+  # exec: instead of the ffmpeg: source because go2rtc 1.9.14 rejects
+  # Ubuntu 22.04's ffmpeg 4.4.2 ("unsupported version") for ffmpeg: sources.
+  pixy_h264: "exec:ffmpeg -nostdin -hide_banner -loglevel error -use_wallclock_as_timestamps 1 -f mjpeg -i http://127.0.0.1:1984/api/stream.mjpeg?src=pixy -an -vf fps=15 -c:v libx264 -preset ultrafast -tune zerolatency -crf 26 -g 30 -bf 0 -pix_fmt yuv420p -threads 2 -rtsp_transport tcp -f rtsp {output}"
