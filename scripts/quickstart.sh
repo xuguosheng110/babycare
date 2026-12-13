@@ -25,7 +25,7 @@ Usage:
   sudo bash scripts/quickstart.sh [options]
 
 Options:
-  --enable-all     安装核心依赖、模型与全部守护服务（8088 主站 / 8090 面板 / 24h底片 / 视觉音频）
+  --enable-all     安装核心依赖、模型与全部守护服务（8088 主站 / 8090 面板 / 事件无损+定时抓拍 / 视觉音频）
   --with-wifi-ap   安装无网自动热点配网守护（babycare-wifi-ap）与网页/触控屏配网权限
   --with-lcd35f    安装可选微雪 3.5寸 SPI 触控屏第三方驱动库与床头看板
   --wifi-only      仅安装/更新无网自动热点配网组件（不重装核心依赖）
@@ -135,7 +135,13 @@ echo "  Babycare 安装完成！接下来建议执行："
 echo "    1. 查看系统体检报告 : babycare-doctor"
 echo "    2. 配置摄像头 RTSP  : sudo nano $ETC/go2rtc.yaml"
 echo "    3. 局域网打开主站   : http://<板卡IP>:8088/"
-echo "    4. 离线/换环境配网  : http://<板卡IP>:8088/wifi"
+echo "    4. 查看离线配网指引 : babycare-wifi guide"
+echo "------------------------------------------------------------"
+echo "  【无网 / 换新环境（月子中心/新家）自动配网速记】"
+echo "    • 自动机制 : 无网线且无可用 Wi-Fi 持续 90 秒自动开启热点（已联网时静默待命）"
+echo "    • 热点名称 : Babycare-Setup-<板卡wlan0 MAC后4位>（默认密码: babycare88）"
+echo "    • 配网网址 : 手机连上热点后打开 http://10.42.0.1:8088/wifi"
+echo "    • 改热点密 : sudo nano $ETC/wifi-ap.json && sudo systemctl restart babycare-wifi-ap"
 echo "============================================================"
 if [[ $DRY -eq 0 && -x /usr/local/bin/babycare-doctor ]]; then
   /usr/local/bin/babycare-doctor || true

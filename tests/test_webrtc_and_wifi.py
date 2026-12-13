@@ -163,8 +163,23 @@ class WebRtcAndWifiTests(unittest.TestCase):
             rep = doctor.run_doctor(data_root=d, etc_dir=d, run_dir=d, go2rtc_api='http://127.0.0.1:1/none')
             self.assertIn('checks', rep)
             self.assertIn('urls', rep)
+            self.assertIn('offline_ap', rep)
             txt = doctor.format_report(rep)
             self.assertIn('Babycare Edge Doctor', txt)
+            self.assertIn('babycare88', txt)
+            self.assertIn('http://10.42.0.1:8088/wifi', txt)
+            guide = wifi_manager.format_wifi_guide(
+                cfg={'enabled': True, 'iface': 'wlan0', 'ap_conn_name': 'babycare-ap',
+                     'ap_ssid': 'Babycare-Setup-DEMO', 'ap_password': 'babycare88',
+                     'ap_ip': '10.42.0.1', 'offline_trigger_s': 90.0, 'portal_port': 8088},
+                st={'ap_active': False, 'online': True, 'mode': 'wifi', 'ssid': 'Home',
+                    'ip': '192.168.1.10', 'ap_ssid': 'Babycare-Setup-DEMO',
+                    'ap_password': 'babycare88', 'ap_ip': '10.42.0.1'},
+            )
+            self.assertIn('Babycare-Setup-DEMO', guide)
+            self.assertIn('babycare88', guide)
+            self.assertIn('http://10.42.0.1:8088/wifi', guide)
+            self.assertIn('90 秒', guide)
 
     def test_wifi_unix_rpc_roundtrip(self):
         import socket as _sock

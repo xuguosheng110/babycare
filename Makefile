@@ -2,7 +2,7 @@
 .DEFAULT_GOAL := help
 PYTHON ?= python3
 
-.PHONY: help test install install-all install-lcd install-wifi-ap doctor wifi-status wifi-ap lcd-status clean
+.PHONY: help test install install-all install-lcd install-wifi-ap doctor wifi-guide wifi-status wifi-ap lcd-status clean
 
 help: ## 显示所有常用命令说明
 	@echo "Babycare 常用命令："
@@ -26,7 +26,10 @@ install-wifi-ap: ## 仅启用无网自动热点配网守护与免密权限
 doctor: ## 一键运行系统健康体检（BPU/磁盘/RTSP/YAMNet/服务/局域网入口）
 	$(PYTHON) -m babycare doctor
 
-wifi-status: ## 查看板卡 Wi-Fi 与离线热点配网状态
+wifi-guide: ## 打印离线配网热点名称、密码、触发规则与换环境操作指引
+	$(PYTHON) -m babycare wifi guide
+
+wifi-status: ## 查看板卡 Wi-Fi 与离线热点 JSON 状态
 	$(PYTHON) -m babycare wifi status
 
 wifi-ap: ## 手动开启离线配网热点（Babycare-Setup-XXXX）

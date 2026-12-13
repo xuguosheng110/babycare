@@ -191,6 +191,7 @@ html,body{margin:0;padding:0;width:480px;height:320px;overflow:hidden;background
       <button class="exit-btn" onclick="window.close()">桌面</button>
     </div>
   </div>
+  <div id="apBanner" onclick="openWifiModal()" style="display:none;background:#b45309;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;text-align:center;cursor:pointer;flex-shrink:0"></div>
 
   <div class="body">
     <!-- Page 1: Overview -->
@@ -472,8 +473,21 @@ async function loadSystem(){
     document.getElementById('cNet').textContent=net.rx_mbps!=null?`↓${net.rx_mbps}M`:'-';
     document.getElementById('cWifi').textContent=net.wifi?`Wi-Fi ${net.wifi.rssi_dbm}dBm`:'-';
     document.getElementById('cDisk').textContent=bk?bk.data_human:'-';
-    document.getElementById('cDiskS').textContent=bk?`底片${bk.continuous_count}段·余${dd?dd.free_gib:'-'}G`:'-';
+    document.getElementById('cDiskS').textContent=bk?`录像${bk.clips_count}·抓拍${bk.snapshots_count}·余${dd?dd.free_gib:'-'}G`:'-';
     document.getElementById('cSvc').textContent=`🟢 ${actCnt}/${svcs.length} 服务在线 · http://${ip}:8088`;
+  }catch(e){}
+  try{
+    const w=await (await fetch('/api/wifi/status')).json();
+    const b=document.getElementById('apBanner');
+    if(w.ap_active){
+      b.style.display='block';
+      b.textContent=`📡 离线热点已开：${w.ap_ssid} · 密码 ${w.ap_password} · ${w.ap_ip}:8088/wifi（点此配网）`;
+    }else if(!w.online){
+      b.style.display='block';
+      b.textContent=`⚠️ 未联网（90秒自动开热点 ${w.ap_ssid} · 密码 ${w.ap_password}）点此配网`;
+    }else{
+      b.style.display='none';
+    }
   }catch(e){}
 }
 async function loadCandidates(){

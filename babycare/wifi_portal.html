@@ -72,6 +72,13 @@ input:focus{border-color:var(--teal);background:#fff}
       <button class="btn warn" style="flex:1" onclick="toggleAp(true)">📡 手动开启离线热点</button>
       <button class="btn" style="flex:1" onclick="toggleAp(false)">🔄 关闭热点重连 Wi-Fi</button>
     </div>
+    <div style="margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--soft);border:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--ink)">
+      <div style="font-weight:800;margin-bottom:4px">📖 还没连上网 / 搬到月子中心或新家时怎么进本页面？</div>
+      <div><b>1. 自动开启机制</b>：后台守护 <code>babycare-wifi-ap</code> 始终运行。已联网时热点<b>静默待命</b>（不干扰家用 Wi-Fi）；一旦同时无网线且无可用 Wi-Fi 持续 <b id="apTrig">90 秒</b>，板卡会<b>自动拉起</b>上方 WPA2 热点。</div>
+      <div><b>2. 无屏手机直连 3 步</b>：① 通电等约 90 秒，手机 Wi-Fi 连 <code id="apSsidTip">Babycare-Setup-XXXX</code>（密码 <code id="apPassTip">babycare88</code>）→ ② 浏览器输入固定地址 <code id="apUrlTip">http://10.42.0.1:8088/wifi</code>（无公网/无路由器也能进；看护主站为 <code id="apHomeTip">http://10.42.0.1:8088/</code>）→ ③ 选新 Wi-Fi 输密码（输错自动退回热点，永不失联）。</div>
+      <div><b>3. 带 3.5 寸触控屏</b>：断网开热点时屏幕顶部会自动亮出热点名与密码，也可直接在屏上点「⚙️ 配置/硬件 → 📶 Wi-Fi配网」用屏幕软键盘连新 Wi-Fi，无需切手机热点。</div>
+      <div><b>4. 修改密码/超时或命令行查看</b>：终端执行 <code>babycare-wifi guide</code> 或 <code>babycare-doctor</code> 随时查看；改密码/热点名请编辑 <code>/etc/babycare/wifi-ap.json</code> 后执行 <code>sudo systemctl restart babycare-wifi-ap</code>。</div>
+    </div>
   </section>
 
   <section class="card">
@@ -111,6 +118,12 @@ async function loadStatus(){
     document.getElementById('curIp').textContent=s.ip||s.ap_ip||'-';
     document.getElementById('apSsid').textContent=s.ap_ssid||'-';
     document.getElementById('apPass').textContent=s.ap_password||'-';
+    document.getElementById('apSsidTip').textContent=s.ap_ssid||'Babycare-Setup-XXXX';
+    document.getElementById('apPassTip').textContent=s.ap_password||'babycare88';
+    const apIp=s.ap_ip||'10.42.0.1';
+    document.getElementById('apUrlTip').textContent=`http://${apIp}:8088/wifi`;
+    document.getElementById('apHomeTip').textContent=`http://${apIp}:8088/`;
+    if(s.offline_trigger_s!=null)document.getElementById('apTrig').textContent=Math.round(s.offline_trigger_s)+' 秒';
   }catch(e){}
 }
 async function scanWifi(){

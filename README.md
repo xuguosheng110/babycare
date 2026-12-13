@@ -107,14 +107,57 @@ babycare-doctor
 
 ## 无网自动配网（零串口 / 换环境即插即用）
 
-当你把设备带到**月子中心、亲戚家或新路由器环境**，无需接串口或电脑：
-1. **自动拉起热点**：开机或断网持续 **90 秒** 且无有线网时，板卡自动开启局域网 WPA2 热点 `Babycare-Setup-XXXX`（默认密码 `babycare88`，可在 `/etc/babycare/wifi-ap.json` 修改）。
-2. **手机直连即可配网 + 离线看护**：
-   - 手机连接热点 `Babycare-Setup-XXXX`；
-   - 打开 `http://10.42.0.1:8088/wifi` 扫描并选择新 Wi-Fi 输入密码；
-   - 即使现场完全没路由器，打开 `http://10.42.0.1:8088/` 也能直接离线看护与打点；
-   - **断联保护**：若输错 Wi-Fi 密码导致连接失败，系统自动回退热点模式，永不失联。
-3. **3.5 寸触控屏直接配网**：在屏上点击 `⚙️ 配置/硬件 → 📶 Wi-Fi配网`，支持直接扫描周边 Wi-Fi 并用屏幕自带触控键盘输入密码连接，或一键手动开关离线热点。
+> **核心疑问：还没连上网、进不去网页时，怎么知道热点名和密码？怎么操作？**
+
+- **自动触发状态**：安装 `--with-wifi-ap` 后，守护服务 `babycare-wifi-ap` 开机常驻。**已联网时热点静默待命**（不干扰家庭 Wi-Fi）；一旦同时无有线网且无可用 Wi-Fi 持续 **90 秒**，板卡**自动拉起**本地 WPA2 热点。
+- **默认统一凭据（随时可用命令行 `babycare-doctor` 或 `babycare-wifi guide` 查到）**：
+  - **热点名称（SSID）**：`Babycare-Setup-<板卡 wlan0 MAC 后 4 位>`（如 `Babycare-Setup-7944`，手机 Wi-Fi 列表直接搜 `Babycare-Setup-`）
+  - **默认 WPA2 密码**：`babycare88`
+  - **固定配网网址**：`http://10.42.0.1:8088/wifi`（不依赖外网和路由器；纯离线看护主站为 `http://10.42.0.1:8088/`）
+
+### 两种配网方式（按是否有屏二选一）
+
+1. **无屏模式（搬到月子中心 / 新家 / 开源新用户）**：
+   1. 开发板通电开机，等待约 **90 秒**，手机 Wi-Fi 列表会出现 `Babycare-Setup-XXXX`；
+   2. 手机连接该热点，输入默认密码 `babycare88`（或你提前改过的密码）；
+   3. 手机浏览器输入固定地址 **`http://10.42.0.1:8088/wifi`** → 点选新环境 Wi-Fi → 输入密码连接；
+   4. **防失联保护**：若密码输错或超时，板卡自动退回热点模式；若现场完全没有路由器，手机连热点打开 `http://10.42.0.1:8088/` 也能直接离线看护与打点。
+2. **带 3.5 寸 SPI 触控屏模式（最省心，连手机都不用切）**：
+   - 断网自动开热点时，3.5 寸屏顶部会**自动亮出橙色提示条**直接显示热点名、密码与 `10.42.0.1:8088/wifi`；
+   - 点击提示条（或底栏 `⚙️ 配置/硬件 → 📶 Wi-Fi配网`），可直接在屏上扫描周边 Wi-Fi 并用屏幕软键盘输密码直连。
+
+### 自定义热点名称 / 密码 / 触发秒数
+
+编辑 `/etc/babycare/wifi-ap.json`（密码至少 8 位）并重启守护服务：
+
+```bash
+# 随时打印本机真实热点名、密码、固定配网地址与操作步骤
+babycare-wifi guide
+# 或运行综合体检（底部也会一并展示离线配网凭据）
+babycare-doctor
+
+# 自定义热点名、密码或自动触发秒数（默认 90 秒）
+sudo nano /etc/babycare/wifi-ap.json
+```
+
+```json
+{
+  "enabled": true,
+  "iface": "wlan0",
+  "ap_conn_name": "babycare-ap",
+  "ap_ssid": "Babycare-Setup-7944",
+  "ap_password": "your-8char-password",
+  "ap_ip": "10.42.0.1",
+  "offline_trigger_s": 90,
+  "portal_port": 8088
+}
+```
+
+```bash
+sudo systemctl restart babycare-wifi-ap
+```
+
+> **搬家 / 月子中心小提示**：若摄像头（IPC）一并带去新环境，连上新 Wi-Fi 后摄像头 IP 会变化，只需在 `8090` 面板或 `/etc/babycare/go2rtc.yaml` 更新一次 IPC 地址即可。
 
 ---
 
@@ -122,12 +165,13 @@ babycare-doctor
 
 ```bash
 make help             # 查看所有快捷命令
-make test             # 运行全部 540+ 项 Python 离线单元测试
-make doctor           # 一键系统健康体检（BPU/温度/Wi-Fi/磁盘/RTSP/服务）
+make test             # 运行全部 Python 离线单元测试
+make doctor           # 一键系统健康体检（含 BPU/温度/Wi-Fi/磁盘/RTSP/离线配网凭据）
 make install          # 一键部署核心系统 + 无网自动配网
 make install-all      # 一键部署核心系统 + 无网自动配网 + 3.5寸 SPI 屏
 make install-lcd      # 单独安装/重装 3.5寸 SPI 触控屏配件
-make wifi-status      # 查看当前 Wi-Fi / 热点状态与 IP
+make wifi-guide       # 打印离线配网热点名称、密码、触发规则与换环境操作指引
+make wifi-status      # 查看当前 Wi-Fi / 热点 JSON 状态
 make wifi-ap          # 手动立即开启离线配网热点
 make lcd-status       # 检查 3.5寸 SPI 屏硬件（SPI/I2C5/GT911/systemd）
 ```
