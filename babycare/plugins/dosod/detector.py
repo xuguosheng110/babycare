@@ -343,7 +343,13 @@ class DosodBpuDetector:
         self.num_classes = len(self.class_names)
         self._backend = 'pyeasy_dnn'
 
-    def detect(self, frame_bgr: np.ndarray, *, nursery_only: Optional[bool] = None) -> List[DosodDet]:
+    def detect(
+        self,
+        frame_bgr: np.ndarray,
+        *,
+        nursery_only: Optional[bool] = None,
+        score_threshold: Optional[float] = None,
+    ) -> List[DosodDet]:
         t0 = time.monotonic()
         nv12, ratio = preprocess_nv12(frame_bgr, self.model_w, self.model_h)
         if self._backend == 'hbm_runtime':
@@ -366,7 +372,7 @@ class DosodBpuDetector:
             ratio=ratio,
             frame_wh=(w, h),
             model_wh=(self.model_w, self.model_h),
-            score_threshold=self.score_threshold,
+            score_threshold=self.score_threshold if score_threshold is None else float(score_threshold),
             iou_threshold=self.iou_threshold,
             top_k=self.top_k,
             nursery_only=self.nursery_only if nursery_only is None else bool(nursery_only),

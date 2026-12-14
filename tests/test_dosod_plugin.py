@@ -227,6 +227,100 @@ class DosodSupplementAndFusionTests(unittest.TestCase):
         self.assertFalse(cfg['enabled'])
         self.assertIsNone(build_dosod(cfg))
 
+    def test_motion_burst_cadence_and_two_stage_recheck(self):
+        class _StageAwareDetector:
+            model_path = '/opt/babycare/models/dosod/dosod_mlp3x_s_rep-int8.bin'
+            num_classes = 80
+            score_threshold = 0.25
+            last_infer_ms = 27.5
+
+            def __init__(self, handler):
+                self.handler = handler
+                self.calls = []
+
+            def detect(self, frame, *, score_threshold=None):
+                h, w = frame.shape[:2]
+                self.calls.append((w, h, score_threshold))
+                return self.handler(w, h, score_threshold, len(self.calls))
+
+        frame = np.zeros((360, 640, 3), dtype=np.uint8)
+        pbox = (180.0, 60.0, 420.0, 340.0)
+
+        # 1) Borderline Stage-1 bottle (0.19 < 0.25) triggers zoomed Stage-2 ROI re-check -> rescued at 0.62!
+        def _rescue_handler(w, h, thr, n):
+            if w == 640 and h == 360:
+                return [DosodDet(
+                    class_id=39, label='bottle', score=0.19, box=(200.0, 140.0, 240.0, 180.0),
+                    group='feeding_prop', label_zh='奶瓶/瓶', icon='🍼', suggested_action='feed_bottle',
+                )]
+            # Zoomed crop (< 640 wide) confirms bottle at high confidence (crop-relative box)
+            return [DosodDet(
+                class_id=39, label='bottle', score=0.62, box=(80.0, 80.0, 120.0, 120.0),
+                group='feeding_prop', label_zh='奶瓶/瓶', icon='🍼', suggested_action='feed_bottle',
+            )]
+
+        det1 = _StageAwareDetector(_rescue_handler)
+        sup1 = DosodActionSupplement(det1, {
+            'score_threshold': 0.25, 'interval_s': 1.0, 'active_interval_s': 0.4,
+            'recheck_enabled': True, 'recheck_min_score': 0.14, 'recheck_cooldown_s': 0.4,
+            'min_hits': 2, 'emit_cooldown_s': 30.0,
+        })
+        # Motion burst accelerates cadence to 0.4s (even before calm interval_s=1.0)
+        self.assertEqual(sup1.process(10.0, frame, person_boxes=[pbox], motion=0.03, gate_state='ACTIVE'), [])
+        self.assertEqual(len(det1.calls), 2)          # Stage 1 full-frame + Stage 2 zoomed crop!
+        self.assertLess(det1.calls[1][0], 640)        # Stage 2 actually zoomed in
+        self.assertAlmostEqual(det1.calls[0][2], 0.14)
+        self.assertAlmostEqual(det1.calls[1][2], 0.25)
+        self.assertEqual(sup1.stats['recheck_runs'], 1)
+        self.assertEqual(sup1.stats['recheck_rescued'], 1)
+        self.assertTrue(sup1.last_dets[0]['rechecked'])
+
+        # 0.45s later during ACTIVE motion: allowed by active_interval_s=0.4 (< calm 1.0s)!
+        evs = sup1.process(10.45, frame, person_boxes=[pbox], motion=0.03, gate_state='ACTIVE')
+        self.assertEqual(len(evs), 1)
+        self.assertTrue(evs[0]['rechecked'])
+        self.assertIn('二轮高清复检确认', evs[0]['evidence'])
+        self.assertAlmostEqual(evs[0]['score'], 0.62, places=2)
+
+        # 2) Borderline Stage-1 false positive (0.18) NOT confirmed in Stage-2 -> cleanly discarded!
+        def _reject_handler(w, h, thr, n):
+            if w == 640 and h == 360:
+                return [DosodDet(
+                    class_id=39, label='bottle', score=0.18, box=(210.0, 140.0, 240.0, 180.0),
+                    group='feeding_prop', label_zh='奶瓶/瓶', icon='🍼', suggested_action='feed_bottle',
+                )]
+            return []
+
+        det2 = _StageAwareDetector(_reject_handler)
+        sup2 = DosodActionSupplement(det2, {'score_threshold': 0.25, 'recheck_enabled': True, 'min_hits': 1})
+        self.assertEqual(sup2.process(10.0, frame, person_boxes=[pbox]), [])
+        self.assertEqual(sup2.stats['recheck_runs'], 1)
+        self.assertEqual(sup2.stats['recheck_rescued'], 0)
+        self.assertEqual(sup2.last_dets, [])
+
+        # 3) Motion burst triggers blind-spot zoom even when person_boxes=() & cry_open=False (hand in crib ROI!)
+        def _blindspot_handler(w, h, thr, n):
+            if w == 640 and h == 360:
+                return []  # Missed tiny bottle in full frame
+            return [DosodDet(
+                class_id=39, label='bottle', score=0.51, box=(50.0, 50.0, 90.0, 95.0),
+                group='feeding_prop', label_zh='奶瓶/瓶', icon='🍼', suggested_action='feed_bottle',
+            )]
+
+        det3 = _StageAwareDetector(_blindspot_handler)
+        sup3 = DosodActionSupplement(det3, {
+            'score_threshold': 0.25, 'recheck_enabled': True, 'active_motion_threshold': 0.012, 'min_hits': 1,
+        })
+        evs3 = sup3.process(
+            20.0, frame, person_boxes=(), sleep_roi=[0.25, 0.25, 0.75, 0.85],
+            cry_open=False, motion=0.025, gate_state='ACTIVE',
+        )
+        self.assertEqual(len(evs3), 1)
+        self.assertEqual(sup3.stats['motion_burst_runs'], 1)
+        self.assertEqual(sup3.stats['recheck_rescued'], 1)
+        self.assertTrue(evs3[0]['in_crib'])
+        self.assertTrue(evs3[0]['rechecked'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,19 +1,27 @@
-"""Trigger-driven DOSOD prop-evidence supplement for Babycare action recognition.
+"""Trigger-driven DOSOD prop-evidence supplement with motion-burst & 2-stage ROI re-check.
 
-Zero idle BPU cost:
-  * Only invoked when a person is present OR a cry wave is active, paced by
-    `interval_s` (default 1.5 s).
-  * Debounces detections over a rolling window (`min_hits` within `window_s`)
-    so single-frame glare never creates false feeding/diaper evidence.
-  * Computes Human-Object Interaction (HOI) spatial proximity against active
-    person boxes and the calibrated crib `sleep_roi`.
-  * Emits clean structured `prop` evidence events (`category='prop'`) that fuse
-    directly into `babycare/action_verify.py` and renders lightweight prop boxes
-    on the 8088 live overlay.
+Low idle BPU cost, high accuracy on tiny nursery props (baby bottle / pacifier / wipes):
+  * Triggers on ANY of: trusted person present, active motion burst (`gate_state == 'ACTIVE'`
+    or `motion >= active_motion_threshold`), or active cry wave. Empty calm room = 0 BPU!
+  * Adaptive cadence: relaxed cruise (`interval_s`, default 0.8 s) when calm, automatic
+    burst acceleration (`active_interval_s`, default 0.4 s) during motion or crying.
+  * Two-stage precision re-check (`recheck_enabled=True`):
+      - Stage 1 (full-frame): scans at loose `recheck_min_score` (0.14) to surface tiny
+        or borderline nursery props without discarding them prematurely.
+      - Stage 2 (local high-res ROI zoom on BPU, capped by `recheck_cooldown_s`): crops
+        a zoomed square ROI around either (a) a borderline/medium-confidence Stage-1
+        candidate, or (b) the active person's upper-body/hand zone or crib ROI during a
+        motion/cry burst when Stage 1 missed small objects. Maps confirmed boxes back to
+        full-frame pixels with 2x-4x higher effective resolution!
+  * Human-Object Interaction (HOI) spatial proximity filter + multi-frame temporal debounce
+    (`min_hits` within `window_s`) prevent distant background clutter from creating false
+    feeding/diaper evidence.
 """
 from collections import deque
 import time
 from typing import Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
 
 from .detector import DosodDet
 
@@ -33,13 +41,113 @@ def _norm_roi_to_px(sleep_roi, frame_wh):
     return (sleep_roi[0] * w, sleep_roi[1] * h, sleep_roi[2] * w, sleep_roi[3] * h)
 
 
+def _call_detect(detector, img, score_threshold: Optional[float] = None) -> List[DosodDet]:
+    """Call detector.detect() passing optional score_threshold when supported."""
+    if score_threshold is None:
+        return list(detector.detect(img) or ())
+    try:
+        return list(detector.detect(img, score_threshold=float(score_threshold)) or ())
+    except TypeError:
+        return list(detector.detect(img) or ())
+
+
+def _square_crop_box(
+    target_box: Tuple[float, float, float, float],
+    fw: int,
+    fh: int,
+    *,
+    scale: float = 3.2,
+    min_side: int = 280,
+    max_frac: float = 0.85,
+) -> Optional[Tuple[int, int, int, int]]:
+    """Build a zoomed even-sized square crop inside `(fw, fh)` around `target_box`.
+
+    Returns `None` when the frame is too small or zooming would yield no resolution gain.
+    """
+    if fw < 64 or fh < 64:
+        return None
+    x1, y1, x2, y2 = (float(v) for v in target_box[:4])
+    bw = max(8.0, x2 - x1)
+    bh = max(8.0, y2 - y1)
+    cx = (x1 + x2) * 0.5
+    cy = (y1 + y2) * 0.5
+
+    short_dim = float(min(fw, fh))
+    # Cap minimum crop side proportionally on 640x360 streams so small objects still get 2x-3x zoom
+    eff_min = min(float(min_side), max(160.0, short_dim * 0.55))
+    max_side = min(520.0, short_dim * float(max_frac))
+    side = max(eff_min, min(max_side, max(bw, bh) * float(scale)))
+    side = min(side, float(fw), float(fh))
+    if side < 48.0:
+        return None
+    if side >= fw * 0.92 and side >= fh * 0.92:
+        return None
+
+    half = side * 0.5
+    ix1 = int(round(cx - half))
+    iy1 = int(round(cy - half))
+    ix1 = max(0, min(fw - int(round(side)), ix1))
+    iy1 = max(0, min(fh - int(round(side)), iy1))
+    sw = min(fw - ix1, max(32, int(round(side)) & ~1))
+    sh = min(fh - iy1, max(32, int(round(side)) & ~1))
+    ix2 = ix1 + sw
+    iy2 = iy1 + sh
+    if ix2 - ix1 < 32 or iy2 - iy1 < 32:
+        return None
+    return (ix1, iy1, ix2, iy2)
+
+
+def _shift_det(d: DosodDet, ox: int, oy: int, fw: int, fh: int) -> DosodDet:
+    x1 = max(0.0, min(float(fw), float(d.box[0]) + ox))
+    y1 = max(0.0, min(float(fh), float(d.box[1]) + oy))
+    x2 = max(0.0, min(float(fw), float(d.box[2]) + ox))
+    y2 = max(0.0, min(float(fh), float(d.box[3]) + oy))
+    return DosodDet(
+        class_id=d.class_id,
+        label=d.label,
+        score=d.score,
+        box=(round(x1, 1), round(y1, 1), round(x2, 1), round(y2, 1)),
+        group=d.group,
+        label_zh=d.label_zh,
+        icon=d.icon,
+        suggested_action=d.suggested_action,
+        color=d.color,
+    )
+
+
+def _center_in_any(box, targets) -> bool:
+    cx = (float(box[0]) + float(box[2])) * 0.5
+    cy = (float(box[1]) + float(box[3])) * 0.5
+    for tb in targets:
+        if tb[0] <= cx <= tb[2] and tb[1] <= cy <= tb[3]:
+            return True
+    return False
+
+
+def _upper_hand_roi(pbox: Tuple[float, float, float, float]) -> Tuple[float, float, float, float]:
+    """Focus on caregiver/person upper torso & hand zone (top 72% height, +12% width)."""
+    x1, y1, x2, y2 = pbox
+    bw = max(1.0, x2 - x1)
+    bh = max(1.0, y2 - y1)
+    return (x1 - 0.12 * bw, y1, x2 + 0.12 * bw, y1 + 0.72 * bh)
+
+
 class DosodActionSupplement:
-    """Rate-limited, temporally-debounced DOSOD wrapper for live `babycare-gate`."""
+    """Rate-limited, motion-burst, 2-stage ROI-recheck DOSOD wrapper for live `babycare-gate`."""
 
     def __init__(self, detector, cfg: Optional[dict] = None):
         cfg = cfg or {}
         self.detector = detector
+        self.score_threshold = float(cfg.get('score_threshold', getattr(detector, 'score_threshold', 0.25)))
         self.interval_s = float(cfg.get('interval_s', 0.8))
+        self.active_interval_s = float(cfg.get('active_interval_s', 0.4))
+        self.active_motion_threshold = float(cfg.get('active_motion_threshold', 0.022))
+        self.recheck_enabled = bool(cfg.get('recheck_enabled', True))
+        self.recheck_min_score = float(cfg.get('recheck_min_score', 0.14))
+        self.recheck_high_skip = float(cfg.get('recheck_high_skip', 0.55))
+        self.recheck_cooldown_s = float(cfg.get('recheck_cooldown_s', 0.8))
+        self.recheck_crop_scale = float(cfg.get('recheck_crop_scale', 3.2))
+        self.recheck_min_crop_px = int(cfg.get('recheck_min_crop_px', 280))
         self.window_s = float(cfg.get('window_s', 20.0))
         self.min_hits = max(1, int(cfg.get('min_hits', 2)))
         self.emit_cooldown_s = float(cfg.get('emit_cooldown_s', 45.0))
@@ -48,14 +156,19 @@ class DosodActionSupplement:
         self.overlay_hold_s = float(cfg.get('overlay_hold_s', 2.5))
 
         self._last_run_t = -1e9
+        self._last_recheck_t = -1e9
         self._last_dets_t = -1e9
-        self._group_hits: Dict[str, deque] = {}     # group -> deque[(ts, det, near_person, in_crib)]
+        self._group_hits: Dict[str, deque] = {}     # group -> deque[(ts, det, near_person, in_crib, rechecked)]
         self._last_emitted: Dict[str, float] = {}   # group -> last emit ts
         self._infer_ms = deque(maxlen=100)
+        self._recheck_ms = deque(maxlen=100)
         self.last_dets: List[dict] = []             # latest frame props for 8088 SVG overlay
         self.last_confirmed: Dict[str, dict] = {}   # group -> latest confirmed summary
         self.stats = {
             'runs': 0,
+            'motion_burst_runs': 0,
+            'recheck_runs': 0,
+            'recheck_rescued': 0,
             'skipped_idle': 0,
             'raw_props': 0,
             'confirmed_events': 0,
@@ -65,16 +178,62 @@ class DosodActionSupplement:
     def status_snapshot(self, ts: Optional[float] = None) -> dict:
         ms_list = sorted(self._infer_ms)
         p50 = round(ms_list[len(ms_list) // 2], 1) if ms_list else None
+        rc_list = sorted(self._recheck_ms)
+        rc_p50 = round(rc_list[len(rc_list) // 2], 1) if rc_list else None
         return {
             'ts': float(ts if ts is not None else time.time()),
             'enabled': True,
             'model': getattr(self.detector, 'model_path', 'custom'),
             'num_classes': int(getattr(self.detector, 'num_classes', 0)),
             'infer_ms_p50': p50,
+            'recheck_ms_p50': rc_p50,
+            'recheck_enabled': bool(self.recheck_enabled),
+            'active_interval_s': float(self.active_interval_s),
             'stats': dict(self.stats),
             'last_props': list(self.last_dets[:8]),
             'last_confirmed': dict(self.last_confirmed),
         }
+
+    def _hoi_flags(self, box, pboxes, crib_px) -> Tuple[bool, bool]:
+        near_p = any(_box_near(box, pb, pad_frac=0.15) for pb in pboxes)
+        in_crib = bool(crib_px and _box_near(box, crib_px, pad_frac=0.15))
+        return near_p, in_crib
+
+    def _run_stage2_crop(
+        self,
+        t: float,
+        frame_bgr,
+        crop_box: Tuple[int, int, int, int],
+        main_thr: float,
+        pboxes,
+        crib_px,
+    ) -> List[Tuple[DosodDet, bool, bool]]:
+        ox, oy, ox2, oy2 = crop_box
+        fh, fw = frame_bgr.shape[:2]
+        crop = np.ascontiguousarray(frame_bgr[oy:oy2, ox:ox2])
+        self._last_recheck_t = t
+        self.stats['recheck_runs'] += 1
+        t0 = time.monotonic()
+        try:
+            s2_raw = _call_detect(self.detector, crop, score_threshold=main_thr)
+        except Exception:
+            self.stats['errors'] += 1
+            return []
+        dt_ms = getattr(self.detector, 'last_infer_ms', None)
+        if dt_ms is None:
+            dt_ms = (time.monotonic() - t0) * 1000.0
+        self._recheck_ms.append(float(dt_ms))
+
+        kept: List[Tuple[DosodDet, bool, bool]] = []
+        for d in s2_raw:
+            if not d.group or d.score < main_thr:
+                continue
+            shifted = _shift_det(d, ox, oy, fw, fh)
+            near_p, in_crib = self._hoi_flags(shifted.box, pboxes, crib_px)
+            if self.require_hoi and not (near_p or in_crib):
+                continue
+            kept.append((shifted, near_p, in_crib))
+        return kept
 
     def process(
         self,
@@ -84,22 +243,38 @@ class DosodActionSupplement:
         *,
         sleep_roi=None,
         cry_open: bool = False,
+        motion: float = 0.0,
+        gate_state: str = '',
     ) -> List[dict]:
-        """Run DOSOD on-demand and return any newly confirmed prop-evidence events."""
-        triggered = bool(person_boxes) or bool(cry_open)
+        """Run DOSOD on-demand (with motion-burst cadence & 2-stage ROI re-check)."""
+        motion_val = float(motion or 0.0)
+        is_motion_burst = (
+            str(gate_state or '').upper() == 'ACTIVE'
+            or motion_val >= self.active_motion_threshold
+        )
+        is_burst = is_motion_burst or bool(cry_open)
+        triggered = bool(person_boxes) or is_burst
         if self.require_trigger and not triggered:
             self.stats['skipped_idle'] += 1
             if (t - self._last_run_t) > max(4.0, self.interval_s * 3.0):
                 self.last_dets = []
             return []
-        if (t - self._last_run_t) < self.interval_s:
+
+        eff_interval = min(self.interval_s, self.active_interval_s) if is_burst else self.interval_s
+        if (t - self._last_run_t) < eff_interval:
             return []
 
         self._last_run_t = t
         self.stats['runs'] += 1
+        if is_motion_burst:
+            self.stats['motion_burst_runs'] += 1
+
+        main_thr = float(getattr(self.detector, 'score_threshold', self.score_threshold))
+        stage1_thr = min(main_thr, self.recheck_min_score) if self.recheck_enabled else main_thr
+
         t0 = time.monotonic()
         try:
-            dets: List[DosodDet] = self.detector.detect(frame_bgr)
+            dets: List[DosodDet] = _call_detect(self.detector, frame_bgr, score_threshold=stage1_thr)
         except Exception:
             self.stats['errors'] += 1
             raise
@@ -113,16 +288,103 @@ class DosodActionSupplement:
         pboxes = [tuple(float(v) for v in b[:4]) for b in (person_boxes or ())]
 
         self.stats['raw_props'] += len(dets)
-        overlay_props = []
-        # Track per-group hits in rolling window (at most 1 hit per group per frame)
-        best_by_group: Dict[str, Tuple[DosodDet, bool, bool]] = {}
+
+        # Partition Stage-1 HOI nursery detections into strong (>= main_thr) vs borderline
+        strong_s1: List[Tuple[DosodDet, bool, bool]] = []
+        borderline_s1: List[Tuple[DosodDet, bool, bool]] = []
         for d in dets:
             if not d.group:
                 continue
-            near_p = any(_box_near(d.box, pb, pad_frac=0.15) for pb in pboxes)
-            in_crib = bool(crib_px and _box_near(d.box, crib_px, pad_frac=0.15))
+            near_p, in_crib = self._hoi_flags(d.box, pboxes, crib_px)
             if self.require_hoi and not (near_p or in_crib):
                 continue
+            if d.score >= main_thr:
+                strong_s1.append((d, near_p, in_crib))
+            elif self.recheck_enabled and d.score >= stage1_thr:
+                borderline_s1.append((d, near_p, in_crib))
+
+        # Stage 2: High-res local ROI zoom re-check (max 1 crop per frame, rate-limited)
+        can_recheck = self.recheck_enabled and (t - self._last_recheck_t) >= self.recheck_cooldown_s
+        s2_results: List[Tuple[DosodDet, bool, bool]] = []
+        s2_mode = None
+        if can_recheck:
+            crop_box = None
+            # Priority 1: Zoom into borderline small-object candidate or medium-score (< recheck_high_skip) prop
+            verify_pool = list(borderline_s1) + [
+                item for item in strong_s1 if item[0].score < self.recheck_high_skip
+            ]
+            if verify_pool:
+                # Prefer props strictly INSIDE a person box or crib ROI first (handheld!),
+                # then by care-action priority and Stage-1 confidence.
+                focus_boxes = list(pboxes) + ([crib_px] if crib_px is not None else [])
+                prio = {'feeding_prop': 3, 'diaper_prop': 3, 'soothe_prop': 2, 'sleep_safety_prop': 1}
+                best_cand = max(
+                    verify_pool,
+                    key=lambda x: (
+                        1 if _center_in_any(x[0].box, focus_boxes) else 0,
+                        prio.get(x[0].group, 0),
+                        x[0].score,
+                    ),
+                )
+                crop_box = _square_crop_box(
+                    best_cand[0].box, fw, fh,
+                    scale=self.recheck_crop_scale,
+                    min_side=self.recheck_min_crop_px,
+                )
+                s2_mode = 'candidate_verify'
+            # Priority 2: During motion/cry burst when Stage 1 saw 0 strong props, zoom into active person's
+            # upper torso/hand region (or crib ROI) to catch tiny handheld bottles/pacifiers/wipes!
+            elif is_burst and not strong_s1:
+                if pboxes:
+                    largest_p = max(pboxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+                    crop_box = _square_crop_box(
+                        _upper_hand_roi(largest_p), fw, fh,
+                        scale=1.25,
+                        min_side=self.recheck_min_crop_px,
+                    )
+                    s2_mode = 'motion_hand_zoom'
+                elif crib_px is not None:
+                    crop_box = _square_crop_box(
+                        crib_px, fw, fh,
+                        scale=1.15,
+                        min_side=self.recheck_min_crop_px,
+                    )
+                    s2_mode = 'motion_crib_zoom'
+
+            if crop_box is not None:
+                s2_results = self._run_stage2_crop(t, frame_bgr, crop_box, main_thr, pboxes, crib_px)
+
+        # Fuse Stage-1 strong + Stage-2 verified detections (borderline Stage-1 dropped unless Stage-2 rescues!)
+        s1_strong_groups = {d.group for d, _, _ in strong_s1}
+        fused: List[Tuple[DosodDet, bool, bool, bool]] = []  # (det, near_p, in_crib, rechecked)
+        s2_by_group: Dict[str, Tuple[DosodDet, bool, bool]] = {}
+        for d, np_f, ic_f in s2_results:
+            prev = s2_by_group.get(d.group)
+            if prev is None or d.score > prev[0].score:
+                s2_by_group[d.group] = (d, np_f, ic_f)
+
+        used_s2_groups = set()
+        for d, np_f, ic_f in strong_s1:
+            s2_match = s2_by_group.get(d.group)
+            if s2_match is not None and _box_near(d.box, s2_match[0].box, pad_frac=0.5):
+                s2_det, s2_np, s2_ic = s2_match
+                used_s2_groups.add(d.group)
+                chosen = s2_det if s2_det.score >= d.score * 0.9 else d
+                fused.append((chosen, np_f or s2_np, ic_f or s2_ic, True))
+            else:
+                fused.append((d, np_f, ic_f, False))
+
+        # Add props rescued from borderline Stage-1 OR discovered in Stage-2 motion blind-spot zoom
+        for grp, (s2_det, s2_np, s2_ic) in s2_by_group.items():
+            if grp in used_s2_groups:
+                continue
+            if grp not in s1_strong_groups:
+                self.stats['recheck_rescued'] += 1
+            fused.append((s2_det, s2_np, s2_ic, True))
+
+        overlay_props = []
+        best_by_group: Dict[str, Tuple[DosodDet, bool, bool, bool]] = {}
+        for d, near_p, in_crib, is_rc in fused:
             overlay_props.append({
                 'label': d.label,
                 'label_zh': d.label_zh,
@@ -131,10 +393,11 @@ class DosodActionSupplement:
                 'score': d.score,
                 'box': [round(float(v), 1) for v in d.box],
                 'color': d.color,
+                'rechecked': bool(is_rc),
             })
             prev = best_by_group.get(d.group)
-            if prev is None or d.score > prev[0].score:
-                best_by_group[d.group] = (d, near_p, in_crib)
+            if prev is None or (is_rc and not prev[3] and d.score >= prev[0].score * 0.9) or d.score > prev[0].score:
+                best_by_group[d.group] = (d, near_p, in_crib, is_rc)
 
         if overlay_props:
             self.last_dets = overlay_props[:10]
@@ -143,9 +406,9 @@ class DosodActionSupplement:
             self.last_dets = []
 
         emitted: List[dict] = []
-        for grp, (det, near_p, in_crib) in best_by_group.items():
+        for grp, (det, near_p, in_crib, is_rc) in best_by_group.items():
             q = self._group_hits.setdefault(grp, deque())
-            q.append((t, det, near_p, in_crib))
+            q.append((t, det, near_p, in_crib, is_rc))
             while q and (t - q[0][0]) > self.window_s:
                 q.popleft()
             if len(q) < self.min_hits:
@@ -157,12 +420,14 @@ class DosodActionSupplement:
             peak_det = max((item[1] for item in q), key=lambda x: x.score)
             any_near_p = any(item[2] for item in q)
             any_in_crib = any(item[3] for item in q)
+            any_rechecked = any(item[4] for item in q)
             loc_parts = []
             if any_near_p:
                 loc_parts.append('位于照护者/人附近')
             if any_in_crib:
                 loc_parts.append('位于婴儿床区域')
             loc_txt = '、'.join(loc_parts) if loc_parts else '画面检出'
+            rc_tag = '、二轮高清复检确认' if any_rechecked else ''
             ev = {
                 'ts': float(t),
                 'group': grp,
@@ -173,9 +438,14 @@ class DosodActionSupplement:
                 'hits': len(q),
                 'near_person': any_near_p,
                 'in_crib': any_in_crib,
+                'rechecked': any_rechecked,
+                'recheck_mode': s2_mode if any_rechecked else None,
                 'suggested_action': peak_det.suggested_action,
                 'box': [round(float(v), 1) for v in peak_det.box],
-                'evidence': f'DOSOD 本地检出{peak_det.label_zh}({peak_det.label} {int(round(peak_det.score * 100))}%)，{loc_txt}（连续 {len(q)} 帧确认）',
+                'evidence': (
+                    f'DOSOD 本地检出{peak_det.label_zh}({peak_det.label} {int(round(peak_det.score * 100))}%)，'
+                    f'{loc_txt}（连续 {len(q)} 帧{rc_tag}）'
+                ),
             }
             self.last_confirmed[grp] = ev
             emitted.append(ev)

@@ -362,25 +362,27 @@ def live(args, detect, healthy):
                 if t - last_face_hb >= 15.0:
                     last_face_hb = t
                     _write_face_status(t)
-                if dosod is not None:
-                    try:
-                        prop_evs = dosod.process(
-                            t, frame, o.boxes,
-                            sleep_roi=sleep_cfg.get('sleep_roi'),
-                            cry_open=bool(cry.stats.get('open')),
-                        )
-                        for pe in prop_evs:
-                            evlog.emit('prop', pe['group'], pe['ts'], source='auto_dosod',
-                                       subject=pe['label_zh'], payload=pe)
-                        if prop_evs or (t - last_dosod_hb >= 15.0):
-                            last_dosod_hb = t
-                            _write_dosod_status(t)
-                    except Exception:
-                        log.exception('dosod process failed')
             else:
                 o = Obs(t, False)
             stats['frames'] += 1
             acts = gate.update(o)
+            if frame is not None and dosod is not None:
+                try:
+                    prop_evs = dosod.process(
+                        t, frame, o.boxes,
+                        sleep_roi=sleep_cfg.get('sleep_roi'),
+                        cry_open=bool(cry.stats.get('open')),
+                        motion=float(o.motion or 0.0),
+                        gate_state=gate.state,
+                    )
+                    for pe in prop_evs:
+                        evlog.emit('prop', pe['group'], pe['ts'], source='auto_dosod',
+                                   subject=pe['label_zh'], payload=pe)
+                    if prop_evs or (t - last_dosod_hb >= 15.0):
+                        last_dosod_hb = t
+                        _write_dosod_status(t)
+                except Exception:
+                    log.exception('dosod process failed')
             for a in acts:
                 if a[0] == 'event_start':
                     sp.event_start(a[1], a[2] - args.latency_detect)

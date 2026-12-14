@@ -1184,8 +1184,10 @@ async function pollOverlay(){
       const [x1,y1,x2,y2]=pr.box||[0,0,0,0];
       const col=pr.color||'#fb923c';
       const pct=pr.score!=null?Math.round(pr.score*100)+'%':'';
-      els+=`<rect x="${x1}" y="${y1}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,y2-y1)}" fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="4 2" rx="3"/>`;
-      els+=`<text x="${x1+2}" y="${Math.max(13,y1-4)}" fill="${col}" font-size="11" font-weight="800">${esc(pr.icon||'🎯')} ${esc(pr.label_zh||pr.label)} ${pct}</text>`;
+      const rcTag=pr.rechecked?' ✓复检':'';
+      const dash=pr.rechecked?'':' stroke-dasharray="4 2"';
+      els+=`<rect x="${x1}" y="${y1}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,y2-y1)}" fill="none" stroke="${col}" stroke-width="${pr.rechecked?'2.2':'1.8'}"${dash} rx="3"/>`;
+      els+=`<text x="${x1+2}" y="${Math.max(13,y1-4)}" fill="${col}" font-size="11" font-weight="800">${esc(pr.icon||'🎯')} ${esc(pr.label_zh||pr.label)} ${pct}${rcTag}</text>`;
     });
     svg.innerHTML=els;
     const hud=document.getElementById('ovHud');
@@ -1221,7 +1223,9 @@ async function loadStatus(){
     }
     if(st.dosod&&st.dosod.enabled){
       const ms=st.dosod.infer_ms_p50!=null?` ${st.dosod.infer_ms_p50}ms`:'';
-      pills.push(`<span class="pill info">🎯 DOSOD 道具补充运行中${ms}</span>`);
+      const rc=st.dosod.recheck_enabled?'二轮复检':'道具补充';
+      const res=st.dosod.stats&&st.dosod.stats.recheck_rescued?` · 召回 ${st.dosod.stats.recheck_rescued}`:'';
+      pills.push(`<span class="pill info">🎯 DOSOD ${rc}运行中${ms}${res}</span>`);
     }
     pills.push(`<span class="pill ${st.health.audio_online&&st.health.gate_online?'ok':'err'}">${st.health.audio_online&&st.health.gate_online?'🟢 全链路在线':'🔴 检测到断流'}</span>`);
     document.getElementById('statusPills').innerHTML=pills.join('');
