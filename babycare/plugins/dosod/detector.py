@@ -148,24 +148,39 @@ def parse_dosod_outputs(
         return []
     s = s[:, :num_class]
 
-    # Fast threshold pre-filter in raw int16/float domain BEFORE casting whole Nx1203 matrix
-    if np.issubdtype(s.dtype, np.integer) and score_scale > 0:
+    # When nursery_only=True, evaluate ONLY nursery-prop columns so a generic COCO class
+    # (e.g. `cell phone` on a short white-cap baby bottle) never masks `bottle`/`cup`.
+    if nursery_only:
+        col_indices = np.array(
+            [i for i in range(num_class) if classify_prop(class_names[i]) is not None],
+            dtype=np.int32,
+        )
+        if col_indices.size == 0:
+            return []
+        s_eval = s[:, col_indices]
+    else:
+        col_indices = None
+        s_eval = s
+
+    # Fast threshold pre-filter in raw int16/float domain BEFORE casting full matrix
+    if np.issubdtype(s_eval.dtype, np.integer) and score_scale > 0:
         raw_thr = score_threshold / float(score_scale)
-        row_max_raw = s.max(axis=1)
+        row_max_raw = s_eval.max(axis=1)
         cand_idx = np.flatnonzero(row_max_raw > raw_thr)
         if cand_idx.size == 0:
             return []
-        s_sub = s[cand_idx].astype(np.float32) * float(score_scale)
+        s_sub = s_eval[cand_idx].astype(np.float32) * float(score_scale)
     else:
-        s_f = s.astype(np.float32) * float(score_scale)
+        s_f = s_eval.astype(np.float32) * float(score_scale)
         row_max = s_f.max(axis=1)
         cand_idx = np.flatnonzero(row_max > score_threshold)
         if cand_idx.size == 0:
             return []
         s_sub = s_f[cand_idx]
 
-    cls_ids = np.argmax(s_sub, axis=1)
-    max_scores = s_sub[np.arange(len(cand_idx)), cls_ids]
+    sub_ids = np.argmax(s_sub, axis=1)
+    max_scores = s_sub[np.arange(len(cand_idx)), sub_ids]
+    cls_ids = col_indices[sub_ids] if col_indices is not None else sub_ids
 
     b_sub = b[cand_idx].astype(np.float32) * float(box_scale)
     # Clamp to model space, then map back to source pixel space via ratio
@@ -224,32 +239,58 @@ def _extract_scale(prop) -> float:
 
 
 class DosodBpuDetector:
-    """Standalone RDK X5 BPU DOSOD detector via `hobot_dnn.pyeasy_dnn` (zero ROS2)."""
+    """Standalone RDK X5 BPU DOSOD detector (zero ROS2).
+
+    Prefers `hbm_runtime.HB_HBMRuntime` (correctly unpads BPU `alignedShape` on
+    all 8,400 output boxes, ~27 ms on RDK X5); falls back to `hobot_dnn.pyeasy_dnn`
+    only on older images where `hbm_runtime` is unavailable.
+    """
 
     def __init__(
         self,
         model_path: str,
         *,
         vocab_path: Optional[str] = None,
-        score_threshold: float = 0.22,
+        score_threshold: float = 0.25,
         iou_threshold: float = 0.45,
         top_k: int = 50,
         nursery_only: bool = True,
     ):
-        from hobot_dnn import pyeasy_dnn as dnn
         self.model_path = str(model_path)
         self.score_threshold = float(score_threshold)
         self.iou_threshold = float(iou_threshold)
         self.top_k = int(top_k)
         self.nursery_only = bool(nursery_only)
+        self._backend = None
+        self._rt = None
+        self._mname = None
+        self._in_name = None
+        self._out_scores_name = None
+        self._out_boxes_name = None
+        self.model = None
 
-        models = dnn.load(self.model_path)
-        if not models:
-            raise RuntimeError(f'Failed to load DOSOD BPU model: {self.model_path}')
-        self.model = models[0]
+        try:
+            from hbm_runtime import HB_HBMRuntime
+            self._init_hbm_runtime(HB_HBMRuntime, vocab_path)
+        except Exception as e:
+            log.warning('hbm_runtime unavailable for DOSOD (%s); falling back to hobot_dnn.pyeasy_dnn', e)
+            self._init_pyeasy_dnn(vocab_path)
 
-        in_shape = tuple(self.model.inputs[0].properties.shape)
-        # Standard NCHW (1, 3, 640, 640) or NHWC (1, 640, 640, 3)
+        self.last_infer_ms = None
+        log.info(
+            'Loaded DOSOD BPU (%s) model=%s (%dx%d, classes=%d, scales=%.6f/%.6f)',
+            self._backend, self.model_path, self.model_w, self.model_h, self.num_classes,
+            self.score_scale, self.box_scale,
+        )
+
+    def _init_hbm_runtime(self, rt_cls, vocab_path):
+        rt = rt_cls(self.model_path)
+        mname = rt.model_names[0]
+        in_names = list(rt.input_names[mname])
+        out_names = list(rt.output_names[mname])
+        if len(out_names) < 2:
+            raise RuntimeError(f'Expected >=2 DOSOD outputs, got {out_names}')
+        in_shape = tuple(rt.input_shapes[mname][in_names[0]])
         if len(in_shape) == 4 and in_shape[1] == 3:
             self.model_h, self.model_w = int(in_shape[2]), int(in_shape[3])
         elif len(in_shape) == 4 and in_shape[3] == 3:
@@ -257,33 +298,68 @@ class DosodBpuDetector:
         else:
             self.model_h, self.model_w = 640, 640
 
+        # Pick scores & boxes output names explicitly (fallback to index 0/1)
+        out_scores = 'scores' if 'scores' in out_names else out_names[0]
+        out_boxes = 'boxes' if 'boxes' in out_names else out_names[1]
+        quants = rt.output_quants[mname]
+        q0 = quants.get(out_scores)
+        q1 = quants.get(out_boxes)
+        self.score_scale = float(q0.scale[0]) if (q0 is not None and len(getattr(q0, 'scale', ())) > 0) else 1.0
+        self.box_scale = float(q1.scale[0]) if (q1 is not None and len(getattr(q1, 'scale', ())) > 0) else 1.0
+
+        s_shape = [int(d) for d in rt.output_shapes[mname][out_scores] if int(d) > 1]
+        inferred_classes = int(s_shape[-1]) if s_shape else None
+        self.class_names = load_vocabulary(vocab_path, expected_classes=inferred_classes)
+        self.num_classes = len(self.class_names)
+        self._rt = rt
+        self._mname = mname
+        self._in_name = in_names[0]
+        self._out_scores_name = out_scores
+        self._out_boxes_name = out_boxes
+        self._backend = 'hbm_runtime'
+
+    def _init_pyeasy_dnn(self, vocab_path):
+        from hobot_dnn import pyeasy_dnn as dnn
+        models = dnn.load(self.model_path)
+        if not models:
+            raise RuntimeError(f'Failed to load DOSOD BPU model: {self.model_path}')
+        self.model = models[0]
+        in_shape = tuple(self.model.inputs[0].properties.shape)
+        if len(in_shape) == 4 and in_shape[1] == 3:
+            self.model_h, self.model_w = int(in_shape[2]), int(in_shape[3])
+        elif len(in_shape) == 4 and in_shape[3] == 3:
+            self.model_h, self.model_w = int(in_shape[1]), int(in_shape[2])
+        else:
+            self.model_h, self.model_w = 640, 640
         if len(self.model.outputs) < 2:
             raise RuntimeError(f'Expected >=2 DOSOD outputs (scores, boxes), got {len(self.model.outputs)}')
         out0_prop = self.model.outputs[0].properties
         out1_prop = self.model.outputs[1].properties
         self.score_scale = _extract_scale(out0_prop)
         self.box_scale = _extract_scale(out1_prop)
-        # Infer valid num_classes from scores tensor shape (last non-1 dim or dim[2])
         s_shape = [int(d) for d in out0_prop.shape if int(d) > 1]
         inferred_classes = int(s_shape[-1]) if s_shape else None
         self.class_names = load_vocabulary(vocab_path, expected_classes=inferred_classes)
         self.num_classes = len(self.class_names)
-        self.last_infer_ms = None
-        log.info(
-            'Loaded DOSOD BPU model=%s (%dx%d, classes=%d, scales=%.6f/%.6f)',
-            self.model_path, self.model_w, self.model_h, self.num_classes,
-            self.score_scale, self.box_scale,
-        )
+        self._backend = 'pyeasy_dnn'
 
     def detect(self, frame_bgr: np.ndarray, *, nursery_only: Optional[bool] = None) -> List[DosodDet]:
         t0 = time.monotonic()
         nv12, ratio = preprocess_nv12(frame_bgr, self.model_w, self.model_h)
-        outputs = self.model.forward(nv12)
+        if self._backend == 'hbm_runtime':
+            nv12_2d = nv12.reshape(self.model_h * 3 // 2, self.model_w)
+            outs = self._rt.run({self._in_name: nv12_2d})
+            scores_buf = outs[self._mname][self._out_scores_name]
+            boxes_buf = outs[self._mname][self._out_boxes_name]
+        else:
+            outputs = self.model.forward(nv12)
+            scores_buf = outputs[0].buffer
+            boxes_buf = outputs[1].buffer
         self.last_infer_ms = round((time.monotonic() - t0) * 1000.0, 2)
         h, w = frame_bgr.shape[:2]
         return parse_dosod_outputs(
-            outputs[0].buffer,
-            outputs[1].buffer,
+            scores_buf,
+            boxes_buf,
             self.class_names,
             score_scale=self.score_scale,
             box_scale=self.box_scale,

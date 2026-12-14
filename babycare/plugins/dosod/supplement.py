@@ -39,14 +39,16 @@ class DosodActionSupplement:
     def __init__(self, detector, cfg: Optional[dict] = None):
         cfg = cfg or {}
         self.detector = detector
-        self.interval_s = float(cfg.get('interval_s', 1.5))
+        self.interval_s = float(cfg.get('interval_s', 0.8))
         self.window_s = float(cfg.get('window_s', 20.0))
         self.min_hits = max(1, int(cfg.get('min_hits', 2)))
         self.emit_cooldown_s = float(cfg.get('emit_cooldown_s', 45.0))
         self.require_trigger = bool(cfg.get('require_trigger', True))
         self.require_hoi = bool(cfg.get('require_hoi', True))
+        self.overlay_hold_s = float(cfg.get('overlay_hold_s', 2.5))
 
         self._last_run_t = -1e9
+        self._last_dets_t = -1e9
         self._group_hits: Dict[str, deque] = {}     # group -> deque[(ts, det, near_person, in_crib)]
         self._last_emitted: Dict[str, float] = {}   # group -> last emit ts
         self._infer_ms = deque(maxlen=100)
@@ -111,8 +113,17 @@ class DosodActionSupplement:
         pboxes = [tuple(float(v) for v in b[:4]) for b in (person_boxes or ())]
 
         self.stats['raw_props'] += len(dets)
-        self.last_dets = [
-            {
+        overlay_props = []
+        # Track per-group hits in rolling window (at most 1 hit per group per frame)
+        best_by_group: Dict[str, Tuple[DosodDet, bool, bool]] = {}
+        for d in dets:
+            if not d.group:
+                continue
+            near_p = any(_box_near(d.box, pb, pad_frac=0.15) for pb in pboxes)
+            in_crib = bool(crib_px and _box_near(d.box, crib_px, pad_frac=0.15))
+            if self.require_hoi and not (near_p or in_crib):
+                continue
+            overlay_props.append({
                 'label': d.label,
                 'label_zh': d.label_zh,
                 'group': d.group,
@@ -120,22 +131,16 @@ class DosodActionSupplement:
                 'score': d.score,
                 'box': [round(float(v), 1) for v in d.box],
                 'color': d.color,
-            }
-            for d in dets[:10]
-        ]
-
-        # Track per-group hits in rolling window (at most 1 hit per group per frame)
-        best_by_group: Dict[str, Tuple[DosodDet, bool, bool]] = {}
-        for d in dets:
-            if not d.group:
-                continue
-            near_p = any(_box_near(d.box, pb, pad_frac=0.25) for pb in pboxes)
-            in_crib = bool(crib_px and _box_near(d.box, crib_px, pad_frac=0.15))
-            if self.require_hoi and not (near_p or in_crib):
-                continue
+            })
             prev = best_by_group.get(d.group)
             if prev is None or d.score > prev[0].score:
                 best_by_group[d.group] = (d, near_p, in_crib)
+
+        if overlay_props:
+            self.last_dets = overlay_props[:10]
+            self._last_dets_t = t
+        elif (t - self._last_dets_t) > self.overlay_hold_s:
+            self.last_dets = []
 
         emitted: List[dict] = []
         for grp, (det, near_p, in_crib) in best_by_group.items():

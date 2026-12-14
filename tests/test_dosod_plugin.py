@@ -110,6 +110,25 @@ class DosodParserAndVocabTests(unittest.TestCase):
         self.assertEqual(len(dets_all), 3)
         self.assertEqual(dets_all[0].label, 'airplane')
 
+        # Nursery-column decoding: even when a non-nursery class (e.g. cell phone #67 in COCO)
+        # scores higher on the SAME anchor as a short white-cap baby bottle (`cup` #41),
+        # nursery_only=True must still surface the `cup` feeding prop cleanly!
+        coco = load_vocabulary(expected_classes=80)
+        sc_coco = np.zeros((1, 6, 80), dtype=np.int16)
+        bx_coco = np.zeros((1, 6, 4), dtype=np.int16)
+        sc_coco[0, 0, 67] = 797  # cell phone 0.797
+        sc_coco[0, 0, 41] = 284  # cup 0.284 on the exact same baby-bottle anchor
+        bx_coco[0, 0] = [784, 580, 936, 716]  # *0.25 -> [196, 145, 234, 179]
+        dets_nursery = parse_dosod_outputs(
+            sc_coco, bx_coco, coco,
+            score_scale=0.001, box_scale=0.25, ratio=1.0, frame_wh=(640, 360),
+            score_threshold=0.25, nursery_only=True,
+        )
+        self.assertEqual(len(dets_nursery), 1)
+        self.assertEqual(dets_nursery[0].label, 'cup')
+        self.assertEqual(dets_nursery[0].group, 'feeding_prop')
+        self.assertEqual(dets_nursery[0].box, (196.0, 145.0, 234.0, 179.0))
+
 
 class DosodSupplementAndFusionTests(unittest.TestCase):
     def test_zero_idle_cost_and_temporal_debounce(self):
