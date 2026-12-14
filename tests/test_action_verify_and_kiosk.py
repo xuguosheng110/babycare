@@ -91,6 +91,11 @@ class ActionVerifyAndKioskTests(unittest.TestCase):
                     self.assertEqual(r.status, 200)
                     body = r.read().decode('utf-8')
                     self.assertIn('Babycare 3.5寸触控看板', body)
+                    self.assertIn('守护动态', body)
+                    self.assertIn('系统日志', body)
+                    self.assertIn('/api/dev/logs', body)
+                    self.assertNotIn('<video', body)
+                    self.assertNotIn('/api/stream/', body)
                 with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/action_candidates', timeout=5) as r:
                     j = json.loads(r.read())
                     self.assertIn('candidates', j)
