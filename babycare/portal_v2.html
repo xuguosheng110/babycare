@@ -488,6 +488,16 @@ code{
 .snap-card{background:var(--card-soft);border:1px solid var(--line);border-radius:11px;overflow:hidden;text-decoration:none;color:var(--ink);display:block}
 .snap-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
 .snap-card .cap{padding:5px 8px;font-size:11.5px;display:flex;justify-content:space-between;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.hist-bar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+}
+.hist-bar.past{border-color:var(--indigo);background:linear-gradient(135deg,var(--card) 0%,var(--indigo-bg) 100%)}
+.hist-left{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.hist-right{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.trend-row{cursor:pointer;transition:background-color .14s ease}
+.trend-row:hover{background:var(--teal-bg)}
 @media(max-width:600px){
   main{padding:12px 10px 44px;gap:12px}
   .card{padding:14px}
@@ -538,6 +548,25 @@ code{
       <button class="btn sm" onclick="mute15()">静音15分</button>
     </div>
   </div>
+
+  <!-- History Quick Switch & Archive Navigation Bar -->
+  <section class="hist-bar" id="histBar" aria-label="历史记录导航">
+    <div class="hist-left">
+      <span style="font-weight:800;font-size:13.5px">📅 历史记录与回溯</span>
+      <button class="btn xs" onclick="stepDay(-1)" title="前一天">◀ 前一天</button>
+      <select id="histDaySel" onchange="selectHistoryDay(this.value)" style="padding:4px 9px;font-size:12.5px;max-width:290px" title="选择有归档记录的历史日期">
+        <option value="">正在加载历史日期…</option>
+      </select>
+      <button class="btn xs" id="nextDayBtn" onclick="stepDay(1)" title="后一天">后一天 ▶</button>
+      <button class="btn xs primary" id="histTodayBtn" onclick="jumpToday()" style="display:none">回到今天</button>
+    </div>
+    <div class="hist-right">
+      <span class="pill info" id="histBannerBadge">今日实时档案</span>
+      <button class="btn xs soft" onclick="jumpToHistorySection('tl','clip')">🎬 当日录像</button>
+      <button class="btn xs" onclick="jumpToHistorySection('tl','snap')">📸 定时抓拍</button>
+      <button class="btn xs" onclick="jumpToHistorySection('trend')">📈 周/月趋势</button>
+    </div>
+  </section>
 
   <div class="top-grid">
     <!-- Live Camera & Health -->
@@ -689,12 +718,12 @@ code{
         <span class="card-icon" style="background:var(--indigo-bg);color:var(--indigo)" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
         </span>
-        当日成长与照护统计
+        <span id="summaryCardTitle">当日成长与照护统计</span>
       </h2>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <span class="pill ok" id="covLabel">加载中…</span>
-        <button class="btn xs" onclick="exportReport('csv',7)">📥 导出7天CSV</button>
-        <button class="btn xs" onclick="exportReport('md',7)">📄 随访MD</button>
+        <button class="btn xs" onclick="exportReport('csv',trendDays)">📥 导出CSV</button>
+        <button class="btn xs" onclick="exportReport('md',trendDays)">📄 随访MD</button>
       </div>
     </div>
     <div class="bar" id="budgetBar"></div>
@@ -768,13 +797,13 @@ code{
     </div>
   </section>
 
-  <!-- Timeline / 7-Day Trend / Structured Event Log -->
-  <section class="card">
+  <!-- Timeline / Multi-Day Trend / Structured Event Log -->
+  <section class="card" id="historyCard">
     <div class="tabs" role="tablist">
-      <button class="tab active" onclick="switchTab('tl',this)">今日时间轴 &amp; 回放</button>
-      <button class="tab" onclick="switchTab('trend',this)">近 7 天成长趋势</button>
-      <button class="tab" onclick="switchTab('raw',this)">原始结构化日志</button>
-      <button class="tab" onclick="switchTab('dev',this)">🛠️ 开发者日志</button>
+      <button class="tab active" id="tabBtn-tl" onclick="switchTab('tl',this)">📅 当日时间轴 &amp; 回放</button>
+      <button class="tab" id="tabBtn-trend" onclick="switchTab('trend',this)">📈 成长趋势（周 / 月）</button>
+      <button class="tab" id="tabBtn-raw" onclick="switchTab('raw',this)">原始结构化日志</button>
+      <button class="tab" id="tabBtn-dev" onclick="switchTab('dev',this)">🛠️ 开发者日志</button>
     </div>
     <div id="tab-tl"></div>
     <div id="tab-trend" style="display:none"></div>
@@ -848,7 +877,7 @@ const ROLE_ZH={mom:'妈妈',dad:'爸爸',grandma_maternal:'外婆',grandpa_mater
 const ROLE_COLOR={mom:'#e11d48',dad:'#0284c7',grandma_maternal:'#d97706',grandpa_maternal:'#0d9488',grandma_paternal:'#ea580c',grandpa_paternal:'#4f46e5',nanny:'#059669',parent:'#7c3aed'};
 const TL_DOT={care_log:'#0284c7',clip:'#0d9488',cry:'#e11d48',caregiver:'#7c3aed',sleep:'#4f46e5',sound:'#d97706'};
 
-let soundOn=false, sse=null, liveStreamOn=true, overlayOn=true, ovTimer=null, cachedTlItems=[], cachedContSegs=[], cachedSnaps=[], cachedRawLogs=[], tlFilter='all', rawFilter='all';
+let soundOn=false, sse=null, liveStreamOn=true, overlayOn=true, ovTimer=null, cachedTlItems=[], cachedClips=[], cachedContSegs=[], cachedSnaps=[], cachedRawLogs=[], tlFilter='all', rawFilter='all', trendDays=7, historyDays=[];
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function todayISO(){const d=new Date(Date.now()+8*3600e3);return d.toISOString().slice(0,10);}
@@ -941,14 +970,85 @@ function setWho(name,chipEl){
   if(chipEl)chipEl.classList.add('active');
   try{localStorage.setItem('bc_who',name);}catch(e){}
 }
+function shiftISO(dayStr,delta){
+  const parts=String(dayStr||todayISO()).split('-').map(Number);
+  const dt=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]+delta));
+  return dt.toISOString().slice(0,10);
+}
+function selectHistoryDay(day,scrollToCard=false){
+  if(!day)return;
+  const dp=document.getElementById('dayPick');
+  dp.value=day;
+  onDayChange();
+  if(scrollToCard){
+    const el=document.getElementById('historyCard');
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+function stepDay(delta){
+  const cur=document.getElementById('dayPick').value||todayISO();
+  const nxt=shiftISO(cur,delta);
+  if(nxt>todayISO())return;
+  selectHistoryDay(nxt);
+}
+function jumpToHistorySection(tabId,filterKey){
+  if(filterKey)tlFilter=filterKey;
+  const btn=document.getElementById('tabBtn-'+tabId);
+  if(btn)switchTab(tabId,btn);
+  if(tabId==='tl')renderTimeline();
+  const el=document.getElementById('historyCard');
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function loadHistoryDays(){
+  try{
+    const r=await (await fetch('/api/history/days?limit=60')).json();
+    historyDays=r.days||[];
+    syncHistoryBar();
+  }catch(e){}
+}
+function syncHistoryBar(){
+  const day=document.getElementById('dayPick').value||todayISO();
+  const isToday=day===todayISO();
+  const bar=document.getElementById('histBar');
+  if(bar)bar.classList.toggle('past',!isToday);
+  const tb=document.getElementById('todayBtn');
+  if(tb)tb.style.display=isToday?'none':'inline-flex';
+  const htb=document.getElementById('histTodayBtn');
+  if(htb)htb.style.display=isToday?'none':'inline-flex';
+  const ndb=document.getElementById('nextDayBtn');
+  if(ndb)ndb.disabled=isToday;
+  const badge=document.getElementById('histBannerBadge');
+  if(badge){
+    badge.className='pill '+(isToday?'ok':'warn');
+    badge.textContent=isToday?`今日实时档案 (${day})`:`正在回看历史：${day}`;
+  }
+  const sTitle=document.getElementById('summaryCardTitle');
+  if(sTitle)sTitle.textContent=isToday?'今日成长与照护统计':`${day} 历史成长与照护统计`;
+  const tlBtn=document.getElementById('tabBtn-tl');
+  if(tlBtn)tlBtn.textContent=isToday?'📅 今日时间轴 & 回放':`📅 ${day} 时间轴 & 回放`;
+  const sel=document.getElementById('histDaySel');
+  if(sel){
+    const list=[...historyDays];
+    if(!list.some(x=>x.day===day))list.unshift({day,events:0,clips:0,snapshots:0,care_logs:0,cries:0});
+    sel.innerHTML=list.map(d=>{
+      const parts=[];
+      if(d.day===todayISO())parts.push('今天');
+      if(d.clips)parts.push(`${d.clips}录像`);
+      if(d.snapshots)parts.push(`${d.snapshots}抓拍`);
+      if(d.cries)parts.push(`${d.cries}哭声`);
+      if(d.care_logs)parts.push(`${d.care_logs}打点`);
+      if(!parts.length&&d.events)parts.push(`${d.events}条事件`);
+      return `<option value="${esc(d.day)}"${d.day===day?' selected':''}>${esc(d.day)}${parts.length?' · '+parts.join(' / '):' · 无记录'}</option>`;
+    }).join('');
+  }
+}
 function jumpToday(){
   const dp=document.getElementById('dayPick');
   dp.value=todayISO();
   onDayChange();
 }
 function onDayChange(){
-  const day=document.getElementById('dayPick').value||todayISO();
-  document.getElementById('todayBtn').style.display=(day===todayISO()?'none':'inline-flex');
+  syncHistoryBar();
   loadDay();loadTrend();loadAiReport();loadActionCandidates();loadAudioScenes();
 }
 
@@ -1204,6 +1304,9 @@ async function loadStatus(){
     pills.push(`<span class="pill ${gs==='ACTIVE'?'warn':gs==='STILL'?'info':'ok'}">👁 画面：${STATE_ZH[gs]||gs}</span>`);
     const ss=(st.sleep&&st.sleep.state)||'UNKNOWN';
     pills.push(`<span class="pill ${ss==='ASLEEP'?'ok':ss==='AWAKE'?'warn':'info'}">💤 睡眠：${STATE_ZH[ss]||ss}</span>`);
+    if(st.sleep_roi_configured===false){
+      pills.push('<span class="pill warn" title="请前往 8090 面板标定婴儿床区域后开启入睡判定">🛏️ 未标定婴儿床 ROI（去 8090 框床开启入睡统计）</span>');
+    }
     if(st.cry){
       pills.push(`<span class="pill ${st.cry.open?'err':'ok'}">${st.cry.open?'😭 正在哭闹':'🔈 底噪 '+(st.cry.noise_floor_db??'--')+' dB · 省电跳过 '+(st.cry.skipped_quiet||0)+' 窗'}</span>`);
     }
@@ -1240,7 +1343,7 @@ function renderTimeline(){
     ['all','全部'],['clip','🎬 事件无损录像'],['snap','📸 静态定时抓拍'],['cont','🎞️ 24h连续底片'],['care_log','🍼 打点'],
     ['sleep','💤 睡眠'],['cry','😭 哭闹'],['sound','🎙️ 声学场景'],['caregiver','👤 家人']
   ];
-  const fbar=`<div class="filter-bar">${filters.map(([k,lbl])=>`<button class="chip ${tlFilter===k?'active':''}" onclick="tlFilter='${k}';renderTimeline()">${lbl}${k==='snap'&&cachedSnaps.length?' ('+cachedSnaps.length+')':''}${k==='cont'&&cachedContSegs.length?' ('+cachedContSegs.length+')':''}</button>`).join('')}</div>`;
+  const fbar=`<div class="filter-bar">${filters.map(([k,lbl])=>`<button class="chip ${tlFilter===k?'active':''}" onclick="tlFilter='${k}';renderTimeline()">${lbl}${k==='clip'&&cachedClips.length?' ('+cachedClips.length+')':''}${k==='snap'&&cachedSnaps.length?' ('+cachedSnaps.length+')':''}${k==='cont'&&cachedContSegs.length?' ('+cachedContSegs.length+')':''}</button>`).join('')}</div>`;
   if(tlFilter==='snap'){
     if(!cachedSnaps.length){
       document.getElementById('tab-tl').innerHTML=fbar+'<div class="empty-box">当日暂无静态定时抓拍（非激活/安睡状态下每 60 秒自动留存 1 张高清巡检图，极省硬盘且随时可回溯）。</div>';
@@ -1259,7 +1362,7 @@ function renderTimeline(){
     document.getElementById('tab-tl').innerHTML=fbar+`<div class="tl-wrap">${ch}</div>`;
     return;
   }
-  const items=tlFilter==='all'?cachedTlItems:cachedTlItems.filter(x=>x.type===tlFilter);
+  const items=tlFilter==='all'?cachedTlItems:(tlFilter==='clip'?cachedClips:cachedTlItems.filter(x=>x.type===tlFilter));
   if(!items.length){
     document.getElementById('tab-tl').innerHTML=fbar+'<div class="empty-box">当前筛选条件下暂无事件，可切换分类或查看「🎞️ 24h连续底片」。</div>';
     return;
@@ -1273,6 +1376,7 @@ function renderTimeline(){
       return `<div class="tl-item"><span class="tl-dot" style="background:${dotColor}"></span><div class="tl-head"><div class="tl-main">🎬 <b>录像剪辑</b> <code>${esc(it.event_id)}</code> · ${fmtDur(it.duration_s)} ${it.pinned?'<span class="pill ok">📌 已防删</span>':''} ${it.verdict?`<span class="pill info">${esc(it.verdict)}</span>`:''}</div><span class="tl-time">${fmtTime(it.ts)}</span></div>
         <div class="tl-actions">
           <button class="btn xs soft" onclick="playClip(this,'${esc(it.url)}')">▶ 播放</button>
+          <a class="btn xs" href="${esc(it.url)}" download="${esc(it.file)}">📥 下载</a>
           <button class="btn xs" onclick="markEvent('${esc(it.event_id)}','clip','correct','${esc(it.file)}',${it.ts},${it.end_ts})">✓ 准确/收藏</button>
           <button class="btn xs danger" onclick="markEvent('${esc(it.event_id)}','clip','false_positive','${esc(it.file)}',${it.ts},${it.end_ts})">✗ 误报</button>
           <button class="btn xs" onclick="markEvent('${esc(it.event_id)}','cry','correct','${esc(it.file)}',${it.ts},${it.end_ts},'饿了')">🍼饿了</button>
@@ -1347,6 +1451,7 @@ async function loadDay(){
     : '<div class="empty-box" style="grid-column:1/-1;padding:16px">当日暂无家人人脸来访记录（前往 8090 面板录入爸爸 / 妈妈 / 外婆人脸后自动统计陪护时长与安抚响应）</div>';
 
   cachedTlItems=tl.items||[];
+  cachedClips=tl.clips||[];
   cachedContSegs=tl.continuous||[];
   cachedSnaps=tl.snapshots||[];
   cachedRawLogs=tl.event_logs||[];
@@ -1393,18 +1498,31 @@ function buildBarSvg(days,getVal,unit,color,subBadgeFn){
   return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}<line x1="${padX}" y1="${baseY}" x2="${W-padX}" y2="${baseY}" stroke="currentColor" stroke-opacity="0.16"/>${bars}${labels}</svg>`;
 }
 
+function setTrendDays(n){trendDays=n;loadTrend();}
 async function loadTrend(){
   const day=document.getElementById('dayPick').value||todayISO();
-  const tr=await (await fetch('/api/trend?days=7&end='+day)).json();
+  const tr=await (await fetch(`/api/trend?days=${trendDays}&end=${day}`)).json();
   const days=tr.days||[];
+  const ctrl=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <button class="chip ${trendDays===7?'active':''}" onclick="setTrendDays(7)">近 7 天（周分析）</button>
+      <button class="chip ${trendDays===14?'active':''}" onclick="setTrendDays(14)">近 14 天</button>
+      <button class="chip ${trendDays===30?'active':''}" onclick="setTrendDays(30)">近 30 天（月分析）</button>
+      <span class="muted-text">点击下方任意日期行即可直达当天详情与回放</span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn xs" onclick="exportReport('csv',trendDays)">📥 导出${trendDays}天CSV</button>
+      <button class="btn xs" onclick="exportReport('md',trendDays)">📄 导出${trendDays}天MD</button>
+    </div>
+  </div>`;
   const sleepSvg=buildBarSvg(days,d=>Number(d.total_sleep_h||0),'h','#4f46e5',d=>d.night_wake_count?`🌙${d.night_wake_count}`:'');
   const milkSvg=buildBarSvg(days,d=>Math.round(Number(d.feed_ml_total||0)),'ml','#0284c7',d=>d.feed_count?`${d.feed_count}次`:'');
   const charts=`<div class="chart-grid">
     <div class="chart-box"><div class="chart-head"><span>😴 每日总睡眠时长（h）</span><span class="muted-text">🌙 表示夜醒次数</span></div>${sleepSvg}</div>
     <div class="chart-box"><div class="chart-head"><span>🍼 每日累计奶量（ml）</span><span class="muted-text">上方标注喂奶次数</span></div>${milkSvg}</div>
   </div>`;
-  const tbl=`<div class="tbl-wrap"><table><thead><tr><th>日期</th><th>睡眠(次/h)</th><th>最长连睡</th><th>醒/夜醒</th><th>喂奶(次/ml)</th><th>尿/便</th><th>离开(次/分)</th><th>哭声</th><th>家人来访</th><th>覆盖率</th></tr></thead><tbody>${days.map(d=>`<tr class="${d.day===day?'today-row':''}"><td><b>${esc(d.day)}</b></td><td>${d.sleep_count}次 / ${d.total_sleep_h}h</td><td>${d.longest_sleep_h}h</td><td>${d.wake_count} / <b>${d.night_wake_count}</b></td><td>${d.feed_count}次 / ${Math.round(d.feed_ml_total)}</td><td>${d.diaper_wet_count} / ${d.diaper_dirty_count}</td><td>${d.away_count}次 / ${d.total_away_min}m</td><td>${d.cry_count}次</td><td>${d.caregiver_visits}次</td><td>${d.coverage_pct}%</td></tr>`).join('')}</tbody></table></div>`;
-  document.getElementById('tab-trend').innerHTML=charts+tbl;
+  const tbl=`<div class="tbl-wrap"><table><thead><tr><th>日期（点行回看）</th><th>睡眠(次/h)</th><th>最长连睡</th><th>醒/夜醒</th><th>喂奶(次/ml)</th><th>尿/便</th><th>离开(次/分)</th><th>哭声</th><th>家人来访</th><th>覆盖率</th><th>操作</th></tr></thead><tbody>${days.slice().reverse().map(d=>`<tr class="trend-row ${d.day===day?'today-row':''}" onclick="selectHistoryDay('${esc(d.day)}',true)"><td><b>${esc(d.day)}</b></td><td>${d.sleep_count}次 / ${d.total_sleep_h}h</td><td>${d.longest_sleep_h}h</td><td>${d.wake_count} / <b>${d.night_wake_count}</b></td><td>${d.feed_count}次 / ${Math.round(d.feed_ml_total)}</td><td>${d.diaper_wet_count} / ${d.diaper_dirty_count}</td><td>${d.away_count}次 / ${d.total_away_min}m</td><td>${d.cry_count}次</td><td>${d.caregiver_visits}次</td><td>${d.coverage_pct}%</td><td><span class="btn xs soft">回看 →</span></td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('tab-trend').innerHTML=ctrl+charts+tbl;
 }
 
 function switchTab(id,btn){
@@ -1635,7 +1753,7 @@ async function loadActionCandidates(){
            <button class="btn xs" onclick="confirmAction('${esc(c.cand_id)}','diaper_wet',null,${c.start_ts},'${esc(c.clip_file||'')}')">💧 尿湿</button>
            <button class="btn xs warn" onclick="confirmAction('${esc(c.cand_id)}','diaper_dirty',null,${c.start_ts},'${esc(c.clip_file||'')}')">💩 大便</button>
            <button class="btn xs" onclick="confirmAction('${esc(c.cand_id)}','holding_soothe',null,${c.start_ts},'${esc(c.clip_file||'')}')">🤗 抱哄/拍嗝</button>
-           <button class="btn xs" onclick="vlmAction('${esc(c.cand_id)}','${esc(c.title)}',${c.start_ts})">🤖 AI 复核画面</button>
+           <button class="btn xs" onclick="vlmAction('${esc(c.cand_id)}','${esc(c.title)}',${c.start_ts},'${esc(c.clip_file||'')}')">🤖 AI 复核画面</button>
            <button class="btn xs danger" onclick="confirmAction('${esc(c.cand_id)}','ignored',null,${c.start_ts},'')">✗ 忽略</button>`;
       return `<div class="tl-item" style="margin-bottom:8px"><div class="tl-head"><div class="tl-main"><b>${esc(c.title)}</b> <span class="muted-text">${esc((c.hints||[]).join(' · '))}</span>${dosodTag}${vlmTag}</div><span class="tl-time">${fmtTime(c.start_ts)}</span></div><div class="tl-actions">${actions}</div></div>`;
     }).join('');
@@ -1648,13 +1766,15 @@ async function confirmAction(cid,act,ml,ts,clip){
   const j=await r.json();
   if(j.ok){toast(`✅ 已验证：${j.label}`+(j.care_log_id?'（已自动计入今日喂养/换片）':'')+(j.pinned?' · 片段已Pin':''));loadActionCandidates();loadDay();}
 }
-async function vlmAction(cid,ctx,ts){
-  toast('🤖 正在本地人脸打码并调用 DeepSeek 视觉复核…');
+async function vlmAction(cid,ctx,ts,clipFile=''){
+  toast('🤖 正在提取对应时段画面并做本地人脸打码复核…');
+  const day=document.getElementById('dayPick').value||todayISO();
   const r=await fetch('/api/action_candidates/verify_vlm',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({cand_id:cid,context:ctx,start_ts:ts})});
+    body:JSON.stringify({cand_id:cid,context:ctx,start_ts:ts,day,clip_file:clipFile})});
   const j=await r.json();
-  if(j.ok){toast(`🤖 复核结果：${j.action_label}（置信 ${Math.round(j.confidence*100)}%）`);loadActionCandidates();}
-  else toast('复核跳过：'+(j.status||j.error||'请检查私密时段或云 AI 配置'));
+  const srcTag=j.frame_source?(j.frame_source.startsWith('clip:')?' · 录像帧':j.frame_source.startsWith('snapshot:')?' · 抓拍帧':' · 实时帧'):'';
+  if(j.ok){toast(`🤖 复核结果：${j.action_label}（置信 ${Math.round(j.confidence*100)}%${srcTag}）`);loadActionCandidates();}
+  else toast('复核跳过：'+(j.error||j.status||'请检查私密时段或云 AI 配置'));
 }
 function vlmLiveAction(){return vlmAction('live-'+Math.floor(Date.now()/1000),'家长在 8088 主动发起当前实时画面动作识别复核',Date.now()/1000);}
 
@@ -1738,6 +1858,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   dp.value=todayISO();
   dp.addEventListener('change',onDayChange);
   document.getElementById('panelLink').href=`${location.protocol}//${location.hostname}:8090/`;
+  syncHistoryBar();loadHistoryDays();
   refreshSnap();loadStatus();loadSystem();loadDay();loadAiReport();loadActionCandidates();loadAudioScenes();loadAlertPolicy();pollOverlay();connectSSE();
   setInterval(loadStatus,8000);
   setInterval(loadSystem,8000);

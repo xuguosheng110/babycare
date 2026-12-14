@@ -443,7 +443,13 @@ def live(args, detect, healthy):
                 for ta in tacts:
                     if ta[0] == 'action_start':
                         evlog.emit('away', ta[1], ta[3], source='auto_vision', payload={'event_id': ta[2]})
-            iends = interactions.tick(t, gate.state)
+            iends = interactions.tick(
+                t, gate.state,
+                persons=o.persons,
+                boxes=o.boxes,
+                frame_wh=o.frame_wh,
+                sleep_roi=sleep_cfg.get('sleep_roi'),
+            )
             if iends:
                 intervals.interaction_apply(db, iends)
                 for ie in iends:

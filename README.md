@@ -1,173 +1,254 @@
-# Babycare — 局域网私有化新生儿安全守护与数据驱动成长陪伴系统
+<div align="center">
 
-[![Core Tests](https://github.com/xuguosheng110/babycare/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/xuguosheng110/babycare/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0d9488.svg)](./LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-RDK%20X5%20ARM64-4f46e5.svg)](#硬件清单)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-0284c7.svg)](#5-分钟快速上手)
+<img src="./docs/assets/hero-banner.jpg" alt="Babycare — Offline-First Edge AI Newborn Safety & Growth Companion" width="100%" />
 
-**Babycare** 是一套专为边缘算力板（首发支持 **地瓜机器人 RDK X5**）打造的 **100% 局域网私有化、离线优先、零公网暴露** 的婴幼儿安全监护与成长陪伴系统。
+<br />
 
-它不只是一台“能看画面、会报哭声”的摄像头工具，而是围绕 **「守护宝宝安全的每一天，用持续沉淀的真实数据驱动科学监护、抚养与成长陪伴」** 构建的家庭边缘 AI 底座：把每一天按时段拆解分析、自动归并吃睡拉尿哭闹与家人陪护记录，并持续向 **日分析 → 周分析 → 月分析** 的成长趋势洞察，以及 **多房间多摄像头 + 智能陪伴小车/机器人** 的全方位融合监护演进。
+<h1>🍼 Babycare</h1>
 
-> **安全与非医疗声明**：本项目仅供家庭日常照护辅助与成长趋势记录参考，**不构成医疗器械、医疗诊断或窒息/SIDS 防护承诺**；安全看护请始终以监护人现场照看为准。所有云端日报/视觉复核均默认关闭，且支持私密时段硬跳过与本地人脸自动打码。
+<p>
+  <strong>100% 局域网私有化 · 边缘 AI 新生儿安全守护与数据驱动成长陪伴系统</strong><br />
+  <sub>Offline-First Edge AI · Newborn Safety Guard, Multi-Modal Perception &amp; Longitudinal Growth Companion</sub>
+</p>
+
+<p>
+  <a href="https://github.com/xuguosheng110/babycare/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/xuguosheng110/babycare/test.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI%20Tests" alt="Core Tests" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-0d9488?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Hardware-RDK%20X5%2010%20TOPS%20BPU-4f46e5?style=flat-square&logo=arm&logoColor=white" alt="RDK X5 BPU" />
+  <img src="https://img.shields.io/badge/Privacy-100%25%20LAN%20Offline--First-059669?style=flat-square&logo=shield&logoColor=white" alt="100% LAN Offline" />
+  <img src="https://img.shields.io/badge/Vision-Zero--ROS2%20DOSOD%20%2B%20YOLO-0284c7?style=flat-square" alt="Zero-ROS2 DOSOD" />
+  <img src="https://img.shields.io/badge/Cloud%20AI-DeepSeek%20Auto--Latest%20(Optional)-7c3aed?style=flat-square" alt="DeepSeek Auto-Latest" />
+</p>
+
+<p>
+  <a href="#-为什么选择-babycare">✨ 为什么选它</a> &nbsp;·&nbsp;
+  <a href="#-边缘-ai-全栈算法引擎">🧠 AI 算法引擎</a> &nbsp;·&nbsp;
+  <a href="#-5-分钟极速上手">🚀 5 分钟上手</a> &nbsp;·&nbsp;
+  <a href="#-无网自动热点配网零串口搬家即用">📶 无网自动配网</a> &nbsp;·&nbsp;
+  <a href="#-演进蓝图从单床守护到具身陪伴生态">🗺️ 演进蓝图</a> &nbsp;·&nbsp;
+  <a href="./docs/QUICKSTART.md">📖 装机手册</a>
+</p>
+
+</div>
 
 ---
 
-## 核心理念：从“安全守护”到“数据驱动的成长陪伴”
+> [!IMPORTANT]
+> **安全与非医疗声明**：Babycare 面向家庭日常照护辅助、作息节律记录与成长趋势分析，**不构成医疗器械、医学诊断或窒息 / SIDS 防护承诺**；安全看护请始终以监护人现场照看为准。所有云端日报与多模态复核均默认关闭，启用后强制执行 **本地成人人脸高斯打码（Fail-Closed）+ 30 分钟私密时段硬跳过 + 日预算封顶熔断**。
+
+---
+
+## 📊 RDK X5 实机实测表现（24/7 长期运行）
+
+| ⚡ 原生直播延迟与帧率 | 🤖 整机 BPU 占用与温控 | 🔇 声学门控省电率 | 💾 2TB 硬盘写入策略 | 🔒 隐私与离线韧性 |
+| :---: | :---: | :---: | :---: | :---: |
+| **20–30 fps 零转码**<br /><sub>WebRTC / fMP4 直通 · 0% X5 转码</sub> | **~13% BPU · ~41°C**<br /><sub>YOLO + Pose + FaceID + 二轮 DOSOD</sub> | **跳过 75%–90% 推理**<br /><sub>L0 rFFT 自适应底噪 + 521 类 YAMNet</sub> | **事件无损 + 60s 抓拍**<br /><sub>动态/哭闹录 MP4 · 静态日均 ~38MB</sub> | **0 公网暴露**<br /><sub>断网 90s 自动拉起本地配网热点</sub> |
+
+---
+
+## ✨ 为什么选择 Babycare？
+
+市面上大多数商用婴儿监护器停留在 **“上传云端 + 简单画面移动侦测 + 疯狂误报”**；而 Babycare 围绕 **「守护宝宝安全的每一天，用连续沉淀的真实数据驱动科学监护、抚养与长期陪伴」** 从底层重新设计：
+
+| 维度 | 传统云端婴儿监护器 | 🍼 Babycare（边缘 AI 家庭私有底座） |
+| :--- | :--- | :--- |
+| **数据隐私** | 视频/声音上传厂商云服务器，付费订阅 | **100% 局域网私有存储**（本地 SQLite + 外接 2TB 硬盘），拔掉外网全功能照跑 |
+| **抗误报能力** | 光影变化、空椅子、红外噪点频繁狂报 | **四层视觉防误报**（骨骼验真 + 静物自学习 + 4.5s 追踪滑行 + 夜视降噪）+ 声学自适应底噪 |
+| **声音理解** | 仅音量分贝报警，分不清哭声和开门声 | **YAMNet 521 类零额外算力** 同步追踪 **7 大居家/母婴声景** + **4 套哭声方案影子对比** |
+| **细粒度照护** | 只能看画面，不知道谁哄的、喂了几次 | **4 级 FaceID 家人陪护统计** + **二轮高清 DOSOD 奶瓶/换片道具识别** + 家长 1 秒闭环确认 |
+| **成长复盘** | 碎片报警消息，看完即忘 | **24h 100% 诚实时间闭合** + **历史回溯中心** + **日 / 周 / 月成长趋势** + **DeepSeek 自动最新模型复盘** |
+| **多环境迁移** | 换个 Wi-Fi 或去月子中心就得重配绑定 | **无网 90 秒自动拉起热点**，手机或 **3.5 寸床头触控屏** 零串口一键切换新 Wi-Fi |
+
+---
+
+## 🌱 核心理念：从“安全守护”到“数据驱动的成长陪伴”
 
 ```mermaid
 flowchart LR
-  L1["L1 全天候安全守护（秒级实时）\n原生满帧直播 · 实时目标追踪\n7大声学场景 · 云台防跑偏 · 分道防刷屏告警"]
-  L2["L2 分时段实时分析与日汇总（日分析）\n24h 100%时间闭合 · 睡眠/清醒窗归并\n奶量/尿便/哭闹/家人安抚响应 · 每日AI复盘"]
-  L3["L3 周期趋势洞察（周分析 / 月分析）\n连睡爬坡曲线 · 夜醒收敛趋势\n奶量与作息规律 · 哭闹高发时段与诱因归因"]
-  L4["L4 科学抚养与全方位陪伴（持续演进）\n月龄自适应抚养参考 · 儿保随访档案\n多房间多机位融合 · AI陪伴小车/机器人联动"]
+  L1["🛡️ L1 全天候安全守护<br/>20-30fps 零转码直播 · 实时追踪<br/>7大声景 · 云台防跑偏 · 分道防刷屏告警"]
+  L2["📅 L2 分时段实时分析与日汇总<br/>24h 100%时间闭合 · 睡眠/夜醒归并<br/>奶量/尿便/哭闹/家人到场延迟 · AI复盘"]
+  L3["📈 L3 周 / 月成长趋势洞察<br/>历史任意日期一键回溯 · 连睡爬坡曲线<br/>夜醒收敛 · 奶量节律 · 儿保随访档案"]
+  L4["🤖 L4 科学抚养与具身陪伴<br/>月龄自适应抚养模型 · 端侧动作微调<br/>多房间多机位融合 · 陪伴小车/机器人"]
 
   L1 --> L2 --> L3 --> L4
 ```
 
-- **守护安全的每一天**：通过 10 TOPS BPU 实时视觉检测与目标惯性追踪（抗短暂背身/遮挡不抖动）、YAMNet 521 类多场景声学分析、ONVIF 云台防跟人跑偏守护、实时告警与成长日报频道物理分道，让家长既不漏关键动态，也不被高频误报打扰。
-- **分时段实时分析与日汇总**：把每一天 24 小时严格 100% 闭合为「睡眠 / 清醒 / 离开 / 待确认 / 离线」时间预算，自动防抖归并睡眠次数、最长连睡、夜醒次数、喂奶奶量、尿湿大便、哭闹波次与每位家人的陪护时长/哭声响应延迟。
-- **日 / 周 / 月多尺度成长趋势**：用长期连续的数据替代“凭印象带娃”，持续追踪宝宝在每天不同时段、每周对比、每月成长中的作息节律与需求变化，反哺科学抚养、作息引导与高质量陪伴。
-- **双端极简分工（手机看细节 + 3.5 寸屏快查）**：
-  - **手机 / 电脑主站（`:8088`）**：原生 **20–30 fps 零转码直播**（WebRTC + fMP4 直通）、AI 追踪框叠加、事件无损回放、静态每分钟抓拍画廊、7 天成长趋势、儿保随访报表导出与完整 AI 复盘；
-  - **床头 3.5 寸 SPI 触控看板（`/kiosk`）**：**零视频解码开销**，专注一眼快查今日照护汇总、AI 实时反馈、最新守护动态与板端脱敏系统日志、BPU/温度/硬盘遥测与 3 秒大按钮快记，配合 XFCE 桌面置顶悬浮胶囊「🍼 返回看板」一键切换。
-
 ---
 
-## 核心能力一览（当前已落地）
+## 🧠 边缘 AI 全栈算法引擎
 
-- **⚡ 原生满帧零转码直播 + 实时目标追踪与门控**：通过 `go2rtc` 透传摄像头原生 H.264 码流（WebRTC `:8555` → HTTP fMP4 `/api/stream/mp4` → MJPEG 三级自适应，实测 **20.0 fps · 0% 板端转码 CPU**）；后端从低延迟 RTSP 流持续抽帧运行 BPU YOLO + 姿态关键点 + 速度预测与确认目标惯性滑行保持（`coast_s`）+ 背身躯干验证，既杜绝空椅子误报，又避免短暂遮挡导致状态抖动。
-- **🧠 BPU + CPU 异构多模态感知**：
-  - **视觉（10 TOPS BPU）**：婴儿床 ROI 睡眠状态机 + **4 级级联 FaceID**（自动识别爸爸/妈妈/外婆等 10 类家庭角色，统计床边陪护与哭声到场响应时间）+ ONVIF 云台防跑偏自动归位；
-  - **声学（YAMNet 521 类 · 零额外算力）**：L0 自适应底噪门控省电 + **4 套哭声验证方案同帧影子对照**（默认 `weighted_distress` 适配低底噪家庭环境）+ **7 大母婴与居家声学场景**（婴儿哭闹/呜咽、婴儿笑声/咿呀学语、人声陪护/叹气、咳嗽/喷嚏/拍嗝、开关门/敲门、水流/白噪音、烟感/火警）。
-- **💾 事件无损录像 + 静态每分钟定时抓拍**：默认按需写入 —— 仅在检测到动态/哭闹等事件时触发无损 MP4 录像（`-c:v copy`），静置/安睡/无人时段每 **60 秒** 自动留存 1 张高清巡检抓拍图（日均静态仅约 38 MB，极省硬盘磨损且随时可在 8088「📸 静态定时抓拍」画廊回溯）；同时保留 `babycare-continuous` 24/7 连续底片录像作为可选模块。
-- **🔔 实时告警与每日成长日报物理分道 + 防刷屏热更新**：实时急救告警（哭声/断流/磁盘/跑偏）与晚间成长日报独立配置飞书 Webhook 通道，互不串扰；哭声推送内置持续防抖 + 波次去重 + 默认 5 分钟冷却 + 每小时次数上限，8088 顶栏一键切换频率（热加载免重启，不泄露密钥）。
-- **📶 离线自动热点配网 & 换环境无缝迁移**：适配家中、月子中心、亲戚家多场景切换；无网持续 90 秒自动拉起 `Babycare-Setup-XXXX` 局域网热点，手机或 3.5 寸触控屏均可零串口配网，密码输错自动回退热点永不失联。
+Babycare 采用 **“廉价门控前置 → 重模型按需唤醒 → 多帧时间窗防抖 → 语义归并成‘次’”** 的分层流水线，把 10 TOPS BPU 算力用在刀刃上：
 
----
+| 模块 | 核心模型 / 算法 | 运行单元 | 触发策略 | 解决的实际痛点 |
+| :--- | :--- | :---: | :--- | :--- |
+| **原生满帧直播** | `go2rtc` WebRTC → fMP4 → MJPEG | 硬件零转码 | 按需透传 20–30fps | 手机毫秒级低延迟预览，不抢占板端 CPU/BPU |
+| **视觉去误报感知** | `YOLO26M` + `YOLOv8s-Pose` + SORT 滑行 | **RDK X5 BPU** + CPU | 3 fps 常驻门控 | 17 点骨骼验真（兼容背身照护）+ 6h 静态椅物黑名单 + 4.5s 遮挡滑行防跳 0 + 夜视去噪 |
+| **睡眠与门控 FSM** | 滞回滑窗门控 + 婴儿床 ROI 睡眠状态机 | CPU | 多帧时间窗 | 四重硬条件判入睡（静止 10m + 无哭声 + 有人 ≥80% + 在床 ROI ≥80%），空床 60s 强制退出 |
+| **4 级家庭人脸** | `YuNet` 5 点对齐 + `faceID.hbm` | CPU + **X5 BPU** | 有人时 ≤1 fps | 自动识别爸妈/外婆/月嫂等 10 类角色，记录陪护时长与哭声响应秒数；大人离开即闭合会话 |
+| **二轮复检道具感知** | 纯 Python **DOSOD**（零 ROS2，BPU ~30ms） | **RDK X5 BPU** | 有人 / 运动突发 / 哭声 | **Stage 1 全图宽召回(0.14) → Stage 2 局部裁剪放大高清复检(0.25)** + HOI 空间过滤 + 静态桌杯黑名单 |
+| **多场景声学分析** | L0 rFFT 频带门控 + `YAMNet` (521 类) | CPU (TFLite) | 超过动态底噪唤醒 | 省 75%–90% 算力；同帧并行验证 **4 套哭声方案**（默认 `weighted_distress`）+ **7 大居家声景** |
+| **云端复盘与复核** | **DeepSeek Auto-Latest**（默认 `deepseek-flash` → `V4.1-Flash-1214`） | 云端（完全可选） | 手动触发 / 每日定时 | 自动探测 `/v1/models` 追踪最新版 + 退役 404 自愈；历史复核自动抽当时录像/抓拍帧并强制人脸打码 |
 
-## 系统架构
+### 全栈系统架构
 
 ```mermaid
-flowchart LR
-  subgraph Input["感知与输入层"]
-    IPC["RTSP/ONVIF IPC 摄像头\n原生 20-30fps 码流 + 16kHz 音频"]
-    DISK["外接录像数据盘\n/mnt/babycare-data"]
+flowchart TB
+  subgraph SRC["📷 感知输入与持久化存储"]
+    IPC["RTSP / ONVIF IPC 摄像头<br/>20-30fps 视频 + 16kHz 音频"]
+    DISK["外接 2TB 录像数据盘<br/>/mnt/babycare-data (ext4)"]
   end
 
-  subgraph Edge["RDK X5 边缘计算层（10 TOPS BPU + 8核 ARM64）"]
-    G2R["go2rtc 本地流中继\nRTSP :8554 · WebRTC :8555"]
-    GATE["babycare-gate 实时感知与追踪\nBPU YOLO/Pose + 惯性追踪 + 4级FaceID\n睡眠FSM · YAMNet 7场景 & 4方案影子验证"]
-    REC["事件无损录像 + 60s 静态抓拍\n-c:v copy 事件片段 + 定时巡检图"]
-    DB["统一成长数据底座\nbabycare.sqlite + JSONL 结构化日志"]
-    WIFI["babycare-wifi-ap\n无网 90s 自动拉起配网热点"]
+  subgraph EDGE["⚡ RDK X5 边缘计算层（10 TOPS BPU + 8核 ARM64）"]
+    G2R["go2rtc 本地流枢纽<br/>RTSP :8554 · WebRTC :8555"]
+    VIS["视觉与追踪流水线 (BPU)<br/>YOLO26M · YOLOv8s-Pose · 4.5s滑行<br/>4级 FaceID · 二轮高清 DOSOD + 静物黑名单"]
+    AUD["声学多场景流水线 (CPU)<br/>L0 自适应底噪 rFFT · YAMNet 521类<br/>4方案哭声影子验证 · 7大居家声景"]
+    FSM["高层状态机与语义归并<br/>Gate/Sleep FSM · 真实空床抱离 · 100%时间闭合<br/>事件无损 MP4 + 60s 静态抓拍"]
+    DB["统一成长数据底座<br/>babycare.sqlite (WAL) + JSONL 日志"]
+    AP["离线自动配网守护<br/>babycare-wifi-ap (无网 90s 自动开热点)"]
   end
 
-  subgraph UI["双端交互与分道推送层"]
-    P8088["8088 手机/PC 家长主站\n20fps 零转码直播 · 录像/抓拍回放\n3秒打点 · 趋势报表 · BPU监控 · /wifi"]
-    P8090["8090 运维与标定面板\n人脸入库 · 床位ROI · 场景切换 · 参数回滚"]
-    LCD["3.5寸 SPI 床头状态看板（零视频开销）\n今日总览 · 守护动态/系统日志 · 3秒快记 · 板卡遥测"]
-    BOT["双通道飞书推送（可选）\n实时告警通道（防刷屏） / 独立成长日报通道"]
+  subgraph UX["📱 双端交互、运维与可选推送"]
+    P8088["8088 家长主站（手机 / PC）<br/>20fps 直播 · 历史回溯中心 · 3秒打点<br/>周/月趋势 · AI复盘 · BPU遥测 · /wifi"]
+    LCD["3.5寸 SPI 床头看板 (/kiosk)<br/>零视频解码 · 今日总览 · 守护动态/日志<br/>3秒大按钮快记 · 悬浮「返回看板」胶囊"]
+    P8090["8090 标定与运维面板<br/>家庭人脸录入 · 婴儿床 ROI · 参数热回滚"]
+    OUT["可选外发通道（默认关闭）<br/>飞书告警群 / 独立日报群 · DeepSeek Auto-Latest"]
   end
 
   IPC --> G2R
-  G2R --> GATE --> DB
-  GATE --> REC --> DISK
-  G2R -->|"WebRTC / fMP4 满帧零转码直通"| P8088
+  G2R --> VIS --> FSM
+  G2R --> AUD --> FSM
+  FSM --> DB
+  FSM --> DISK
+  G2R ==>|"WebRTC / fMP4 满帧零转码直通"| P8088
   DB --> P8088
-  DB --> P8090
   DB --> LCD
-  DB --> BOT
-  WIFI -.-> P8088
-  WIFI -.-> LCD
+  DB --> P8090
+  DB -.->|"脱敏统计 / 本地人脸打码帧"| OUT
+  AP -.-> P8088
+  AP -.-> LCD
 ```
 
 ---
 
-## 硬件清单
+## 📱 多端极简分工（细节看手机 · 夜间看床头屏）
 
-| 组件 | 推荐规格 | 是否必需 | 说明 |
-| --- | --- | --- | --- |
-| **边缘主控板** | 地瓜机器人 **RDK X5**（8GB / 16GB，RDK OS / Ubuntu 22.04 aarch64） | 必需 | 10 TOPS BPU 跑视觉检测、姿态与人脸识别，CPU 跑 YAMNet 声学分析与 Web 服务 |
-| **摄像头** | 支持标准 **RTSP + ONVIF** 的家用 IPC（如 TP-LINK IPC44AN/54 等） | 必需 | 建议主码流留证录像、子码流 H.264 做满帧实时预览与感知（亦兼容 USB 摄像头） |
-| **存储盘** | 1TB–2TB USB 3.0 移动硬盘（`ext4`，挂载到 `/mnt/babycare-data`） | 强烈推荐 | 存放事件无损录像、静态每分钟定时抓拍与长期成长 SQLite/JSONL 档案 |
-| **3.5 寸触控屏** | 微雪 Waveshare 3.5inch RPi LCD (F)（ST7796S SPI + GT911 I2C 触控） | 可选配件 | 直插 40-pin 排针，零视频开销床头状态/日志/硬件快查看板 + 一键快记 + 触控配网（底层驱动独立封装于 [`third_party/rdk-lcd35f/`](./third_party/rdk-lcd35f/)） |
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🌐 手机 / PC 家长主站 <code>:8088</code></h3>
+      <ul>
+        <li><b>原生满帧直通直播</b>：WebRTC / fMP4 零转码 + AI 追踪/人脸/二轮复检道具框叠加</li>
+        <li><b>历史记录回溯中心</b>：前一天/后一天、有数据日期快选、全量无损录像与 60s 抓拍画廊</li>
+        <li><b>3 秒夜间快记</b>：喂奶 ml、尿湿/大便性状、30 分钟私密模式、支持 5 秒撤销</li>
+        <li><b>周 / 月成长趋势</b>：7 / 14 / 30 天可视化图表，点日期行直达当天回放，支持 CSV/MD 导出</li>
+        <li><b>硬件与开发日志</b>：BPU/温度/内存/磁盘监控 + 脱敏 journald 日志导出</li>
+      </ul>
+    </td>
+    <td width="33%" valign="top">
+      <h3>📟 3.5 寸床头触控看板 <code>/kiosk</code></h3>
+      <ul>
+        <li><b>零视频解码开销</b>：专为床头小屏优化，不拉流不发热、夜间柔和不刺眼</li>
+        <li><b>4 大触控页签</b>：今日总览 / 守护动态与脱敏日志 / 3 秒大按钮快记 / 板卡与配网</li>
+        <li><b>悬浮返回胶囊</b>：切回桌面后屏幕角落常驻「🍼 返回看板」置顶胶囊，一点即回</li>
+        <li><b>屏上离线配网</b>：无网自动弹出热点凭据条，内置软键盘无需手机即可连新 Wi-Fi</li>
+        <li><b>独立驱动复用</b>：底层 ST7796S + GT911 独立封装在 <a href="./third_party/rdk-lcd35f/"><code>third_party/rdk-lcd35f</code></a></li>
+      </ul>
+    </td>
+    <td width="33%" valign="top">
+      <h3>⚙️ 运维与标定面板 <code>:8090</code></h3>
+      <ul>
+        <li><b>婴儿床 ROI 框选</b>：可视化鼠标拖拽标定婴儿床安全睡眠区</li>
+        <li><b>10 类家庭人脸库</b>：实时抓拍或照片入库，自动评估清晰度与偏航角</li>
+        <li><b>参数可视化调优</b>：感知、声学、睡眠、DOSOD、人脸参数在线修改 + 一键回滚</li>
+        <li><b>多场景配置档案</b>：家中 / 月子中心一键切换，支持 MAC 寻址防 IPC 漂移</li>
+        <li><b>局域网密码保护</b>：本地 <code>0600</code> 密钥登录，严禁公网访问</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 5 分钟快速上手
+## 🧰 硬件清单
 
-### 第 1 步：克隆仓库
+| 组件 | 推荐规格 | 必需 | 说明 |
+| :--- | :--- | :---: | :--- |
+| **边缘主控板** | 地瓜机器人 **RDK X5**（8GB / 16GB，RDK OS / Ubuntu 22.04 ARM64） | ✅ | 10 TOPS BPU 跑 YOLO26M / Pose / FaceID / DOSOD；CPU 跑 YAMNet 与 Web 服务 |
+| **网络摄像头** | 任意支持 **RTSP + ONVIF** 的家用 IPC（如 TP-LINK IPC44AN/54 等） | ✅ | 支持主/子双码流与 ONVIF 预设位云台防跑偏（亦兼容 USB 摄像头） |
+| **外接存储盘** | 1TB–2TB USB 3.0 硬盘（`ext4`，挂载 `/mnt/babycare-data`） | ⭐ 强烈推荐 | 存放事件无损 MP4、60s 静态抓拍与长期成长 SQLite/JSONL 档案 |
+| **3.5 寸触控屏** | Waveshare 3.5inch RPi LCD (F)（ST7796S SPI + GT911 电容触控） | ⚪ 可选 | 40-pin 直插，作为床头零开销状态/日志快查看板与离线配网屏 |
+
+---
+
+## 🚀 5 分钟极速上手
+
+### 第 1 步 · 克隆仓库
 ```bash
 git clone https://github.com/xuguosheng110/babycare.git
 cd babycare
 ```
 
-### 第 2 步：一键安装（自动安装依赖、模型、服务与离线自动配网）
+### 第 2 步 · 一键安装（依赖 + BPU/声学模型 + 系统服务 + 离线自动配网）
 ```bash
-# 仅安装核心守护服务 + 无网自动热点配网（推荐标准部署）：
+# 标准部署（核心守护服务 + 离线自动热点配网）：
 make install
 
-# 如果已插上微雪 3.5 寸 SPI 触控屏，直接全家桶一键安装：
+# 含微雪 3.5 寸 SPI 触控屏的全家桶部署：
 make install-all
-```
-> 想先预览会执行哪些操作而不改动系统？运行：`bash scripts/quickstart.sh --dry-run`
 
-### 第 3 步：填入你的摄像头 RTSP 并运行一键体检
+# （可选）启用零 ROS2 的 DOSOD BPU 开放词汇道具识别（奶瓶/纸尿裤/安抚奶嘴）：
+make install-dosod
+```
+> [!TIP]
+> 想先预览将执行哪些操作而不改动系统？运行：`bash scripts/quickstart.sh --dry-run`
+
+### 第 3 步 · 填入你的 IPC 摄像头 RTSP 并执行一键体检
 ```bash
-# 1. 编辑摄像头流地址（将 @IPC_USER@ / @IPC_PASS@ / @IPC_HOST@ 替换为你的摄像头信息）
+# 1. 配置摄像头 RTSP（将 @IPC_USER@ / @IPC_PASS@ / @IPC_HOST@ 替换为你的摄像头信息）
 sudo nano /etc/babycare/go2rtc.yaml
 sudo systemctl restart babycare-go2rtc babycare-gate
 
-# 2. 一键系统体检（检查 BPU、磁盘、RTSP、YAMNet、全部服务并打印局域网入口与离线配网凭据）
+# 2. 一键全链路健康体检（核验 BPU、磁盘、RTSP、YAMNet、全部服务并打印局域网访问地址）
 babycare-doctor
 ```
 
-看到全部 `[OK]` 后，用手机或电脑浏览器打开体检报告打印的局域网地址即可使用：
-- **家长日常看护主站（手机推荐）**：`http://<板卡IP>:8088/`
+看到全部 `[OK]` 后，在手机或电脑浏览器打开体检报告打印的局域网入口即可使用：
+- **家长主站（推荐加入手机主屏幕）**：`http://<板卡IP>:8088/`
 - **离线 Wi-Fi 配网页**：`http://<板卡IP>:8088/wifi`
-- **3.5 寸触控屏状态看板**：`http://<板卡IP>:8088/kiosk`
-- **高级运维与算法面板**：`http://<板卡IP>:8090/`
+- **3.5 寸床头状态看板**：`http://<板卡IP>:8088/kiosk`
+- **运维与床位标定面板**：`http://<板卡IP>:8090/`
 
-更详细的首次装机、硬盘格式化挂载、人脸入库、云台防跑偏与飞书告警配置，请查阅 **[完整新手装机手册 `docs/QUICKSTART.md`](./docs/QUICKSTART.md)**。
+> 详细首次装机、硬盘格式化挂载、家庭人脸入库、云台防跑偏与飞书/DeepSeek 配置，请阅读 **[完整新手装机手册 `docs/QUICKSTART.md`](./docs/QUICKSTART.md)**。
 
 ---
 
-## 无网自动配网（零串口 / 换环境即插即用）
+## 📶 无网自动热点配网（零串口 · 搬家 / 月子中心即插即用）
 
-> **核心疑问：还没连上网、进不去网页时，怎么知道热点名和密码？怎么操作？**
+断网或搬到月子中心/新家时，**无需接串口、无需插显示器**：
 
-- **自动触发状态**：安装 `--with-wifi-ap` 后，守护服务 `babycare-wifi-ap` 开机常驻。**已联网时热点静默待命**（不干扰家庭 Wi-Fi）；一旦同时无有线网且无可用 Wi-Fi 持续 **90 秒**，板卡**自动拉起**本地 WPA2 热点。
-- **默认统一凭据（随时可用命令行 `babycare-doctor` 或 `babycare-wifi guide` 查到）**：
-  - **热点名称（SSID）**：`Babycare-Setup-<板卡 wlan0 MAC 后 4 位>`（如 `Babycare-Setup-7944`，手机 Wi-Fi 列表直接搜 `Babycare-Setup-`）
-  - **默认 WPA2 密码**：`babycare88`
-  - **固定配网网址**：`http://10.42.0.1:8088/wifi`（不依赖外网和路由器；纯离线看护主站为 `http://10.42.0.1:8088/`）
+- **自动触发**：有网时热点静默不干扰 Wi-Fi；一旦同时无有线网且无可用 Wi-Fi 持续 **90 秒**，板卡自动拉起 WPA2 热点。
+- **默认凭据**（随时可跑 `babycare-wifi guide` 或 `babycare-doctor` 查看）：
+  - **热点名称**：`Babycare-Setup-<wlan0 MAC 后 4 位>`（如 `Babycare-Setup-7944`）
+  - **默认密码**：`babycare88`（可在 `/etc/babycare/wifi-ap.json` 自定义）
+  - **固定网址**：配网 `http://10.42.0.1:8088/wifi` ｜ 纯离线看护主站 `http://10.42.0.1:8088/`
+- **防失联回退**：输错新 Wi-Fi 密码或超时会自动退回热点模式；带 3.5 寸屏时顶部自动亮出凭据条，直接在屏上点选连网。
 
-### 两种配网方式（按是否有屏二选一）
-
-1. **无屏模式（搬到月子中心 / 新家 / 开源新用户）**：
-   1. 开发板通电开机，等待约 **90 秒**，手机 Wi-Fi 列表会出现 `Babycare-Setup-XXXX`；
-   2. 手机连接该热点，输入默认密码 `babycare88`（或你提前改过的密码）；
-   3. 手机浏览器输入固定地址 **`http://10.42.0.1:8088/wifi`** → 点选新环境 Wi-Fi → 输入密码连接；
-   4. **防失联保护**：若密码输错或超时，板卡自动退回热点模式；若现场完全没有路由器，手机连热点打开 `http://10.42.0.1:8088/` 也能直接离线看护与打点。
-2. **带 3.5 寸 SPI 触控屏模式（最省心，连手机都不用切）**：
-   - 断网自动开热点时，3.5 寸屏顶部会**自动亮出橙色提示条**直接显示热点名、密码与 `10.42.0.1:8088/wifi`；
-   - 点击提示条（或底栏 `⚙️ 板卡 → 📶 Wi-Fi配网`），可直接在屏上扫描周边 Wi-Fi 并用屏幕软键盘输密码直连。
-
-### 自定义热点名称 / 密码 / 触发秒数
-
-编辑 `/etc/babycare/wifi-ap.json`（密码至少 8 位）并重启守护服务：
+<details>
+<summary><b>🔧 展开查看：自定义热点配置 JSON 与常用运维命令（<code>Makefile</code>）</b></summary>
 
 ```bash
-# 随时打印本机真实热点名、密码、固定配网地址与操作步骤
-babycare-wifi guide
-# 或运行综合体检（底部也会一并展示离线配网凭据）
-babycare-doctor
-
-# 自定义热点名、密码或自动触发秒数（默认 90 秒）
-sudo nano /etc/babycare/wifi-ap.json
+make help             # 查看所有快捷命令
+make test             # 运行全部 Python 离线单元测试
+make doctor           # 一键系统体检（BPU/温度/Wi-Fi/磁盘/RTSP/离线配网凭据）
+make install          # 一键部署核心系统 + 无网自动配网
+make install-all      # 一键部署核心系统 + 无网自动配网 + 3.5寸 SPI 触控屏
+make install-dosod    # 下载官方 DOSOD-S RDK X5 BPU 模型（无 ROS2）并启用二轮复检道具感知
+make wifi-guide       # 打印本机离线配网热点名称、密码与操作指引
+make wifi-ap          # 手动立即开启离线配网热点
+make lcd-status       # 检查 3.5寸 SPI 屏硬件（SPI/I2C5/GT911/systemd）
 ```
 
+自定义 `/etc/babycare/wifi-ap.json` 示例（改完执行 `sudo systemctl restart babycare-wifi-ap`）：
 ```json
 {
   "enabled": true,
@@ -180,82 +261,61 @@ sudo nano /etc/babycare/wifi-ap.json
   "portal_port": 8088
 }
 ```
-
-```bash
-sudo systemctl restart babycare-wifi-ap
-```
-
-> **搬家 / 月子中心小提示**：若摄像头（IPC）一并带去新环境，连上新 Wi-Fi 后摄像头 IP 会变化，只需在 `8090` 面板或 `/etc/babycare/go2rtc.yaml` 更新一次 IPC 地址即可。
+</details>
 
 ---
 
-## 演进路线图与未来方向（Roadmap）
+## 🗺️ 演进蓝图：从单床守护到具身陪伴生态
 
-Babycare 的长期目标不是止步于单点婴儿床监控，而是构建一套**伴随宝宝成长的私有化家庭多模态感知与陪伴底座**：
-
-| 阶段 | 里程碑主题 | 核心能力规划与演进方向 |
-| --- | --- | --- |
-| **v2.0 – v2.1（已落地）** | **单场景边缘安全守护与日成长底座** | • RDK X5 BPU+CPU 全栈局域网闭环、原生满帧零转码直播与实时目标追踪<br>• 4 级 FaceID 家人陪护统计、YAMNet 7 大声学场景 & 4 套影子哭声验证<br>• 事件无损录像 + 静态 60s 定时抓拍、告警与日报分道防刷屏<br>• 3.5 寸 SPI 床头状态/日志看板（独立第三方驱动库）、无网 90s 自动配网、日汇总与 7 天趋势导出、自动化 CI |
-| **v2.2（近期规划）** | **日 / 周 / 月多尺度成长分析闭环** | • **分时段作息热力图**：按 24 小时呈现睡眠、清醒、喂奶、哭闹高发时段分布<br>• **周分析（Weekly）与月分析（Monthly）对比看板**：自动追踪最长连续睡眠爬坡、夜醒次数收敛、日均奶量/喂养间隔演进与家人照护分工变化<br>• **定时周报 / 月报与儿保随访档案**：自动生成周/月成长复盘卡片与可打印随访包（PDF / Markdown / CSV），让数据真正指导科学抚养 |
-| **v2.3（中期规划）** | **精细情绪理解与月龄自适应陪伴** | • **哭声诱因与情绪细粒度分类**：基于家长在 8088 持续标注与 Pin 收藏的真实样本，支持本地轻量增量微调（饿了 / 困了 / 尿湿 / 胀气 / 求抱）<br>• **月龄自适应节律模型**：覆盖 `0–3 月（高频喂养/昼夜节律建立）→ 4–6 月（翻身安全/并觉）→ 7–12 月（坐爬活动/作息稳固）`，按月龄动态演进分析口径与温柔抚养提示<br>• **高频照护动作端侧自识别**：结合姿态关键点与上下文时序，持续提升喂奶、拍嗝、换片、抱哄的本地识别精度 |
-| **v3.0（长期愿景）** | **多场景多房间融合 × 具身智能陪伴生态** | • **多房间、多摄像头协同监护与数据融合**：支持婴儿房、卧室、客厅、爬行游乐区等多路摄像头统一接入，跨房间无缝拼接宝宝全天活动轨迹与安全守护，消除单机位盲区<br>• **智能陪伴小车 / 家庭机器人接入融合**：开放标准化事件总线与感知融合接口，联动移动陪伴小车、桌面/家用机器人等具身终端，构建“**固定摄像头全局守护 + 移动机器人随行看护、语音安抚与互动陪伴**”的全方位监控与数据融合闭环，并将互动记录统一沉淀进宝宝成长档案<br>• **跨硬件算力平台 & 全端侧隐私闭环**：依托抽象化的 `backends/` 推理层扩展更多国产边缘算力板与 MiniPC（BPU / RKNN / ONNX / OpenVINO），结合本地端侧小模型（Local LLM/VLM）实现 100% 离线也可生成完整日/周/月陪伴总结 |
+| 阶段 | 里程碑主题 | 核心能力与演进方向 |
+| :--- | :--- | :--- |
+| **v2.0 – v2.1** `✅ 已落地` | **单场景边缘安全守护与成长底座** | • RDK X5 10 TOPS BPU+CPU 全栈局域网闭环、20–30fps 零转码直播与实时追踪<br />• 4 级 FaceID 家人陪护统计、纯 Python DOSOD 二轮高清道具复检 + 静物黑名单<br />• YAMNet 7 大声学场景 & 4 套影子哭声验证、事件无损录像 + 60s 定时抓拍<br />• 历史记录回溯中心（7/14/30 天周月趋势 + 全量回放）、DeepSeek Auto-Latest 复盘<br />• 3.5 寸 SPI 床头看板（独立驱动库）、无网 90s 自动配网、全自动化 GitHub CI |
+| **v2.2** `🚧 规划中` | **分时段热力图与儿保随访档案** | • **24 小时分时段作息热力图**：直观呈现睡眠、清醒、喂奶、哭闹高发时段分布<br />• **周 / 月深度对比报告**：自动跟踪最长连睡爬坡、夜醒收敛、日均奶量与家人照护分工<br />• **可打印儿保随访档案包**：一键导出结构化周/月 PDF / Markdown / CSV 随访单 |
+| **v2.3** `🧭 中期规划` | **精细情绪理解与月龄自适应陪伴** | • **哭声诱因与情绪轻量微调**：基于家长 8088 标注 + Pin 收藏的真实样本，本地增量微调（饿了/困了/尿湿/胀气/求抱）<br />• **月龄自适应节律模型**：覆盖 `0–3m（昼夜建立）→ 4–6m（翻身并觉）→ 7–12m（坐爬作息）` 动态抚养参考<br />• **高频照护动作端侧自识别**：姿态关键点 + DOSOD 道具 + 时序融合，持续提升本地闭环精度 |
+| **v3.0** `🌌 长期愿景` | **多房间融合 × 具身智能陪伴生态** | • **多房间多机位协同融合**：婴儿房、卧室、客厅、游乐区多摄像头统一接入，跨房间拼接宝宝全天轨迹，消除盲区<br />• **智能陪伴小车 / 家庭机器人联动**：开放标准事件总线，融合“**固定机位全局守护 + 移动陪伴小车/机器人随行看护、语音安抚与互动记录**”<br />• **跨算力平台 & 100% 端侧大模型**：通过抽象 `backends/` 适配更多国产边缘算力板与 MiniPC（BPU / RKNN / ONNX / OpenVINO），结合本地小模型实现纯离线周/月成长总结 |
 
 ---
 
-## 常用命令速查（`Makefile`）
-
-```bash
-make help             # 查看所有快捷命令
-make test             # 运行全部 Python 离线单元测试
-make doctor           # 一键系统健康体检（含 BPU/温度/Wi-Fi/磁盘/RTSP/离线配网凭据）
-make install          # 一键部署核心系统 + 无网自动配网
-make install-all      # 一键部署核心系统 + 无网自动配网 + 3.5寸 SPI 屏
-make install-lcd      # 单独安装/重装 3.5寸 SPI 触控屏配件
-make install-dosod    # 下载官方 DOSOD-S RDK X5 BPU 模型（无 ROS2）并启用照护道具补充检测
-make wifi-guide       # 打印离线配网热点名称、密码、触发规则与换环境操作指引
-make wifi-status      # 查看当前 Wi-Fi / 热点 JSON 状态
-make wifi-ap          # 手动立即开启离线配网热点
-make lcd-status       # 检查 3.5寸 SPI 屏硬件（SPI/I2C5/GT911/systemd）
-```
-
----
-
-## 目录结构与模块复用
+<details>
+<summary><b>📂 展开查看：项目目录结构与可复用模块</b></summary>
 
 ```text
 babycare/
-├── babycare/                     # 核心边缘守护与 Web 服务（零重框架，纯 stdlib + 轻量化 AI）
-│   ├── live_stream.py            # 按需低延迟 MJPEG 兼容广播枢纽
-│   ├── portal_v2.py / .html      # 8088 手机/PC 家长主站（20fps 零转码直播、AI框、抓拍画廊、趋势与日志）
-│   ├── kiosk.html                # 480x320 3.5寸触控屏状态/日志/硬件快查看板（零视频开销 + 触控配网键盘）
-│   ├── wifi_manager.py           # NetworkManager 无网自动 AP 守护与安全回滚配网
-│   ├── wifi_portal.html          # 手机端离线配网界面 (/wifi)
-│   ├── doctor.py                 # 一键健康体检 CLI (babycare-doctor)
-│   ├── sysmon.py                 # RDK X5 CPU/BPU/温度/内存/带宽/磁盘/脱敏 journald 日志
-│   ├── continuous_recorder.py    # 可选 24/7 无损连续底片录制 (-c:v copy)
-│   ├── action_verify.py          # 三层细粒度动作识别与验证（喂奶/换片/抱哄）
-│   ├── analytics/                # 结构化事件日志 + 防抖会话归并 + 多日趋势分析引擎
+├── babycare/                     # 核心边缘守护与 Web 服务（纯 Python stdlib + 轻量化 AI）
+│   ├── portal_v2.py / .html      # 8088 家长主站（20fps 直播、历史回溯中心、周/月趋势、BPU遥测）
+│   ├── kiosk.html                # 480x320 3.5寸床头状态/日志/硬件快查看板（零视频解码 + 软键盘配网）
+│   ├── wifi_manager.py / .html   # NetworkManager 无网自动 AP 守护与安全回滚配网 (/wifi)
+│   ├── doctor.py / sysmon.py     # 一键健康体检 CLI (babycare-doctor) + 硬件遥测与脱敏日志中心
+│   ├── action_verify.py          # 三层细粒度动作识别与验证（本地多信号+DOSOD / 历史帧VLM / 1秒确认）
+│   ├── analytics/                # 结构化事件日志 + 防抖会话归并 + 100%时间预算 + 多日趋势引擎
+│   ├── audio/                    # L0 rFFT 能量门控 + YAMNet 521类 7大声景 + 4套哭声影子验证
+│   ├── gate/                     # 视觉四层去误报感知、睡眠/门控 FSM、家人陪护追踪、真实空床统计
+│   ├── plugins/faceid/           # 4级级联人脸检测 (YuNet) / 质检 / BPU 特征比对 / 投票插件
+│   ├── plugins/dosod/            # 零 ROS2 开放词汇 DOSOD BPU 道具补充（运动突发 + 二轮高清复检 + 静物黑名单）
+│   ├── cloud_ai/                 # 通用 OpenAI 兼容云 AI 客户端（DeepSeek Auto-Latest + 退役自愈 + 熔断）
+│   ├── alerts/                   # 离线告警引擎与双通道飞书机器人（防刷屏告警 / 独立日报通道）
 │   ├── backends/                 # 多板卡推理后端抽象层（RDK X5 BPU / ONNX / 扩展平台）
-│   ├── audio/                    # YAMNet 521类 7大声学场景 + 4套哭声影子验证 + L0能量门控
-│   ├── gate/                     # 实时视觉感知与目标追踪、睡眠状态机、家人陪护追踪与 SQLite 引擎
-│   ├── plugins/faceid/           # 4级级联人脸检测/质检/识别/投票插件
-│   ├── plugins/dosod/            # 零 ROS2 开放词表 DOSOD BPU 照护道具补充检测（奶瓶/纸尿裤/奶嘴/被子）
-│   ├── alerts/                   # 离线告警引擎与双通道飞书机器人（防刷屏告警 / 独立日报）
-│   └── panel/                    # 8090 运维面板（人脸采集、床位 ROI、场景切换、参数回滚）
-├── third_party/
-│   └── rdk-lcd35f/               # 独立可复用第三方驱动库：RDK X5 微雪 3.5寸 ST7796S + GT911
-├── accessories/
-│   └── spi_lcd35f/               # Babycare 可选 3.5寸 SPI 触控屏配件集成包（含悬浮「返回看板」胶囊）
-├── deploy/                       # systemd 服务模板、go2rtc 模板、sudoers 最小权限模板
+│   └── panel/                    # 8090 局域网运维与标定面板（人脸库、床位 ROI、场景切换、参数回滚）
+├── third_party/rdk-lcd35f/       # 独立可复用第三方驱动库：RDK X5 微雪 3.5寸 ST7796S + GT911
+├── accessories/spi_lcd35f/       # Babycare 可选 3.5寸 SPI 触控屏配件集成包（含悬浮返回胶囊）
+├── deploy/                       # systemd 服务模板、go2rtc 模板、最小权限 sudoers 模板
 ├── scripts/quickstart.sh         # 一键装机脚本
-├── docs/                         # 新手装机手册、架构设计与历史验证归档
-└── tests/                        # 自动化单元测试套件（GitHub Actions CI）
+├── docs/                         # 新手装机手册、视觉资产与历史验证档案
+└── tests/                        # 全套自动化单元测试（GitHub Actions CI 持续验证）
 ```
+
+</details>
 
 ---
 
-## 参与贡献与开源协议
+## 🤝 参与贡献与开源协议
 
-- 欢迎提交 Issue 与 Pull Request，规范见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)。
-- 详细新手装机手册与算法设计文档保存在 [`docs/`](./docs/) 目录（推荐从 [`docs/QUICKSTART.md`](./docs/QUICKSTART.md) 开始）。
-- 本项目基于 **[MIT License](./LICENSE)** 开源。
+<div align="center">
+
+欢迎提交 **Issue** 交流硬件适配与算法优化，或通过 **Pull Request** 共建模块（贡献规范见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)）。
+
+如果这个项目帮助到了你或启发了你的边缘 AI 实践，欢迎点一颗 ⭐ **Star** 支持持续迭代！
+
+<sub>Released under the <a href="./LICENSE"><b>MIT License</b></a> · Built with care for every peaceful night.</sub>
+
+</div>

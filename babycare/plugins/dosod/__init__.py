@@ -37,6 +37,11 @@ DEFAULTS = {
     'emit_cooldown_s': 45.0,
     'require_trigger': True,
     'require_hoi': True,
+    'hoi_pad_frac': 0.06,
+    'min_prop_px': 14.0,
+    'static_bg_after_s': 120.0,
+    'static_bg_iou': 0.85,
+    'static_bg_memory_s': 14400.0,
 }
 
 

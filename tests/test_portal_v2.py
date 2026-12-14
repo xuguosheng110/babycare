@@ -158,6 +158,47 @@ class PortalV2Tests(unittest.TestCase):
         self.assertEqual(code_del, 200)
         self.assertEqual(json.loads(raw_del)['deleted'], 1)
 
+    def test_history_days_filters_invalid_year_and_historical_vlm_uses_snapshot(self):
+        from babycare.analytics import StructuredEventLogger
+        from babycare.gate import intervals
+        day = today_str()
+        now = time.time()
+        # Seed a real snapshot 300s ago + a ghost 2000-01-01 event + 250 noisy sound logs
+        snap_path = os.path.join(self.root, 'snapshots', 'hist-snap.jpg')
+        with open(snap_path, 'wb') as f:
+            f.write(b'\xff\xd8\xff\xe0HISTSNAP')
+        db = intervals.connect(os.path.join(self.root, 'babycare.sqlite'))
+        intervals.add_snapshot(db, now - 300.0, 'STILL', 'snapshots/hist-snap.jpg')
+        evlog = StructuredEventLogger(db, log_dir=os.path.join(self.root, 'logs'))
+        evlog.emit('system', 'pre_ntp_boot', 946684800.0, source='system')  # 2000-01-01 ghost
+        for i in range(230):
+            evlog.emit('sound', 'adult_speech', now - 200 + i * 0.5, source='auto_audio', payload={'zh': '人声'})
+        db.close()
+
+        # 1. /api/history/days returns valid days & filters out 2000-01-01
+        code, _, raw = self._req('/api/history/days')
+        self.assertEqual(code, 200)
+        hd = json.loads(raw)
+        day_list = [d['day'] for d in hd['days']]
+        self.assertIn(day, day_list)
+        self.assertNotIn('2000-01-01', day_list)
+
+        # 2. Timeline clips are NEVER truncated by 230 sound logs
+        code, _, raw = self._req(f'/api/timeline?day={day}')
+        self.assertEqual(code, 200)
+        tl = json.loads(raw)
+        self.assertEqual(len(tl['clips']), 1)
+        self.assertTrue(any(it.get('type') == 'clip' for it in tl['items']))
+
+        # 3. Historical candidate VLM frame picks saved snapshot instead of live frame!
+        jpg, src = self.app._get_candidate_frame('cg-1', start_ts=now - 300.0)
+        self.assertEqual(jpg, b'\xff\xd8\xff\xe0HISTSNAP')
+        self.assertEqual(src, 'snapshot:hist-snap.jpg')
+        # Very old candidate with no clip/snapshot does NOT silently substitute live frame
+        jpg_old, src_old = self.app._get_candidate_frame('cg-old', start_ts=now - 7200.0)
+        self.assertIsNone(jpg_old)
+        self.assertEqual(src_old, 'no_historical_frame')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -321,6 +321,34 @@ class DosodSupplementAndFusionTests(unittest.TestCase):
         self.assertTrue(evs3[0]['in_crib'])
         self.assertTrue(evs3[0]['rechecked'])
 
+    def test_tiny_box_and_static_tabletop_prop_suppression(self):
+        frame = np.zeros((360, 640, 3), dtype=np.uint8)
+        pbox = (180.0, 60.0, 440.0, 340.0)
+        # Ultra-tiny 10x24 background speck must be filtered out by min_prop_px=14
+        tiny = DosodDet(
+            class_id=39, label='bottle', score=0.45, box=(406.0, 136.0, 416.0, 160.0),
+            group='feeding_prop', label_zh='奶瓶/瓶', icon='🍼', suggested_action='feed_bottle',
+        )
+        # Rock-steady tabletop thermos inside frame for >120s becomes static background
+        thermos = DosodDet(
+            class_id=39, label='bottle', score=0.72, box=(240.0, 150.0, 275.0, 210.0),
+            group='feeding_prop', label_zh='奶瓶/瓶', icon='🍼', suggested_action='feed_bottle',
+        )
+        det = _FakeDetector([[tiny], [thermos], [thermos], [thermos], [thermos]])
+        sup = DosodActionSupplement(det, {
+            'interval_s': 0.5, 'min_hits': 1, 'emit_cooldown_s': 10.0,
+            'min_prop_px': 14.0, 'static_bg_after_s': 120.0, 'recheck_enabled': False,
+        })
+        self.assertEqual(sup.process(10.0, frame, person_boxes=[pbox]), [])
+        self.assertEqual(sup.last_dets, [])  # tiny speck rejected!
+
+        # Tabletop thermos emits while < 120s, then after 125s unmoving gets suppressed as static bg!
+        self.assertEqual(len(sup.process(100.0, frame, person_boxes=[pbox])), 1)
+        self.assertEqual(len(sup.process(150.0, frame, person_boxes=[pbox])), 1)  # watch updated (50s < 120s)
+        self.assertEqual(len(sup.process(200.0, frame, person_boxes=[pbox])), 1)  # watch updated (100s < 120s)
+        self.assertEqual(sup.process(230.0, frame, person_boxes=[pbox]), [])      # 130s >= 120s -> suppressed!
+        self.assertGreaterEqual(sup.stats['static_bg_suppressed'], 1)
+
 
 if __name__ == '__main__':
     unittest.main()

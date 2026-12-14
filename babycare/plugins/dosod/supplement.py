@@ -26,6 +26,18 @@ import numpy as np
 from .detector import DosodDet
 
 
+def _box_iou(a, b) -> float:
+    ix = max(0.0, min(float(a[2]), float(b[2])) - max(float(a[0]), float(b[0])))
+    iy = max(0.0, min(float(a[3]), float(b[3])) - max(float(a[1]), float(b[1])))
+    inter = ix * iy
+    if inter <= 0.0:
+        return 0.0
+    ua = max(0.0, float(a[2]) - float(a[0])) * max(0.0, float(a[3]) - float(a[1]))
+    ub = max(0.0, float(b[2]) - float(b[0])) * max(0.0, float(b[3]) - float(b[1]))
+    u = ua + ub - inter
+    return inter / u if u > 0.0 else 0.0
+
+
 def _box_near(a, b, pad_frac=0.25) -> bool:
     """Return True if box `a` overlaps or is close to box `b` (expanded by `pad_frac`)."""
     bw = max(1.0, b[2] - b[0])
@@ -153,6 +165,11 @@ class DosodActionSupplement:
         self.emit_cooldown_s = float(cfg.get('emit_cooldown_s', 45.0))
         self.require_trigger = bool(cfg.get('require_trigger', True))
         self.require_hoi = bool(cfg.get('require_hoi', True))
+        self.hoi_pad_frac = float(cfg.get('hoi_pad_frac', 0.06))
+        self.min_prop_px = float(cfg.get('min_prop_px', 14.0))
+        self.static_bg_after_s = float(cfg.get('static_bg_after_s', 120.0))
+        self.static_bg_iou = float(cfg.get('static_bg_iou', 0.85))
+        self.static_bg_memory_s = float(cfg.get('static_bg_memory_s', 14400.0))
         self.overlay_hold_s = float(cfg.get('overlay_hold_s', 2.5))
 
         self._last_run_t = -1e9
@@ -160,6 +177,8 @@ class DosodActionSupplement:
         self._last_dets_t = -1e9
         self._group_hits: Dict[str, deque] = {}     # group -> deque[(ts, det, near_person, in_crib, rechecked)]
         self._last_emitted: Dict[str, float] = {}   # group -> last emit ts
+        self._static_watch: List[dict] = []         # stationary prop candidates [{group, box, first_t, last_t}]
+        self._static_bg: List[Tuple[str, Tuple[float, float, float, float], float]] = []  # (group, box, expire_t)
         self._infer_ms = deque(maxlen=100)
         self._recheck_ms = deque(maxlen=100)
         self.last_dets: List[dict] = []             # latest frame props for 8088 SVG overlay
@@ -169,6 +188,7 @@ class DosodActionSupplement:
             'motion_burst_runs': 0,
             'recheck_runs': 0,
             'recheck_rescued': 0,
+            'static_bg_suppressed': 0,
             'skipped_idle': 0,
             'raw_props': 0,
             'confirmed_events': 0,
@@ -195,9 +215,39 @@ class DosodActionSupplement:
         }
 
     def _hoi_flags(self, box, pboxes, crib_px) -> Tuple[bool, bool]:
-        near_p = any(_box_near(box, pb, pad_frac=0.15) for pb in pboxes)
-        in_crib = bool(crib_px and _box_near(box, crib_px, pad_frac=0.15))
+        near_p = any(_box_near(box, pb, pad_frac=self.hoi_pad_frac) for pb in pboxes)
+        in_crib = bool(crib_px and _box_near(box, crib_px, pad_frac=max(0.10, self.hoi_pad_frac)))
         return near_p, in_crib
+
+    def _box_large_enough(self, box) -> bool:
+        bw = float(box[2]) - float(box[0])
+        bh = float(box[3]) - float(box[1])
+        return bw >= self.min_prop_px and bh >= self.min_prop_px
+
+    def _is_static_bg_prop(self, t: float, group: str, box: Tuple[float, float, float, float]) -> bool:
+        """Suppress unmoving tabletop cups/bottles (`IoU >= static_bg_iou` for `>= static_bg_after_s`).
+
+        Never suppresses `crib_anchor` or `sleep_safety_prop` (blankets/pillows in crib stay still!).
+        """
+        if self.static_bg_after_s <= 0 or group in ('crib_anchor', 'sleep_safety_prop'):
+            return False
+        self._static_bg = [(g, b, exp) for g, b, exp in self._static_bg if exp > t]
+        for g, b, _ in self._static_bg:
+            if g == group and _box_iou(box, b) >= self.static_bg_iou:
+                self.stats['static_bg_suppressed'] += 1
+                return True
+        # Prune stale watchers (> 60s unseen)
+        self._static_watch = [w for w in self._static_watch if (t - w['last_t']) <= 60.0]
+        for w in self._static_watch:
+            if w['group'] == group and _box_iou(box, w['box']) >= self.static_bg_iou:
+                w['last_t'] = t
+                if (t - w['first_t']) >= self.static_bg_after_s:
+                    self._static_bg.append((group, w['box'], t + self.static_bg_memory_s))
+                    self.stats['static_bg_suppressed'] += 1
+                    return True
+                return False
+        self._static_watch.append({'group': group, 'box': tuple(box), 'first_t': t, 'last_t': t})
+        return False
 
     def _run_stage2_crop(
         self,
@@ -229,6 +279,10 @@ class DosodActionSupplement:
             if not d.group or d.score < main_thr:
                 continue
             shifted = _shift_det(d, ox, oy, fw, fh)
+            if not self._box_large_enough(shifted.box):
+                continue
+            if self._is_static_bg_prop(t, shifted.group, shifted.box):
+                continue
             near_p, in_crib = self._hoi_flags(shifted.box, pboxes, crib_px)
             if self.require_hoi and not (near_p or in_crib):
                 continue
@@ -295,8 +349,12 @@ class DosodActionSupplement:
         for d in dets:
             if not d.group:
                 continue
+            if not self._box_large_enough(d.box):
+                continue
             near_p, in_crib = self._hoi_flags(d.box, pboxes, crib_px)
             if self.require_hoi and not (near_p or in_crib):
+                continue
+            if self._is_static_bg_prop(t, d.group, d.box):
                 continue
             if d.score >= main_thr:
                 strong_s1.append((d, near_p, in_crib))

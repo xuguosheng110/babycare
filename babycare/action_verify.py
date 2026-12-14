@@ -236,29 +236,81 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
             'reviewer': rec.get('reviewer'),
         })
 
-    # Signal 2: Baby picked up / away >= 120s (often feeding / diaper change off-crib)
-    for aid, kind, eid, s, e, dur in db.execute(
-        "SELECT action_id, kind, event_id, start_ts, end_ts, duration_s "
-        "FROM action_events WHERE start_ts >= ? AND start_ts < ? ORDER BY start_ts DESC", (win_s, win_e)
+    # Signal 2a: True baby away / out-of-crib episodes >= 120s computed directly from
+    # merged EMPTY gate intervals (fixes legacy bug where `leaving` logged pre-leave presence!).
+    now_clip = min(win_e, time.time()) if win_s <= time.time() < win_e else win_e
+    empty_raw = []
+    for st, s_i, e_i in db.execute(
+        "SELECT state, start_ts, end_ts FROM intervals "
+        "WHERE state='EMPTY' AND start_ts < ? AND (end_ts IS NULL OR end_ts > ?) ORDER BY start_ts ASC",
+        (win_e, win_s),
     ):
-        dur_s = float(dur or ((e - s) if e else 0.0))
-        if kind == 'leaving' and dur_s < 120.0:
+        e_eff = min(win_e, now_clip) if e_i is None else min(win_e, float(e_i))
+        s_eff = max(win_s, float(s_i))
+        if e_eff > s_eff:
+            empty_raw.append((s_eff, e_eff, {}))
+    # Merge brief <= 30s flickers inside an away episode
+    away_eps = []
+    for s_eff, e_eff, _ in empty_raw:
+        if not away_eps or (s_eff - away_eps[-1][1]) > 30.0:
+            away_eps.append([s_eff, e_eff])
+        else:
+            away_eps[-1][1] = max(away_eps[-1][1], e_eff)
+    for s, e in reversed(away_eps):
+        dur_s = float(e - s)
+        # Skip whole-night uncalibrated empty rooms (> 4 hours) and short < 120s blips
+        if dur_s < 120.0 or dur_s > 14400.0:
             continue
-        cid = f'act-{aid}'
+        # Only propose away if someone was actually in frame within 15 min before leaving
+        had_before = db.execute(
+            "SELECT 1 FROM intervals WHERE state IN ('STILL','ACTIVE') "
+            "AND end_ts >= ? AND end_ts <= ? LIMIT 1",
+            (s - 900.0, s + 30.0),
+        ).fetchone()
+        if not had_before:
+            continue
+        cid = f'away-{int(s)}'
         if _has_care_log_near(db, s, e) and cid not in existing:
             continue
         last_feed = _last_feed_before(db, s)
         since_feed_h = round((s - last_feed) / 3600.0, 1) if last_feed else None
-        if kind == 'leaving':
-            hints = [f'离开婴儿床 {int(round(dur_s // 60))} 分钟']
-            if since_feed_h is not None and since_feed_h >= 2.0:
-                hints.append(f'距上次喂奶 {since_feed_h}h，疑似抱出喂奶或换尿布')
-            suggested = 'feed_bottle' if (since_feed_h is None or since_feed_h >= 2.0) else 'holding_soothe'
-            title = f'抱离婴儿床 {int(round(dur_s // 60))} 分钟（待确认是否喂奶/换片）'
-        else:
-            hints = [f'静止保持超 {int(round(dur_s // 60))} 分钟，建议确认宝宝睡姿安全']
-            suggested = 'rollover_awake'
-            title = '长时间静止待确认'
+        mins = max(1, int(round(dur_s / 60.0)))
+        hints = [f'婴儿床无人/抱离 {mins} 分钟']
+        if since_feed_h is not None and since_feed_h >= 2.0:
+            hints.append(f'距上次喂奶 {since_feed_h}h，疑似抱出喂奶或换尿布')
+        suggested = 'feed_bottle' if (since_feed_h is None or since_feed_h >= 2.0) else 'holding_soothe'
+        title = f'抱离婴儿床 {mins} 分钟（待确认是否喂奶/换片）'
+        suggested, d_props, d_ev = _fuse_dosod_evidence(prop_events, s, e, hints, suggested, matched_prop_ids)
+        clip = _find_overlapping_clip(cdir, s, e) if cdir else None
+        rec = existing.get(cid, {})
+        candidates.append({
+            'cand_id': cid, 'day': day, 'source_kind': 'away',
+            'start_ts': s, 'end_ts': e, 'duration_s': round(dur_s, 1),
+            'title': title, 'hints': hints,
+            'suggested_action': rec.get('vlm_action') or suggested,
+            'dosod_props': d_props,
+            'dosod_evidence': d_ev,
+            'clip_file': clip,
+            'vlm_action': rec.get('vlm_action'),
+            'vlm_confidence': rec.get('vlm_confidence'),
+            'vlm_evidence': rec.get('vlm_evidence'),
+            'verified_action': rec.get('verified_action'),
+            'reviewer': rec.get('reviewer'),
+        })
+
+    # Signal 2b: Prolonged stillness alerts (`still_too_long`) from action_events
+    for aid, kind, eid, s, e, dur in db.execute(
+        "SELECT action_id, kind, event_id, start_ts, end_ts, duration_s "
+        "FROM action_events WHERE kind='still_too_long' AND start_ts >= ? AND start_ts < ? ORDER BY start_ts DESC",
+        (win_s, win_e),
+    ):
+        dur_s = float(dur or ((e - s) if e else 0.0))
+        cid = f'act-{aid}'
+        if _has_care_log_near(db, s, e) and cid not in existing:
+            continue
+        hints = [f'静止保持超 {max(1, int(round(dur_s / 60.0)))} 分钟，建议确认宝宝睡姿安全']
+        suggested = 'rollover_awake'
+        title = '长时间静止待确认'
         suggested, d_props, d_ev = _fuse_dosod_evidence(prop_events, s, e, hints, suggested, matched_prop_ids)
         clip = _find_overlapping_clip(cdir, s, e) if cdir else None
         rec = existing.get(cid, {})
@@ -311,26 +363,52 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
             'reviewer': rec.get('reviewer'),
         })
 
-    # Signal 4: Standalone DOSOD care-prop detections (e.g., back-turned parent with baby bottle/diaper)
-    for p in prop_events:
-        if p['log_id'] in matched_prop_ids:
-            continue
-        if p['group'] not in ('feeding_prop', 'diaper_prop'):
-            continue
-        if not (p['near_person'] or p['in_crib']):
-            continue
-        cid = f"dosod-{p['log_id']}"
-        s = p['ts']
-        if _has_care_log_near(db, s, s) and cid not in existing:
+    # Signal 4: Standalone DOSOD care-prop detections (merged per group within 10 min
+    # so a single bottle/diaper session never floods the list with duplicate cards).
+    standalone_props = [
+        p for p in prop_events
+        if p['log_id'] not in matched_prop_ids
+        and p['group'] in ('feeding_prop', 'diaper_prop')
+        and (p['near_person'] or p['in_crib'])
+    ]
+    standalone_props.sort(key=lambda p: p['ts'])
+    merged_props = []
+    for p in standalone_props:
+        if (
+            merged_props
+            and merged_props[-1]['group'] == p['group']
+            and (p['ts'] - merged_props[-1]['end_ts']) <= 600.0
+        ):
+            grp_ep = merged_props[-1]
+            grp_ep['end_ts'] = max(grp_ep['end_ts'], p['ts'])
+            grp_ep['count'] += 1
+            if p['score'] > grp_ep['peak']['score']:
+                grp_ep['peak'] = p
+        else:
+            merged_props.append({
+                'group': p['group'],
+                'start_ts': p['ts'],
+                'end_ts': p['ts'],
+                'count': 1,
+                'peak': p,
+                'first_log_id': p['log_id'],
+            })
+
+    for ep in reversed(merged_props):
+        p = ep['peak']
+        cid = f"dosod-{ep['first_log_id']}"
+        s, e = ep['start_ts'], ep['end_ts']
+        if _has_care_log_near(db, s, e) and cid not in existing:
             continue
         rec = existing.get(cid, {})
         sug = p.get('suggested_action') or ('feed_bottle' if p['group'] == 'feeding_prop' else 'diaper_wet')
         act_zh = ACTION_LABELS.get(sug, sug)
-        clip = _find_overlapping_clip(cdir, s, s) if cdir else None
+        clip = _find_overlapping_clip(cdir, s, e) if cdir else None
+        cnt_tag = f"（时段内检出 {ep['count']} 次，疑似{act_zh}）" if ep['count'] > 1 else f"（疑似{act_zh}）"
         candidates.append({
             'cand_id': cid, 'day': day, 'source_kind': 'dosod_prop',
-            'start_ts': s, 'end_ts': s, 'duration_s': 0.0,
-            'title': f"{p['icon']} DOSOD 检出{p['label_zh']}（疑似{act_zh}）",
+            'start_ts': s, 'end_ts': e, 'duration_s': round(max(0.0, e - s), 1),
+            'title': f"{p['icon']} DOSOD 检出{p['label_zh']}{cnt_tag}",
             'hints': [p['evidence']],
             'suggested_action': rec.get('vlm_action') or sug,
             'dosod_props': [p],

@@ -190,12 +190,16 @@ class PortalApp:
         sleep_fresh = bool(sleep and (now - float(sleep.get('ts', 0))) < 30.0)
         private_active = bool(priv_row and (now - float(priv_row[0])) < 1800.0)
 
+        sleep_cfg = _read_json(self.etc_dir / 'sleep.json') or {}
+        sleep_roi_configured = bool(sleep_cfg.get('sleep_roi'))
+
         return {
             'ts': now,
             'day': today_str(now),
             'gate_state': gate_row[0] if gate_row else 'UNKNOWN',
             'gate_since': gate_row[1] if gate_row else None,
             'sleep': sleep,
+            'sleep_roi_configured': sleep_roi_configured,
             'cry': cry,
             'audio': audio,
             'action': action,
@@ -338,11 +342,67 @@ class PortalApp:
             finally:
                 db.close()
 
-    def get_timeline(self, day_str=None, limit=200):
+    def get_history_days(self, limit=60):
+        """Return available archived dates (>= 2020-01-01) with per-day activity counts."""
+        buckets = {}
+
+        def _slot(d):
+            if not d or not DAY_RE.fullmatch(d) or d < '2020-01-01':
+                return None
+            return buckets.setdefault(d, {
+                'day': d, 'events': 0, 'clips': 0, 'snapshots': 0, 'care_logs': 0, 'cries': 0,
+            })
+
+        _slot(today_str())
+        with self.lock:
+            db = self._connect()
+            try:
+                for d, cnt in db.execute(
+                    "SELECT day, COUNT(*) FROM event_log WHERE day >= '2020-01-01' GROUP BY day"
+                ):
+                    s = _slot(d)
+                    if s:
+                        s['events'] += int(cnt)
+                for ts, in db.execute('SELECT ts FROM care_logs WHERE ts >= 1577836800'):
+                    s = _slot(today_str(float(ts)))
+                    if s:
+                        s['care_logs'] += 1
+                for ts, in db.execute('SELECT start_ts FROM cry_events WHERE start_ts >= 1577836800'):
+                    s = _slot(today_str(float(ts)))
+                    if s:
+                        s['cries'] += 1
+                for ts, in db.execute('SELECT ts FROM snapshots WHERE ts >= 1577836800'):
+                    s = _slot(today_str(float(ts)))
+                    if s:
+                        s['snapshots'] += 1
+            finally:
+                db.close()
+
+        if self.clips_dir.is_dir():
+            for jp in self.clips_dir.glob('*.json'):
+                meta = _read_json(jp)
+                if not meta or not meta.get('file'):
+                    continue
+                act = meta.get('actual') or [meta.get('start')]
+                if not act or act[0] is None or float(act[0]) < 1577836800:
+                    continue
+                s = _slot(today_str(float(act[0])))
+                if s:
+                    s['clips'] += 1
+
+        days = sorted(buckets.values(), key=lambda x: x['day'], reverse=True)[:max(1, int(limit))]
+        for row in days:
+            row['has_data'] = bool(
+                row['events'] or row['clips'] or row['snapshots'] or row['care_logs'] or row['cries']
+            )
+        return {'today': today_str(), 'total_days': len(days), 'days': days}
+
+    def get_timeline(self, day_str=None, limit=400):
         day = day_str if (day_str and DAY_RE.fullmatch(day_str)) else today_str()
         dt0 = datetime.strptime(day, '%Y-%m-%d').replace(tzinfo=LOCAL_TZ)
         win_s, win_e = dt0.timestamp(), (dt0 + timedelta(days=1)).timestamp()
-        items = []
+        core_items = []
+        sound_items = []
 
         with self.lock:
             db = self._connect()
@@ -353,12 +413,12 @@ class PortalApp:
                     verdicts[eid] = v
                 pinned_paths = {r[1] for r in feedback.pinned_clips(db)}
 
-                # 1. Manual care logs
+                # 1. Manual care logs (never truncated by noisy sound logs)
                 for lid, kind, ts, ml, note, priv, rev in db.execute(
                     'SELECT log_id, kind, ts, amount_ml, note, is_private, reviewer '
                     'FROM care_logs WHERE ts >= ? AND ts < ? ORDER BY ts DESC', (win_s, win_e)
                 ):
-                    items.append({
+                    core_items.append({
                         'type': 'care_log', 'id': lid, 'kind': kind, 'ts': ts,
                         'amount_ml': ml, 'note': note, 'is_private': bool(priv), 'reviewer': rev,
                     })
@@ -368,7 +428,7 @@ class PortalApp:
                     'SELECT cry_id, event_id, start_ts, end_ts, duration_s, trigger_score '
                     'FROM cry_events WHERE start_ts >= ? AND start_ts < ? ORDER BY start_ts DESC', (win_s, win_e)
                 ):
-                    items.append({
+                    core_items.append({
                         'type': 'cry', 'id': cid, 'event_id': eid, 'ts': s, 'end_ts': e,
                         'duration_s': round(dur, 1) if dur else None,
                         'score': round(sc, 3) if sc else None,
@@ -380,7 +440,7 @@ class PortalApp:
                     'SELECT interaction_id, person_id, person_name, role, kind, start_ts, end_ts, duration_s, cry_response_latency_s '
                     'FROM caregiver_interactions WHERE start_ts >= ? AND start_ts < ? ORDER BY start_ts DESC', (win_s, win_e)
                 ):
-                    items.append({
+                    core_items.append({
                         'type': 'caregiver', 'id': iid, 'person_id': pid, 'person_name': name or role,
                         'role': role, 'kind': kind, 'ts': s, 'end_ts': e,
                         'duration_s': round(dur, 1) if dur else None,
@@ -394,16 +454,35 @@ class PortalApp:
                 ):
                     if dur is not None and dur < 60.0:
                         continue
-                    items.append({
+                    core_items.append({
                         'type': 'sleep', 'id': sid, 'state': st, 'ts': s, 'end_ts': e,
                         'duration_s': round(dur, 1) if dur else None,
                     })
 
-                # 5. Raw structured event_log tail (+ sound scene items for timeline filter)
+                # 5a. Sound scenes queried independently (capped so they never push clips/cares off timeline!)
+                for lid, ts, etype, subj, pjson in db.execute(
+                    'SELECT log_id, ts, event_type, subject, payload_json '
+                    'FROM event_log WHERE day=? AND category="sound" ORDER BY ts DESC LIMIT 120',
+                    (day,),
+                ):
+                    pl = json.loads(pjson) if pjson else {}
+                    sound_items.append({
+                        'type': 'sound',
+                        'id': lid,
+                        'scene': etype,
+                        'zh': pl.get('zh') or etype,
+                        'icon': pl.get('icon') or '🎙️',
+                        'top_zh': pl.get('top_zh') or subj or '',
+                        'top_label': pl.get('top_label') or '',
+                        'score': pl.get('score'),
+                        'ts': ts,
+                    })
+
+                # 5b. Raw structured event_log tail (up to 400 rows)
                 raw_logs = []
                 for lid, ts, cat, etype, src, subj, dur, pjson in db.execute(
                     'SELECT log_id, ts, category, event_type, source, subject, duration_s, payload_json '
-                    'FROM event_log WHERE day=? ORDER BY ts DESC LIMIT ?', (day, min(limit, 200))
+                    'FROM event_log WHERE day=? ORDER BY ts DESC LIMIT ?', (day, min(max(limit, 300), 500))
                 ):
                     pl = json.loads(pjson) if pjson else {}
                     raw_logs.append({
@@ -411,18 +490,6 @@ class PortalApp:
                         'source': src, 'subject': subj, 'duration_s': dur,
                         'payload': pl,
                     })
-                    if cat == 'sound':
-                        items.append({
-                            'type': 'sound',
-                            'id': lid,
-                            'scene': etype,
-                            'zh': pl.get('zh') or etype,
-                            'icon': pl.get('icon') or '🎙️',
-                            'top_zh': pl.get('top_zh') or subj or '',
-                            'top_label': pl.get('top_label') or '',
-                            'score': pl.get('score'),
-                            'ts': ts,
-                        })
             finally:
                 db.close()
 
@@ -456,11 +523,26 @@ class PortalApp:
                     'pinned': f'clips/{fname}' in pinned_paths,
                 })
 
-        items.extend(clips)
+        # Keep ALL core items + clips intact, then blend bounded sound items
+        items = list(core_items) + list(clips) + sound_items
         items.sort(key=lambda x: x.get('ts') or 0.0, reverse=True)
-        return {'day': day, 'items': items[:limit], 'clips': clips[:100],
-                'snapshots': self.get_day_snapshots(day),
-                'continuous': self.get_continuous_segments(day), 'event_logs': raw_logs}
+        snaps = self.get_day_snapshots(day)
+        cont = self.get_continuous_segments(day)
+        return {
+            'day': day,
+            'items': items[:max(limit, len(core_items) + len(clips))],
+            'clips': clips[:300],
+            'snapshots': snaps,
+            'continuous': cont,
+            'event_logs': raw_logs,
+            'counts': {
+                'clips': len(clips),
+                'snapshots': len(snaps),
+                'continuous': len(cont),
+                'sound': len(sound_items),
+                'raw_logs': len(raw_logs),
+            },
+        }
 
     def get_day_snapshots(self, day_str=None, limit=300):
         """List static periodic JPEG snapshots captured for a given day (timelapse audit trail)."""
@@ -887,13 +969,92 @@ class PortalApp:
             finally:
                 db.close()
 
+    @staticmethod
+    def _extract_clip_frame(clip_path: Path):
+        """Extract a representative keyframe (~40% into clip, past pre-roll) as JPEG bytes."""
+        try:
+            import cv2
+            cap = cv2.VideoCapture(str(clip_path))
+            if not cap.isOpened():
+                return None
+            total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            if total > 5:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, int(total * 0.4))
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                ok, frame = cap.read()
+            cap.release()
+            if not ok or frame is None:
+                return None
+            ok_enc, enc = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            return enc.tobytes() if ok_enc else None
+        except Exception:
+            return None
+
+    def _get_candidate_frame(self, cand_id, start_ts=None, clip_file=''):
+        """Resolve the truthful JPEG frame for VLM verification.
+
+        * ``live-*`` -> current live camera frame
+        * Historical candidate -> prefer frame extracted from overlapping MP4 clip,
+          then nearest saved snapshot within ±120s of ``start_ts``; fall back to live
+          only if the candidate occurred within the last 90 seconds.
+        """
+        if str(cand_id).startswith('live-'):
+            jpg, _ = self.get_live_snapshot()
+            return jpg, 'live'
+
+        ts_f = float(start_ts) if start_ts not in (None, '') else None
+        cfile = str(clip_file or '').strip()
+        if not cfile and ts_f is not None:
+            cfile = action_verify._find_overlapping_clip(self.clips_dir, ts_f, ts_f) or ''
+        if cfile and SAFE_FILE_RE.fullmatch(os.path.basename(cfile)):
+            cpath = self.clips_dir / os.path.basename(cfile)
+            if cpath.is_file():
+                jpg = self._extract_clip_frame(cpath)
+                if jpg:
+                    return jpg, f'clip:{os.path.basename(cfile)}'
+
+        if ts_f is not None:
+            with self.lock:
+                db = self._connect()
+                try:
+                    row = db.execute(
+                        'SELECT ts, path FROM snapshots WHERE ts >= ? AND ts <= ? '
+                        'ORDER BY ABS(ts - ?) ASC LIMIT 1',
+                        (ts_f - 120.0, ts_f + 120.0, ts_f),
+                    ).fetchone()
+                finally:
+                    db.close()
+            if row and row[1]:
+                rel = str(row[1]).replace('\\', '/')
+                spath = (self.data_root / rel).resolve()
+                try:
+                    if spath.is_relative_to(self.data_root.resolve()) and spath.is_file():
+                        return spath.read_bytes(), f'snapshot:{os.path.basename(rel)}'
+                except ValueError:
+                    pass
+
+        if ts_f is None or abs(time.time() - ts_f) <= 90.0:
+            jpg, _ = self.get_live_snapshot()
+            return jpg, 'live_fallback'
+        return None, 'no_historical_frame'
+
     def verify_action_candidate_vlm(self, body):
         cand_id = str(body.get('cand_id') or '').strip()
         if not cand_id:
             raise ValueError('cand_id required')
-        jpg, _ = self.get_live_snapshot()
+        jpg, frame_src = self._get_candidate_frame(
+            cand_id,
+            start_ts=body.get('start_ts'),
+            clip_file=body.get('clip_file') or '',
+        )
         if not jpg:
-            return {'ok': False, 'status': 'no_snapshot'}
+            return {
+                'ok': False,
+                'status': frame_src or 'no_snapshot',
+                'error': '该历史时段未留存可复核的录像或抓拍帧',
+            }
         # Auto-detect faces locally with YuNet if available so adult faces are blurred fail-closed
         face_boxes = []
         try:
@@ -912,7 +1073,7 @@ class PortalApp:
         with self.lock:
             db = self._connect()
             try:
-                return action_verify.verify_candidate_vlm(
+                res = action_verify.verify_candidate_vlm(
                     db, self.cloud_ai, cand_id, jpg,
                     context_text=str(body.get('context') or ''),
                     adult_face_boxes=face_boxes,
@@ -921,6 +1082,9 @@ class PortalApp:
                     source_kind=str(body.get('source_kind') or 'candidate'),
                     log_dir=str(self.logs_dir),
                 )
+                if isinstance(res, dict):
+                    res['frame_source'] = frame_src
+                return res
             finally:
                 db.close()
 
@@ -1225,6 +1389,9 @@ def make_handler(app: PortalApp):
                     days = int((qs.get('days') or ['7'])[0])
                     end = (qs.get('end') or [None])[0]
                     self._json(200, app.get_trend(days=days, end_day=end))
+                elif path == '/api/history/days':
+                    lim = int((qs.get('limit') or ['60'])[0])
+                    self._json(200, app.get_history_days(limit=lim))
                 elif path == '/api/timeline':
                     self._json(200, app.get_timeline((qs.get('day') or [None])[0]))
                 elif path == '/api/alerts':

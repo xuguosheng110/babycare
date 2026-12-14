@@ -156,6 +156,23 @@ class FamilyCaregiverInteractionTests(unittest.TestCase):
             self.assertAlmostEqual(rows[0][3], 12.5, places=2)
             self.assertGreater(rows[0][4], 55.0)
 
+    def test_adult_session_closes_when_adult_leaves_sleeping_baby_in_crib(self):
+        tr = CaregiverInteractionTracker(leave_grace_s=10.0, roi_solo_unseen_s=30.0)
+        tr.on_face_events(1000.0, [{
+            'ts': 1000.0, 'kind': 'known_adult', 'person_id': 1,
+            'person_name': '爸爸', 'role': 'dad', 'sim': 0.85,
+        }])
+        # Adult + baby in frame (persons=2) -> stays active
+        self.assertEqual(tr.tick(1020.0, 'STILL', persons=2), [])
+        # Adult walks away while baby sleeps in crib (STILL, persons drops 2 -> 1)
+        self.assertEqual(tr.tick(1026.0, 'STILL', persons=1), [])
+        # After leave_grace_s=10s -> adult session closes even though gate_state is STILL!
+        ends = tr.tick(1032.0, 'STILL', persons=1)
+        self.assertEqual(len(ends), 1)
+        self.assertEqual(ends[0][0], 'interaction_end')
+        self.assertEqual(ends[0][2], 'dad')
+        self.assertFalse(tr.has_known_adult())
+
 
 class HevcMuxCompatibilityTests(unittest.TestCase):
     def test_hvc1_tag_added_only_when_requested(self):

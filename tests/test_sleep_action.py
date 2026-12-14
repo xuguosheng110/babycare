@@ -53,7 +53,10 @@ def test_leaving_on_empty(tmp_path):
                         'status_path': str(tmp_path / 'a.json')})
     tr.on_gate_transition(None, 'STILL', 10.0)
     out = tr.on_gate_transition('STILL', 'EMPTY', 20.0)
-    assert any(a[0] == 'action_start' and a[1] == 'leaving' for a in out)
+    assert any(a[0] == 'action_start' and a[1] == 'leaving' and a[3] == 20.0 and a[4] is None for a in out)
+    # Returning to STILL closes `leaving` with true away duration (200 - 20 = 180s)
+    back = tr.on_gate_transition('EMPTY', 'STILL', 200.0)
+    assert any(a[0] == 'action_end' and a[1] == 'leaving' and a[3] == 200.0 for a in back)
 
 
 def test_still_too_long(tmp_path):

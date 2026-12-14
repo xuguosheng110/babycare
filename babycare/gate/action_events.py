@@ -39,6 +39,8 @@ class ActionTracker:
         self.cfg = cfg or load_action_config()
         self._still_since = None
         self._non_empty_since = None
+        self._empty_since = None
+        self._open_leave_eid = None
         self._still_long_fired = False
         self._seq = 0
         self.stats = {'still_too_long': 0, 'leaving': 0}
@@ -48,31 +50,39 @@ class ActionTracker:
         return bool(self.cfg.get('enabled'))
 
     def on_gate_transition(self, old, new, t):
-        """Gate transition; returns action tuples for persistence."""
+        """Gate transition; returns action tuples for persistence.
+
+        Tracks true away/out-of-crib duration: ``leaving`` opens when transitioning
+        into ``EMPTY`` (after having been present >= leaving_min_present_s) and closes
+        when returning to ``STILL`` or ``ACTIVE`` so ``duration_s`` is actual away time.
+        """
         if not self.enabled:
             return []
         out = []
         c = self.cfg
-        if new == 'STILL':
-            self._still_since = t
-            self._still_long_fired = False
-            if self._non_empty_since is None:
-                self._non_empty_since = t
-        elif new == 'ACTIVE':
-            self._still_since = None
-            self._still_long_fired = False
+        if new in ('STILL', 'ACTIVE'):
+            if self._open_leave_eid is not None:
+                out.append(('action_end', 'leaving', self._open_leave_eid, t))
+                self._open_leave_eid = None
+                self._empty_since = None
+            if new == 'STILL':
+                self._still_since = t
+                self._still_long_fired = False
+            else:
+                self._still_since = None
+                self._still_long_fired = False
             if self._non_empty_since is None:
                 self._non_empty_since = t
         elif new == 'EMPTY':
-            # leaving: was present in frame, now empty
+            # leaving: was present in frame, now empty -> start true away span
             if old in ('STILL', 'ACTIVE') and self._non_empty_since is not None:
                 present_s = t - self._non_empty_since
                 if present_s >= c['leaving_min_present_s']:
                     self._seq += 1
                     eid = 'leave-%d-%03d' % (int(t), self._seq)
-                    out.append(('action_start', 'leaving', eid, self._non_empty_since, t, present_s))
-                    # close immediately (duration = present span ending now)
-                    out.append(('action_end', 'leaving', eid, t))
+                    self._open_leave_eid = eid
+                    self._empty_since = t
+                    out.append(('action_start', 'leaving', eid, t, None, None))
                     self.stats['leaving'] += 1
             self._still_since = None
             self._non_empty_since = None
