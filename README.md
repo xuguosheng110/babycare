@@ -23,6 +23,7 @@
 <p>
   <a href="#-为什么选择-babycare">✨ 为什么选它</a> &nbsp;·&nbsp;
   <a href="#-边缘-ai-全栈算法引擎">🧠 AI 算法引擎</a> &nbsp;·&nbsp;
+  <a href="#-实机硬件与-3d-打印桌面套件">🧰 实机套件</a> &nbsp;·&nbsp;
   <a href="#-5-分钟极速上手">🚀 5 分钟上手</a> &nbsp;·&nbsp;
   <a href="#-无网自动热点配网零串口搬家即用">📶 无网自动配网</a> &nbsp;·&nbsp;
   <a href="#-演进蓝图从单床守护到具身陪伴生态">🗺️ 演进蓝图</a> &nbsp;·&nbsp;
@@ -169,14 +170,23 @@ flowchart TB
 
 ---
 
-## 🧰 硬件清单
+## 🧰 实机硬件与 3D 打印桌面套件
 
-| 组件 | 推荐规格 | 必需 | 说明 |
+<div align="center">
+  <img src="./docs/assets/hardware-setup.jpg" alt="Babycare Hardware Kit — Pan-Tilt IPC Camera, 3D-Printed babycare RDK X5 Stand with 3.5-inch Display, RDK X5 SBC & 2TB Storage" width="96%" />
+  <br />
+  <sub>桌面开源套件一览：云台 IPC 摄像头 · 定制 3D 打印 <code>babycare ● RDK X5</code> 3.5 寸床头屏支架 · RDK X5 (10 TOPS BPU) &amp; 镂空散热背板 · 2TB 本地存储盘</sub>
+</div>
+
+<br />
+
+| 组件 | 推荐规格 / 实机配置 | 必需 | 说明 |
 | :--- | :--- | :---: | :--- |
-| **边缘主控板** | 地瓜机器人 **RDK X5**（8GB / 16GB，RDK OS / Ubuntu 22.04 ARM64） | ✅ | 10 TOPS BPU 跑 YOLO26M / Pose / FaceID / DOSOD；CPU 跑 YAMNet 与 Web 服务 |
-| **网络摄像头** | 任意支持 **RTSP + ONVIF** 的家用 IPC（如 TP-LINK IPC44AN/54 等） | ✅ | 支持主/子双码流与 ONVIF 预设位云台防跑偏（亦兼容 USB 摄像头） |
-| **外接存储盘** | 1TB–2TB USB 3.0 硬盘（`ext4`，挂载 `/mnt/babycare-data`） | ⭐ 强烈推荐 | 存放事件无损 MP4、60s 静态抓拍与长期成长 SQLite/JSONL 档案 |
-| **3.5 寸触控屏** | Waveshare 3.5inch RPi LCD (F)（ST7796S SPI + GT911 电容触控） | ⚪ 可选 | 40-pin 直插，作为床头零开销状态/日志快查看板与离线配网屏 |
+| **边缘主控板** | 地瓜机器人 **RDK X5**（8GB / 16GB，RDK OS / Ubuntu 22.04 ARM64） | ✅ | 10 TOPS BPU 跑 YOLO26M / Pose / FaceID / 二轮 DOSOD；CPU 跑 YAMNet 与 Web 服务 |
+| **云台 IPC 摄像头** | 支持 **RTSP + ONVIF** 的家用云台球机（如 TP-LINK IPC44AN/54 等） | ✅ | 支持主/子双码流与 ONVIF 预设位云台防跟人跑偏（亦兼容 USB 摄像头） |
+| **本地存储盘** | 1TB–2TB USB 3.0 移动硬盘（如 WD 2TB `ext4`，挂载 `/mnt/babycare-data`） | ⭐ 强烈推荐 | 存放事件无损 MP4、60s 静态抓拍与长期成长 SQLite/JSONL 档案 |
+| **3.5 寸触控屏 &amp; 3D 打印支架** | Waveshare 3.5" SPI LCD (F) + 定制 **3D 打印桌面支架与镂空散热背板** | ⚪ 可选配件 | 40-pin 直插即用，零视频解码开销的床头状态/日志/快记看板 + 屏上离线配网（驱动见 [`third_party/rdk-lcd35f/`](./third_party/rdk-lcd35f/)） |
+| **扩展预留接口** | 40-pin GPIO / I2C / USB / 标准事件总线 | 🔮 后续扩展 | 面向温湿度/环境传感器、多机位扩展与智能陪伴小车/机器人联动持续演进 |
 
 ---
 
