@@ -17,6 +17,7 @@ from babycare import feedback
 from babycare.alerts import AlertEngine, FeishuWebhookBot
 from babycare.analytics import summarize_day
 from babycare.cloud_ai import CloudAIClient, blur_regions_jpeg
+from babycare.cloud_ai.client import pick_latest_model
 from babycare.gate import intervals
 from babycare.retention import run_retention
 
@@ -89,6 +90,64 @@ class CloudAITests(unittest.TestCase):
             self.assertTrue(cli2.circuit_is_open(1797100210.0))
             r4 = cli2.generate_daily_report(db, rep, now=1797100210.0)
             self.assertEqual(r4['status'], 'circuit_open')
+            db.close()
+
+    def test_auto_latest_model_resolution_and_retired_model_self_healing(self):
+        import urllib.error
+        # 1. Pure ranking: prefers DeepSeek official rolling alias `deepseek-flash` (V4.1-Flash-1214+),
+        #    ignores retired `deepseek-chat`, and picks highest semantic version for `pro`
+        self.assertEqual(
+            pick_latest_model(['deepseek-chat', 'deepseek-flash', 'deepseek-v4-pro'], preference='flash'),
+            'deepseek-flash',
+        )
+        self.assertEqual(
+            pick_latest_model(['deepseek-v4-flash', 'deepseek-v5-flash'], preference='flash'),
+            'deepseek-v5-flash',
+        )
+        self.assertEqual(
+            pick_latest_model(['deepseek-flash', 'deepseek-v4-pro', 'deepseek-v4.1-pro'], preference='pro'),
+            'deepseek-v4.1-pro',
+        )
+
+        # 2. Live auto-discovery via /v1/models when model="auto"
+        with tempfile.TemporaryDirectory() as d:
+            db = intervals.connect(os.path.join(d, 'babycare.sqlite'))
+            seen_urls = []
+            sent_models = []
+
+            def fake_open(req, timeout=30):
+                seen_urls.append(req.full_url)
+                if req.full_url.endswith('/models'):
+                    return _FakeHTTPResp({'data': [{'id': 'deepseek-flash'}, {'id': 'deepseek-v4-pro'}]})
+                body = json.loads(req.data.decode('utf-8'))
+                sent_models.append(body['model'])
+                if body['model'] == 'old-retired-v3':
+                    raise urllib.error.HTTPError(req.full_url, 404, 'Not Found', {}, io.BytesIO(b'model not found'))
+                return _FakeHTTPResp({
+                    'model': body['model'],
+                    'choices': [{'message': {'content': '自动选择最新 DeepSeek 模型生成复盘。'}}],
+                    'usage': {'prompt_tokens': 100, 'completion_tokens': 50},
+                })
+
+            cfg = {
+                'enabled': True, 'provider': 'deepseek',
+                'base_url': 'https://api.deepseek.com/v1',
+                'api_key': 'sk-test-dummy', 'model': 'auto',
+                'auto_latest_model': True, 'model_preference': 'flash',
+            }
+            cli = CloudAIClient(cfg, opener=fake_open)
+            rep = summarize_day(db, '2026-12-14', now_ts=1797250000.0)
+            res = cli.generate_daily_report(db, rep, now=1797250000.0)
+            self.assertTrue(res['ok'])
+            self.assertEqual(res['model'], 'deepseek-flash')
+            self.assertEqual(sent_models[-1], 'deepseek-flash')
+            self.assertTrue(any(u.endswith('/models') for u in seen_urls))
+
+            # 3. Retired model HTTP 404 triggers automatic refresh & single retry with latest model
+            cli_old = CloudAIClient(dict(cfg, model='old-retired-v3', auto_latest_model=False), opener=fake_open)
+            res_heal = cli_old.generate_daily_report(db, rep, now=1797250010.0)
+            self.assertTrue(res_heal['ok'])
+            self.assertEqual(res_heal['model'], 'deepseek-flash')
             db.close()
 
     def test_local_adult_face_blur_modifies_face_box_only(self):

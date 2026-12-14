@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import logging
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -29,11 +30,14 @@ DEFAULTS = {
     'provider': 'deepseek',
     'base_url': 'https://api.deepseek.com/v1',
     'api_key': '',
-    'model': 'deepseek-flash',
+    'model': 'deepseek-flash',  # "auto" / "latest" queries /v1/models; "deepseek-flash" is DeepSeek's official rolling latest alias
     'pro_model': 'deepseek-v4-pro',
+    'model_preference': 'flash',    # 'flash' (fast multimodal default) or 'pro' (heavy reasoning)
+    'auto_latest_model': False,     # True -> always resolve latest via /v1/models (cached 6h)
+    'model_cache_ttl_s': 21600.0,
     'vision_base_url': '',      # empty -> reuse base_url
     'vision_api_key': '',       # empty -> reuse api_key
-    'vision_model': '',         # empty -> reuse model (deepseek-flash supports multimodal!)
+    'vision_model': '',         # empty -> reuse resolved model (DeepSeek V4.1 Flash supports native vision)
     'timeout_s': 45.0,
     'max_tokens': 1600,
     'daily_budget_cny': 20.0,
@@ -44,6 +48,51 @@ DEFAULTS = {
     'private_window_s': 1800.0,
     'blur_adult_faces': True,
 }
+
+_RETIRED_MODELS = {'deepseek-chat', 'deepseek-reasoner'}
+_VER_RE = re.compile(r'v(\d+)(?:\.(\d+))?', re.I)
+
+
+def _version_tuple(model_id):
+    m = _VER_RE.search(str(model_id or ''))
+    if not m:
+        return (0, 0)
+    return (int(m.group(1)), int(m.group(2) or 0))
+
+
+def pick_latest_model(model_ids, preference='flash', fallback='deepseek-flash'):
+    """Select the newest active model ID returned by an OpenAI-compatible `/v1/models` endpoint.
+
+    Honors DeepSeek's official rolling aliases (`deepseek-flash`, `deepseek-pro`) first
+    because DeepSeek routes them automatically to the latest checkpoint (e.g.
+    `DeepSeek-V4.1-Flash-1214`), then falls back to highest semantic version `vX.Y`.
+    """
+    ids = [str(m).strip() for m in (model_ids or ()) if str(m).strip() and str(m).strip().lower() not in _RETIRED_MODELS]
+    if not ids:
+        return fallback
+    pref = str(preference or 'flash').strip().lower()
+    low_map = {m.lower(): m for m in ids}
+
+    if pref == 'pro':
+        if 'deepseek-pro' in low_map:
+            return low_map['deepseek-pro']
+        pros = [m for m in ids if 'pro' in m.lower()]
+        if pros:
+            return max(pros, key=lambda m: (_version_tuple(m), m))
+        if 'deepseek-flash' in low_map:
+            return low_map['deepseek-flash']
+    else:
+        # Official rolling latest alias takes priority (always points to newest Flash release)
+        if 'deepseek-flash' in low_map:
+            return low_map['deepseek-flash']
+        flashes = [m for m in ids if 'flash' in m.lower()]
+        if flashes:
+            return max(flashes, key=lambda m: (_version_tuple(m), m))
+
+    ds = [m for m in ids if 'deepseek' in m.lower()]
+    if ds:
+        return max(ds, key=lambda m: (_version_tuple(m), m))
+    return ids[0]
 
 DEFAULT_PATHS = (
     os.environ.get('BABYCARE_CLOUD_AI_CONFIG'),
@@ -112,6 +161,53 @@ class CloudAIClient:
         self._opener = opener or urllib.request.urlopen
         self._consecutive_fails = 0
         self._circuit_open_until = 0.0
+        self._models_cache = []
+        self._models_cache_ts = 0.0
+        self._resolved_model = None
+
+    def list_available_models(self, *, base_url=None, api_key=None, force_refresh=False, now=None):
+        """Fetch and cache model IDs from `{base_url}/models`."""
+        t = time.time() if now is None else float(now)
+        ttl = float(self.cfg.get('model_cache_ttl_s', 21600.0))
+        if not force_refresh and self._models_cache and (t - self._models_cache_ts) < ttl:
+            return list(self._models_cache)
+        key = api_key or self.cfg.get('api_key', '')
+        if not key:
+            return []
+        url = (base_url or self.cfg['base_url']).rstrip('/') + '/models'
+        req = urllib.request.Request(
+            url,
+            headers={'Authorization': f'Bearer {key}', 'User-Agent': 'babycare-cloud-ai'},
+            method='GET',
+        )
+        try:
+            with self._opener(req, timeout=min(12.0, float(self.cfg.get('timeout_s', 45.0)))) as resp:
+                data = json.loads(resp.read().decode('utf-8', 'replace'))
+            ids = [str(m.get('id')).strip() for m in (data.get('data') or []) if isinstance(m, dict) and m.get('id')]
+            if ids:
+                self._models_cache = ids
+                self._models_cache_ts = t
+            return ids
+        except Exception as e:
+            log.debug('Failed to fetch /models from %s: %s', url, e)
+            return list(self._models_cache)
+
+    def resolve_model(self, requested=None, *, base_url=None, api_key=None, force_refresh=False, now=None):
+        """Resolve `"auto"` / `"latest"` / retired aliases to the newest live model ID."""
+        req_m = str(requested if requested is not None else self.cfg.get('model') or '').strip()
+        auto_mode = (
+            req_m.lower() in ('', 'auto', 'latest')
+            or req_m.lower() in _RETIRED_MODELS
+            or bool(self.cfg.get('auto_latest_model'))
+        )
+        if not auto_mode and not force_refresh:
+            return req_m
+        pref = self.cfg.get('model_preference', 'flash')
+        fallback = 'deepseek-v4-pro' if str(pref).lower() == 'pro' else 'deepseek-flash'
+        ids = self.list_available_models(base_url=base_url, api_key=api_key, force_refresh=force_refresh, now=now)
+        chosen = pick_latest_model(ids, preference=pref, fallback=fallback)
+        self._resolved_model = chosen
+        return chosen
 
     @property
     def enabled(self):
@@ -149,10 +245,7 @@ class CloudAIClient:
                (ct / 1000.0) * float(self.cfg['price_per_1k_output_cny'])
         return round(max(cost, 0.0001), 5)
 
-    def _call_chat(self, messages, *, model=None, base_url=None, api_key=None, max_tokens=None):
-        url = (base_url or self.cfg['base_url']).rstrip('/') + '/chat/completions'
-        key = api_key or self.cfg['api_key']
-        mdl = model or self.cfg['model']
+    def _post_chat_once(self, url, key, mdl, messages, max_tokens):
         payload = {
             'model': mdl,
             'messages': messages,
@@ -176,7 +269,24 @@ class CloudAIClient:
         if not content and choice.get('reasoning_content'):
             content = str(choice['reasoning_content']).strip()
         usage = data.get('usage') or {}
-        return content, usage, mdl
+        actual_model = str(data.get('model') or mdl)
+        return content, usage, actual_model
+
+    def _call_chat(self, messages, *, model=None, base_url=None, api_key=None, max_tokens=None):
+        burl = (base_url or self.cfg['base_url']).rstrip('/')
+        url = burl + '/chat/completions'
+        key = api_key or self.cfg['api_key']
+        mdl = self.resolve_model(model, base_url=burl, api_key=key)
+        try:
+            return self._post_chat_once(url, key, mdl, messages, max_tokens)
+        except urllib.error.HTTPError as e:
+            # Self-healing fallback: if a model ID was retired (HTTP 400/404), query /v1/models and retry once
+            if e.code in (400, 404):
+                fresh = self.resolve_model('auto', base_url=burl, api_key=key, force_refresh=True)
+                if fresh and fresh != mdl:
+                    log.warning('Cloud AI model %s returned HTTP %s; auto-switched to latest %s', mdl, e.code, fresh)
+                    return self._post_chat_once(url, key, fresh, messages, max_tokens)
+            raise
 
     def _guard_check(self, db, *, vision=False, now=None):
         t = time.time() if now is None else float(now)

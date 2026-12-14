@@ -3,7 +3,9 @@
   "provider": "deepseek",
   "base_url": "https://api.deepseek.com/v1",
   "api_key": "@YOUR_API_KEY@",
-  "model": "deepseek-flash",
+  "model": "auto",
+  "model_preference": "flash",
+  "auto_latest_model": true,
   "pro_model": "deepseek-v4-pro",
   "vision_base_url": "",
   "vision_api_key": "",
@@ -13,5 +15,5 @@
   "circuit_cooldown_s": 600.0,
   "private_window_s": 1800.0,
   "blur_adult_faces": true,
-  "note": "Copy to /etc/babycare/cloud-ai.json (chmod 0600, chown babycare:babycare). Works with DeepSeek or any OpenAI-compatible provider."
+  "note": "Copy to /etc/babycare/cloud-ai.json (chmod 0600, chown babycare:babycare). Setting model='auto' + auto_latest_model=true automatically discovers & tracks DeepSeek's newest rolling alias (deepseek-flash -> DeepSeek-V4.1-Flash-1214+) via /v1/models with self-healing fallback."
 }

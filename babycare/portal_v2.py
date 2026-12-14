@@ -671,11 +671,18 @@ class PortalApp:
                 spent = self.cloud_ai.today_spent_cny(db)
             finally:
                 db.close()
+        resolved_mdl = (
+            self.cloud_ai._resolved_model
+            or (row[1] if row else None)
+            or self.cloud_ai.cfg.get('model')
+        )
         return {
             'day': day,
             'enabled': self.cloud_ai.enabled,
             'provider': self.cloud_ai.cfg.get('provider'),
-            'model': self.cloud_ai.cfg.get('model'),
+            'model': resolved_mdl,
+            'configured_model': self.cloud_ai.cfg.get('model'),
+            'auto_latest_model': bool(self.cloud_ai.cfg.get('auto_latest_model') or str(self.cloud_ai.cfg.get('model') or '').lower() in ('auto', 'latest')),
             'spent_cny': spent,
             'budget_cny': self.cloud_ai.cfg.get('daily_budget_cny', 20.0),
             'report': dict(zip(('review_id', 'model', 'summary', 'cost_cny', 'status', 'created_ts'), row)) if row else None,
