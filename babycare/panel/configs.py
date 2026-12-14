@@ -14,6 +14,7 @@ EDITABLE = {            # name -> (file, service that must restart to pick it up
     'cry': ('cry.json', 'babycare-gate'),
     'sleep': ('sleep.json', 'babycare-gate'),
     'faceid': ('faceid.json', 'babycare-gate'),
+    'dosod': ('dosod.json', 'babycare-gate'),
     'alerts': ('alerts.json', 'babycare-alerts'),
 }
 GO2RTC = 'go2rtc.yaml'

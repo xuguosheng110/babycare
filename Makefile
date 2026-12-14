@@ -2,7 +2,7 @@
 .DEFAULT_GOAL := help
 PYTHON ?= python3
 
-.PHONY: help test install install-all install-lcd install-wifi-ap doctor wifi-guide wifi-status wifi-ap lcd-status clean
+.PHONY: help test install install-all install-lcd install-wifi-ap install-dosod doctor wifi-guide wifi-status wifi-ap lcd-status clean
 
 help: ## 显示所有常用命令说明
 	@echo "Babycare 常用命令："
@@ -22,6 +22,9 @@ install-lcd: ## 仅安装微雪 3.5寸 SPI 触控屏驱动库（third_party/rdk-
 
 install-wifi-ap: ## 仅启用无网自动热点配网守护与免密权限
 	sudo bash scripts/quickstart.sh --wifi-only
+
+install-dosod: ## 下载官方 DOSOD-S RDK X5 BPU 模型（无 ROS2）并启用照护道具补充检测
+	sudo bash scripts/download_dosod_model.sh --enable
 
 doctor: ## 一键运行系统健康体检（BPU/磁盘/RTSP/YAMNet/服务/局域网入口）
 	$(PYTHON) -m babycare doctor

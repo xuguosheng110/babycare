@@ -156,6 +156,7 @@ class PortalApp:
         action = _read_json(self.run_dir / 'action-status.json')
         shift = _read_json(self.run_dir / 'camera-shift.json')
         face_st = _read_json(self.run_dir / 'face-status.json')
+        dosod_st = _read_json(self.run_dir / 'dosod-status.json')
         active_prof = _read_json(self.etc_dir / 'active-profile.json')
 
         with self.lock:
@@ -200,6 +201,7 @@ class PortalApp:
             'action': action,
             'camera_shift': shift,
             'faceid': face_st,
+            'dosod': dosod_st,
             'health': {
                 'audio_online': audio_fresh,
                 'gate_online': sleep_fresh,
@@ -790,7 +792,7 @@ class PortalApp:
         return _read_json(self.run_dir / 'overlay-state.json') or {
             'ts': 0, 'frame_wh': [640, 360], 'gate_state': 'UNKNOWN',
             'sleep_state': 'UNKNOWN', 'motion': 0.0, 'persons': 0,
-            'boxes': [], 'sleep_roi': None, 'faces': [],
+            'boxes': [], 'sleep_roi': None, 'faces': [], 'props': [],
         }
 
     def get_audio_scenes(self, day_str=None):

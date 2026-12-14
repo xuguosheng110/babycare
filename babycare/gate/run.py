@@ -214,6 +214,27 @@ def live(args, detect, healthy):
         face = build_faceid(load_faceid_config(args.faceid_config))
         log.info('faceid enabled=%s', face is not None)
     _write_face_status(time.time())
+
+    # Optional zero-ROS2 DOSOD open-vocabulary prop-detection supplement (default OFF; fail-open).
+    dosod = None
+    dosod_status_path = '/run/babycare/dosod-status.json'
+    last_dosod_hb = 0.0
+
+    def _write_dosod_status(ts_now):
+        try:
+            tmp_d = dosod_status_path + '.tmp'
+            payload = dosod.status_snapshot(ts_now) if dosod is not None else {'ts': ts_now, 'enabled': False}
+            with open(tmp_d, 'w', encoding='utf-8') as df:
+                json.dump(payload, df, ensure_ascii=False)
+            os.replace(tmp_d, dosod_status_path)
+        except OSError:
+            pass
+
+    if os.path.exists(args.dosod_config or '/etc/babycare/dosod.json'):
+        from ..plugins.dosod import load_dosod_config, build_dosod
+        dosod = build_dosod(load_dosod_config(args.dosod_config))
+        log.info('dosod enabled=%s', dosod is not None)
+    _write_dosod_status(time.time())
     url = pcfg.get('frame_url') or 'http://127.0.0.1:1984/api/frame.jpeg?src=pixy'
     rtsp_sub = pcfg.get('frame_rtsp') or 'rtsp://127.0.0.1:8554/ipc_sub'
     frame_reader = _RtspFrameReader(rtsp_sub, url, fps=int(FPS))
@@ -341,6 +362,21 @@ def live(args, detect, healthy):
                 if t - last_face_hb >= 15.0:
                     last_face_hb = t
                     _write_face_status(t)
+                if dosod is not None:
+                    try:
+                        prop_evs = dosod.process(
+                            t, frame, o.boxes,
+                            sleep_roi=sleep_cfg.get('sleep_roi'),
+                            cry_open=bool(cry.stats.get('open')),
+                        )
+                        for pe in prop_evs:
+                            evlog.emit('prop', pe['group'], pe['ts'], source='auto_dosod',
+                                       subject=pe['label_zh'], payload=pe)
+                        if prop_evs or (t - last_dosod_hb >= 15.0):
+                            last_dosod_hb = t
+                            _write_dosod_status(t)
+                    except Exception:
+                        log.exception('dosod process failed')
             else:
                 o = Obs(t, False)
             stats['frames'] += 1
@@ -436,6 +472,7 @@ def live(args, detect, healthy):
                         'tracks': list(o.tracks or ()),
                         'sleep_roi': sleep_cfg.get('sleep_roi'),
                         'faces': f_boxes,
+                        'props': list(dosod.last_dets) if dosod is not None else [],
                     }, of)
                 os.replace(tmp_ov, overlay_status_path)
             except OSError:
@@ -492,6 +529,8 @@ def main(argv=None):
     p.add_argument('--no-sleep', dest='sleep', action='store_false')
     p.add_argument('--faceid-config', default=None,
                    help='faceid.json (default /etc/babycare/faceid.json; missing/disabled -> plugin off)')
+    p.add_argument('--dosod-config', default=None,
+                   help='dosod.json (default /etc/babycare/dosod.json; missing/disabled -> plugin off)')
     p.add_argument('--perception-config', default=None,
                    help='perception.json (default /etc/babycare/perception.json; missing -> v1 behaviour)')
     p.add_argument('--action-config', default=None)

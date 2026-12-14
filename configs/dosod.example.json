@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "model_path": "/opt/babycare/models/dosod/dosod_mlp3x_s_rep-int8.bin",
+  "vocab_path": "",
+  "score_threshold": 0.32,
+  "iou_threshold": 0.45,
+  "top_k": 50,
+  "nursery_only": true,
+  "interval_s": 1.5,
+  "window_s": 20.0,
+  "min_hits": 2,
+  "emit_cooldown_s": 45.0,
+  "require_trigger": true,
+  "require_hoi": true
+}

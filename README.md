@@ -211,6 +211,7 @@ make doctor           # 一键系统健康体检（含 BPU/温度/Wi-Fi/磁盘/R
 make install          # 一键部署核心系统 + 无网自动配网
 make install-all      # 一键部署核心系统 + 无网自动配网 + 3.5寸 SPI 屏
 make install-lcd      # 单独安装/重装 3.5寸 SPI 触控屏配件
+make install-dosod    # 下载官方 DOSOD-S RDK X5 BPU 模型（无 ROS2）并启用照护道具补充检测
 make wifi-guide       # 打印离线配网热点名称、密码、触发规则与换环境操作指引
 make wifi-status      # 查看当前 Wi-Fi / 热点 JSON 状态
 make wifi-ap          # 手动立即开启离线配网热点
@@ -238,6 +239,7 @@ babycare/
 │   ├── audio/                    # YAMNet 521类 7大声学场景 + 4套哭声影子验证 + L0能量门控
 │   ├── gate/                     # 实时视觉感知与目标追踪、睡眠状态机、家人陪护追踪与 SQLite 引擎
 │   ├── plugins/faceid/           # 4级级联人脸检测/质检/识别/投票插件
+│   ├── plugins/dosod/            # 零 ROS2 开放词表 DOSOD BPU 照护道具补充检测（奶瓶/纸尿裤/奶嘴/被子）
 │   ├── alerts/                   # 离线告警引擎与双通道飞书机器人（防刷屏告警 / 独立日报）
 │   └── panel/                    # 8090 运维面板（人脸采集、床位 ROI、场景切换、参数回滚）
 ├── third_party/

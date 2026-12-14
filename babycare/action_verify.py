@@ -116,13 +116,68 @@ def _has_care_log_near(db, start_ts, end_ts, pad_s=600.0):
     return row is not None
 
 
+def _load_dosod_props(db, day):
+    """Load DOSOD open-vocabulary care-prop evidence events persisted in `event_log`."""
+    props = []
+    for lid, ts, grp, subj, pjson in db.execute(
+        'SELECT log_id, ts, event_type, subject, payload_json '
+        'FROM event_log WHERE day=? AND category="prop" ORDER BY ts DESC',
+        (day,),
+    ):
+        try:
+            pl = json.loads(pjson) if pjson else {}
+        except json.JSONDecodeError:
+            pl = {}
+        props.append({
+            'log_id': lid,
+            'ts': float(ts),
+            'group': str(grp or pl.get('group') or ''),
+            'label': str(pl.get('label') or ''),
+            'label_zh': str(pl.get('label_zh') or subj or grp),
+            'icon': str(pl.get('icon') or '🎯'),
+            'score': float(pl.get('score') or 0.0),
+            'hits': int(pl.get('hits') or 1),
+            'near_person': bool(pl.get('near_person')),
+            'in_crib': bool(pl.get('in_crib')),
+            'suggested_action': pl.get('suggested_action'),
+            'evidence': str(pl.get('evidence') or f'DOSOD 检出 {subj or grp}'),
+        })
+    return props
+
+
+def _fuse_dosod_evidence(prop_events, start_ts, end_ts, hints, default_suggested, matched_ids, pad_s=90.0):
+    """Attach overlapping DOSOD prop detections to an action candidate window."""
+    s0 = float(start_ts) - pad_s
+    e0 = float(end_ts or start_ts) + pad_s
+    hits = [p for p in prop_events if s0 <= p['ts'] <= e0]
+    if not hits:
+        return default_suggested, [], None
+    for p in hits:
+        matched_ids.add(p['log_id'])
+    # Prioritize strong feeding / diaper prop evidence over generic heuristics
+    priority = {'feeding_prop': 3, 'diaper_prop': 3, 'soothe_prop': 2, 'sleep_safety_prop': 1}
+    best = max(hits, key=lambda p: (priority.get(p['group'], 0), p['score']))
+    ev_texts = []
+    seen_groups = set()
+    for p in sorted(hits, key=lambda x: (-priority.get(x['group'], 0), -x['score'])):
+        if p['group'] in seen_groups:
+            continue
+        seen_groups.add(p['group'])
+        ev_texts.append(f"{p['icon']} {p['evidence']}")
+    for txt in ev_texts[:2]:
+        hints.append(txt)
+    suggested = best.get('suggested_action') or default_suggested
+    return suggested, hits[:4], '；'.join(ev_texts[:2])
+
+
 def list_action_candidates(db, clips_dir=None, day_str=None):
-    """Mine multi-signal evidence to propose verifiable newborn care actions."""
+    """Mine multi-signal evidence (FaceID + Away + Cry + optional DOSOD props)
+    to propose verifiable newborn care actions."""
     ensure_schema(db)
     day, win_s, win_e = _day_window(day_str)
     cdir = Path(clips_dir) if clips_dir else None
 
-    # Load existing verification / VLM annotations for this day
+    # Load existing verification / VLM annotations and DOSOD prop events for this day
     existing = {}
     for row in db.execute(
         'SELECT cand_id, vlm_action, vlm_confidence, vlm_evidence, verified_action, care_log_id, reviewer, verified_ts '
@@ -132,6 +187,8 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
             'vlm_action': row[1], 'vlm_confidence': row[2], 'vlm_evidence': row[3],
             'verified_action': row[4], 'care_log_id': row[5], 'reviewer': row[6], 'verified_ts': row[7],
         }
+    prop_events = _load_dosod_props(db, day)
+    matched_prop_ids = set()
 
     candidates = []
 
@@ -160,6 +217,7 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
             suggested = 'feed_bottle'
         else:
             suggested = 'holding_soothe'
+        suggested, d_props, d_ev = _fuse_dosod_evidence(prop_events, s, e, hints, suggested, matched_prop_ids)
         clip = _find_overlapping_clip(cdir, s, e) if cdir else None
         rec = existing.get(cid, {})
         candidates.append({
@@ -168,6 +226,8 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
             'title': f'{name or role} 床边照护（{int(round(dur_s // 60)) or 1} 分钟）',
             'hints': hints,
             'suggested_action': rec.get('vlm_action') or suggested,
+            'dosod_props': d_props,
+            'dosod_evidence': d_ev,
             'clip_file': clip,
             'vlm_action': rec.get('vlm_action'),
             'vlm_confidence': rec.get('vlm_confidence'),
@@ -199,6 +259,7 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
             hints = [f'静止保持超 {int(round(dur_s // 60))} 分钟，建议确认宝宝睡姿安全']
             suggested = 'rollover_awake'
             title = '长时间静止待确认'
+        suggested, d_props, d_ev = _fuse_dosod_evidence(prop_events, s, e, hints, suggested, matched_prop_ids)
         clip = _find_overlapping_clip(cdir, s, e) if cdir else None
         rec = existing.get(cid, {})
         candidates.append({
@@ -206,6 +267,8 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
             'start_ts': s, 'end_ts': e, 'duration_s': round(dur_s, 1),
             'title': title, 'hints': hints,
             'suggested_action': rec.get('vlm_action') or suggested,
+            'dosod_props': d_props,
+            'dosod_evidence': d_ev,
             'clip_file': clip,
             'vlm_action': rec.get('vlm_action'),
             'vlm_confidence': rec.get('vlm_confidence'),
@@ -229,6 +292,7 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
             suggested = 'feed_bottle'
         else:
             suggested = 'cry_soothe'
+        suggested, d_props, d_ev = _fuse_dosod_evidence(prop_events, s, e, hints, suggested, matched_prop_ids)
         clip = _find_overlapping_clip(cdir, s, e) if cdir else None
         rec = existing.get(cid, {})
         candidates.append({
@@ -237,6 +301,40 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
             'title': f'哭声波次（{int(round(dur_s))} 秒）待标注原因/处理',
             'hints': hints,
             'suggested_action': rec.get('vlm_action') or suggested,
+            'dosod_props': d_props,
+            'dosod_evidence': d_ev,
+            'clip_file': clip,
+            'vlm_action': rec.get('vlm_action'),
+            'vlm_confidence': rec.get('vlm_confidence'),
+            'vlm_evidence': rec.get('vlm_evidence'),
+            'verified_action': rec.get('verified_action'),
+            'reviewer': rec.get('reviewer'),
+        })
+
+    # Signal 4: Standalone DOSOD care-prop detections (e.g., back-turned parent with baby bottle/diaper)
+    for p in prop_events:
+        if p['log_id'] in matched_prop_ids:
+            continue
+        if p['group'] not in ('feeding_prop', 'diaper_prop'):
+            continue
+        if not (p['near_person'] or p['in_crib']):
+            continue
+        cid = f"dosod-{p['log_id']}"
+        s = p['ts']
+        if _has_care_log_near(db, s, s) and cid not in existing:
+            continue
+        rec = existing.get(cid, {})
+        sug = p.get('suggested_action') or ('feed_bottle' if p['group'] == 'feeding_prop' else 'diaper_wet')
+        act_zh = ACTION_LABELS.get(sug, sug)
+        clip = _find_overlapping_clip(cdir, s, s) if cdir else None
+        candidates.append({
+            'cand_id': cid, 'day': day, 'source_kind': 'dosod_prop',
+            'start_ts': s, 'end_ts': s, 'duration_s': 0.0,
+            'title': f"{p['icon']} DOSOD 检出{p['label_zh']}（疑似{act_zh}）",
+            'hints': [p['evidence']],
+            'suggested_action': rec.get('vlm_action') or sug,
+            'dosod_props': [p],
+            'dosod_evidence': f"{p['icon']} {p['evidence']}",
             'clip_file': clip,
             'vlm_action': rec.get('vlm_action'),
             'vlm_confidence': rec.get('vlm_confidence'),
