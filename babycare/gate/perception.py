@@ -49,7 +49,7 @@ DEFAULTS = {
         'zoo_root': '/opt/babycare/models/pose/rdk_model_zoo',
         'expected_model_sha256': '797ec7cd8cc378770bb9443f15ee0954a6e5739a99ff49c4eaa9fbd3b8af776f',
         'expected_source_sha256': 'ceabb0d926fcaf315350d095e3850d6606979a1da8630b6b0eb9b1bc36be1776',
-        'score_thres': 0.25, 'kp_thres': 0.45, 'min_torso_kp': 4, 'match_iou': 0.25,
+        'score_thres': 0.25, 'kp_thres': 0.45, 'dark_kp_thres': 0.25, 'min_torso_kp': 4, 'match_iou': 0.25,
         'interval_s': 0.0, 'window_s': 10.0, 'min_checks': 2, 'min_ok_ratio': 0.5,
         'fail_open': True,
     },
@@ -218,7 +218,7 @@ class Perception:
     def _forget_bg(self, box):
         self.bg_memory = [(b, e) for b, e in self.bg_memory if iou(b, box) < self.tc['static_iou']]
 
-    def _pose_step(self, frame, t, matched):
+    def _pose_step(self, frame, t, matched, dark=False):
         pc = self.pc
         if self.pose_fn is None or not matched:
             return
@@ -234,6 +234,7 @@ class Perception:
             return
         self.pose_ms.append((time.monotonic() - t0) * 1000)
         pboxes = np.asarray(pboxes).reshape(-1, 4)
+        eff_kp_thr = min(float(pc['kp_thres']), float(pc.get('dark_kp_thres', 0.25))) if dark else float(pc['kp_thres'])
         for tr in set(matched.values()):
             best, bi = 0.0, -1
             for k, pb in enumerate(pboxes):
@@ -241,7 +242,7 @@ class Perception:
                 if v > best:
                     best, bi = v, k
             if best >= pc['match_iou']:
-                ok, n = kp_verdict(pk[bi], pc['kp_thres'], min_torso_kp=pc.get('min_torso_kp'))
+                ok, n = kp_verdict(pk[bi], eff_kp_thr, min_torso_kp=pc.get('min_torso_kp'))
             else:
                 ok, n = False, 0
             tr.pose.append((t, ok, n))
@@ -329,7 +330,7 @@ class Perception:
         for j, tr in matched.items():
             mb = self._region(changed, [boxes[j]], w, h, pad=0.0) if changed is not None else 0.0
             self._update_track(tr, boxes[j], t, mb)
-        self._pose_step(frame, t, matched)
+        self._pose_step(frame, t, matched, dark=dark)
         max_miss = float(self.tc['max_miss_s'])
         coast_s = float(self.tc.get('coast_s', 0.0))
         self.tracks = [tr for tr in self.tracks if t - tr.last_t <= max_miss]

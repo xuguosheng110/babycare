@@ -5,6 +5,7 @@ Config from ``/etc/babycare/cry.json`` (see ``load_cry_config``). When
 single-window). Emits ``cry_start`` / ``cry_end`` actions for the gate runner.
 """
 import json
+import logging
 import os
 import threading
 import time
@@ -15,12 +16,30 @@ from babycare.audio.pcm_client import PcmSocketClient
 from babycare.audio.scenes import CRY_SCHEMES, SoundSceneTracker, resolve_scheme
 from babycare.audio.vad_gate import AudioEnergyGate, DEFAULT_ENERGY_GATE
 
+log = logging.getLogger('babycare.cry_monitor')
+
+# High-confidence non-cry sounds that often bleed into Groan/Whimper/Wail YAMNet classes
+NON_CRY_DOMINANT_LABELS = frozenset({'Cat', 'Meow', 'Dog', 'Bark', 'Sneeze', 'Breathing', 'Snoring'})
+
 DEFAULT_MODEL = '/opt/babycare/models/yamnet/yamnet_classification.tflite'
 DEFAULT_SOCKET = '/run/babycare/audio.sock'
+DEFAULT_AUDIO_STATUS = '/run/babycare/audio-status.json'
 DEFAULT_CONFIG_PATHS = (
     os.environ.get('BABYCARE_CRY_CONFIG'),
     '/etc/babycare/cry.json',
 )
+
+
+def _detect_live_audio_rate(status_path=None):
+    p = status_path or os.environ.get('BABYCARE_AUDIO_STATUS', DEFAULT_AUDIO_STATUS)
+    try:
+        data = json.loads(open(p).read())
+        r = int(data.get('rate') or 0)
+        if r > 0 and r % 16000 == 0:
+            return r
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        pass
+    return None
 
 
 def load_cry_config(path=None):
@@ -38,7 +57,7 @@ def load_cry_config(path=None):
         'model_path': DEFAULT_MODEL,
         'socket': DEFAULT_SOCKET,
         'threads': 1,              # keep CPU light next to YOLO gate
-        'rate': 48000,
+        'rate': 16000,             # IPC/YAMNet native 16 kHz default (override 48000 for ALSA PIXY)
         'energy_gate': dict(DEFAULT_ENERGY_GATE),
         'scenes': {},              # optional per-scene threshold/enable overrides
     }
@@ -48,6 +67,11 @@ def load_cry_config(path=None):
         except (OSError, json.JSONDecodeError, TypeError):
             continue
         cfg.update({k: data[k] for k in cfg if k in data})
+        # If cry.json omitted explicit rate, align with running audio-status.json when present
+        if 'rate' not in data:
+            live_rate = _detect_live_audio_rate()
+            if live_rate:
+                cfg['rate'] = live_rate
         # install.sh historically wrote without "enabled"; treat presence as on
         if 'enabled' not in data:
             cfg['enabled'] = True
@@ -70,7 +94,7 @@ class CryMonitor:
         self.scene_tracker = SoundSceneTracker(self.cfg.get('scenes'))
         self.stats = {
             'windows': 0, 'skipped_quiet': 0, 'fires': 0, 'refused': 0, 'open': False,
-            'open_since': None,
+            'open_since': None, 'audio_stale': False, 'rate': int(self.cfg.get('rate', 16000)),
             'last_score': None, 'invoke_ms_p50': None, 'noise_floor_db': None, 'error': None,
             'active_scheme': self.active_scheme,
             'scheme_scores': {k: 0.0 for k in CRY_SCHEMES},
@@ -84,6 +108,7 @@ class CryMonitor:
         self._open_id = None
         self._open_t = None
         self._quiet = 0
+        self._consec_refused = 0
         self._seq = 0
 
     @property
@@ -97,8 +122,17 @@ class CryMonitor:
         if not os.path.exists(path):
             self.stats['error'] = 'model_missing:%s' % path
             return
+        live_rate = _detect_live_audio_rate()
+        cfg_rate = int(self.cfg['rate'])
+        if live_rate and live_rate != cfg_rate:
+            log.warning('cry.json rate=%d mismatches audio-status.json rate=%d; aligning to %d Hz',
+                        cfg_rate, live_rate, live_rate)
+            cfg_rate = live_rate
+            self.cfg['rate'] = cfg_rate
+            self.energy_gate.rate = cfg_rate
+            self.stats['rate'] = cfg_rate
         self.cry = YamnetCry(path, threads=int(self.cfg['threads']),
-                             input_rate=int(self.cfg['rate']),
+                             input_rate=cfg_rate,
                              variant=str(self.cfg.get('variant') or 'baby'))
         self.rule = CryRule(threshold=float(self.cfg['threshold']),
                             k=int(self.cfg['k']), n=int(self.cfg['n']),
@@ -111,7 +145,7 @@ class CryMonitor:
                         hop_s=float(self.cfg['hop_s']))
             for sk in CRY_SCHEMES
         }
-        self.client = PcmSocketClient(self.cfg['socket'], rate=int(self.cfg['rate']))
+        self.client = PcmSocketClient(self.cfg['socket'], rate=cfg_rate)
         self.client.start()
         self._stop.clear()
         self._thread = threading.Thread(target=self._loop, name='cry-monitor', daemon=True)
@@ -130,16 +164,33 @@ class CryMonitor:
 
     def _loop(self):
         hop = float(self.cfg['hop_s'])
+        rate = int(self.cfg['rate'])
         end_quiet = int(self.cfg['end_quiet_n'])
         need = self.cry.input_samples
+        min_new = max(1, int(round(hop * rate * 0.45)))
+        max_age = max(2.5, hop * 4.0)
         next_t = time.monotonic()
         while not self._stop.is_set():
             next_t += hop
             time.sleep(max(0.0, next_t - time.monotonic()))
-            pcm = self.client.window_bytes(need)
+            pcm = self.client.fresh_window_bytes(need, min_new_samples=min_new, max_age_s=max_age)
             if pcm is None:
                 self.stats['refused'] += 1
+                self._consec_refused += 1
+                # Audio stall/gap: never combine votes across gaps or re-score frozen buffers!
+                if self._consec_refused >= 2:
+                    self.stats['audio_stale'] = True
+                    self.rule.reset()
+                    for sr in self.scheme_rules.values():
+                        sr.reset()
+                    self.scene_tracker.reset_quiet()
+                    if self._open_id is not None and self._consec_refused >= end_quiet:
+                        self._emit_end(time.time())
+                    elif self._consec_refused % 4 == 0:
+                        self._write_status()
                 continue
+            self._consec_refused = 0
+            self.stats['audio_stale'] = False
             now_mono = time.monotonic()
             if not self.energy_gate.should_classify(pcm, now_mono, force_awake=(self._open_id is not None)):
                 self.stats['skipped_quiet'] += 1
@@ -156,12 +207,19 @@ class CryMonitor:
             except Exception as e:  # keep gate alive
                 self.stats['error'] = repr(e)
                 continue
-            score = r['cry_score']
+            score = float(r['cry_score'])
+            s_scores = r.get('scheme_scores') or {}
+            # Suppress clear non-cry acoustic dominance (cat meow / sneeze / heavy breathing)
+            # when strict baby-cry probability is low, avoiding cooldown theft.
+            top_lbl = str(r.get('top_label') or '')
+            top_sc = float(r.get('top_score') or 0.0)
+            strict_sc = float(s_scores.get('strict_baby', score))
+            if top_lbl in NON_CRY_DOMINANT_LABELS and top_sc >= 0.35 and strict_sc < 0.25:
+                score = round(score * 0.2, 4)
             now = time.time()
             self.stats['windows'] += 1
-            self.stats['last_score'] = round(float(score), 4)
+            self.stats['last_score'] = round(score, 4)
             self.stats['noise_floor_db'] = self.energy_gate.stats.get('noise_floor_db')
-            s_scores = r.get('scheme_scores') or {}
             if s_scores:
                 self.stats['scheme_scores'] = dict(s_scores)
                 for sk, sr in self.scheme_rules.items():

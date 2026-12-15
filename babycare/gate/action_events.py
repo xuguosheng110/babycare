@@ -42,6 +42,7 @@ class ActionTracker:
         self._empty_since = None
         self._open_leave_eid = None
         self._still_long_fired = False
+        self._unhealthy_since = None
         self._seq = 0
         self.stats = {'still_too_long': 0, 'leaving': 0}
 
@@ -90,10 +91,19 @@ class ActionTracker:
         self._write_status(t)
         return out
 
-    def tick(self, t, gate_state):
-        """Periodic check while dwelling in STILL."""
+    def tick(self, t, gate_state, healthy=True):
+        """Periodic check while dwelling in STILL (pauses/resets on unhealthy camera frames)."""
         if not self.enabled:
             return []
+        if not healthy:
+            if self._unhealthy_since is None:
+                self._unhealthy_since = t
+            elif (t - self._unhealthy_since) >= float(self.cfg.get('unhealthy_reset_s', 10.0)):
+                self._still_since = None
+                self._still_long_fired = False
+            self._write_status(t)
+            return []
+        self._unhealthy_since = None
         out = []
         if gate_state == 'STILL' and self._still_since is not None and not self._still_long_fired:
             dwell = t - self._still_since

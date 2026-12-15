@@ -387,7 +387,7 @@ def live(args, detect, healthy):
                 if a[0] == 'event_start':
                     sp.event_start(a[1], a[2] - args.latency_detect)
                 elif a[0] == 'event_end':
-                    sp.event_end(a[2])
+                    sp.event_end(a[2], event_id=a[1])
                 elif a[0] == 'transition':
                     _, old_s, new_s, ts = a
                     evlog.emit('presence', 'gate_transition', ts, source='auto_vision',
@@ -424,7 +424,7 @@ def live(args, detect, healthy):
                     sleep.on_cry_end(t1)
                     interactions.on_cry_end(t1)
                     if cry_cfg.get('record_on_cry', True):
-                        sp.event_end(t1)
+                        sp.event_end(t1, event_id=eid)
                 elif a[0] == 'sound_scene':
                     ev = a[1]
                     evlog.emit('sound', ev.get('scene', 'unknown'), ev.get('ts', t),
@@ -437,7 +437,7 @@ def live(args, detect, healthy):
                     if sa[0] == 'sleep_transition':
                         evlog.emit('sleep', 'sleep_transition', sa[3], source='auto_vision', subject='baby',
                                    payload={'from': sa[1], 'to': sa[2]})
-            tacts = actions.tick(t, gate.state)
+            tacts = actions.tick(t, gate.state, healthy=o.healthy)
             if tacts:
                 intervals.action_apply(db, tacts)
                 for ta in tacts:
@@ -496,7 +496,7 @@ def live(args, detect, healthy):
             if a[0] == 'cry_end':
                 intervals.cry_end(db, a[1], a[3])
                 if cry_cfg.get('record_on_cry', True):
-                    sp.event_end(a[3])
+                    sp.event_end(a[3], event_id=a[1])
         sp.stop()
         intervals.interaction_apply(db, interactions.close_all(time.time()))
         evlog.emit('system', 'gate_stop', source='system', payload={'frames': stats['frames']})

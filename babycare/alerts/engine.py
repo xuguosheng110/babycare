@@ -47,10 +47,19 @@ DEFAULTS = {
     'cry_max_per_hour': 6,
     'fault_cooldown_s': 300.0,
     'heartbeat_stall_s': 45.0,
+    'require_heartbeats': False,  # enabled automatically in daemon main() or /run/babycare
     'min_free_gib': 50.0,
     'camera_fail_threshold': 5,
     'go2rtc_frame_url': 'http://127.0.0.1:1984/api/frame.jpeg?src=ipc_sub',
 }
+
+
+def resolve_lan_portal_url(configured_url=''):
+    val = str(configured_url or '').strip()
+    if val and val.lower() != 'auto':
+        return val
+    ip = read_lan_ip()
+    return f'http://{ip}:8088' if ip and ip != '127.0.0.1' else 'http://192.168.1.100:8088'
 
 
 def load_alerts_config(path='/etc/babycare/alerts.json'):
@@ -63,9 +72,6 @@ def load_alerts_config(path='/etc/babycare/alerts.json'):
                 cfg.update({k: data[k] for k in cfg if k in data})
         except (OSError, json.JSONDecodeError, TypeError):
             pass
-    if not cfg.get('lan_portal_url'):
-        ip = read_lan_ip()
-        cfg['lan_portal_url'] = f'http://{ip}:8088' if ip and ip != '127.0.0.1' else 'http://192.168.1.100:8088'
     return cfg
 
 
@@ -99,6 +105,8 @@ class AlertEngine:
         self._last_fired = {}     # kind -> ts
         self._cry_fire_times = [] # sliding 1-hour timestamps for cry_max_per_hour cap
         self._open_faults = {}    # kind -> started_ts (for auto-recovery notification & auto-ack)
+        self._missing_since = {}  # kind -> first ts when expected heartbeat file was missing
+        self._seen_hb = set()     # heartbeat kinds observed at least once (fire if later deleted)
         self._cry_seen_since = None
         self._cry_notified_wave = False
         self._cam_fails = 0
@@ -135,20 +143,33 @@ class AlertEngine:
 
     def _emit(self, db, kind, severity, title, body, now, event_id=None, push_feishu=True):
         self._last_fired[kind] = now
-        fs_status = 'muted_by_policy' if not push_feishu else 'unconfigured'
-        if push_feishu and self.bot.configured:
-            res = self.bot.send_card(title, body, severity=severity, lan_url=self.cfg.get('lan_portal_url', ''))
-            fs_status = res.get('status', 'failed')
+        will_push = bool(push_feishu and self.bot.configured)
+        init_status = 'pending' if will_push else ('muted_by_policy' if not push_feishu else 'unconfigured')
+        # Local-first: commit alert to SQLite BEFORE outbound network push so 8088 LAN SSE
+        # receives it immediately even if external internet/Feishu API is slow or unreachable.
         cur = db.execute(
             'INSERT INTO alerts(kind, severity, event_id, title, body, created_ts, feishu_status) '
             'VALUES (?,?,?,?,?,?,?)',
-            (kind, severity, event_id, title, body, now, fs_status))
+            (kind, severity, event_id, title, body, now, init_status))
+        alert_id = cur.lastrowid
         db.commit()
+
+        fs_status = init_status
+        if will_push:
+            lan_url = resolve_lan_portal_url(self.cfg.get('lan_portal_url', ''))
+            try:
+                res = self.bot.send_card(title, body, severity=severity, lan_url=lan_url)
+                fs_status = res.get('status', 'failed')
+            except Exception:
+                fs_status = 'failed'
+            db.execute('UPDATE alerts SET feishu_status=? WHERE alert_id=?', (fs_status, alert_id))
+            db.commit()
+
         StructuredEventLogger(db, log_dir=str(self.logs_dir)).emit(
             'alert', kind, now, source='alerts', subject=severity,
-            payload={'alert_id': cur.lastrowid, 'title': title, 'feishu_status': fs_status})
+            payload={'alert_id': alert_id, 'title': title, 'feishu_status': fs_status})
         log.warning('ALERT [%s/%s] %s (feishu=%s)', severity, kind, title, fs_status)
-        return {'alert_id': cur.lastrowid, 'kind': kind, 'severity': severity, 'title': title, 'feishu_status': fs_status}
+        return {'alert_id': alert_id, 'kind': kind, 'severity': severity, 'title': title, 'feishu_status': fs_status}
 
     def _resolve_fault(self, db, kind, title, detail, now):
         started = self._open_faults.pop(kind, None)
@@ -160,8 +181,12 @@ class AlertEngine:
         body = f'{detail}（本次中断约 {dur_s} 秒，历史故障告警已自动消警）。'
         fs_status = 'unconfigured'
         if self.bot.configured:
-            res = self.bot.send_card(title, body, severity='ok', lan_url=self.cfg.get('lan_portal_url', ''))
-            fs_status = res.get('status', 'failed')
+            lan_url = resolve_lan_portal_url(self.cfg.get('lan_portal_url', ''))
+            try:
+                res = self.bot.send_card(title, body, severity='ok', lan_url=lan_url)
+                fs_status = res.get('status', 'failed')
+            except Exception:
+                fs_status = 'failed'
         StructuredEventLogger(db, log_dir=str(self.logs_dir)).emit(
             'alert', f'{kind}_recovered', now, source='alerts', subject='ok', duration_s=dur_s,
             payload={'title': title, 'duration_s': dur_s, 'feishu_status': fs_status})
@@ -171,14 +196,19 @@ class AlertEngine:
 
     def check_once(self, now=None):
         self._maybe_reload_cfg()
+        if not self.cfg.get('enabled', True):
+            return []
         t = time.time() if now is None else float(now)
         emitted = []
         os.makedirs(self.data_root, exist_ok=True)
         db = intervals.connect(str(self.db_path))
         try:
-            # 1. Sustained cry detection with wave dedup + cooldown + hourly cap
+            stall = float(self.cfg['heartbeat_stall_s'])
+            # 1. Sustained cry detection with freshness check + wave dedup + cooldown + hourly cap
             cry = _read_json(self.run_dir / 'cry-status.json')
-            cry_open = bool(cry and cry.get('open'))
+            cry_ts = float(cry.get('ts') or 0.0) if isinstance(cry, dict) else 0.0
+            cry_fresh = bool(cry) and (cry_ts <= 0.0 or (t - cry_ts) <= stall) and not bool(cry.get('audio_stale'))
+            cry_open = bool(cry and cry_fresh and cry.get('open'))
             if cry_open:
                 if self._cry_seen_since is None:
                     open_since = cry.get('open_since')
@@ -205,31 +235,53 @@ class AlertEngine:
                 self._cry_seen_since = None
                 self._cry_notified_wave = False
 
-            # 2. Audio / Gate heartbeat stall detection
-            stall = float(self.cfg['heartbeat_stall_s'])
+            # 2. Audio / Gate heartbeat stall & missing-file detection
+            req_hb = bool(self.cfg.get('require_heartbeats')) or str(self.run_dir) == '/run/babycare'
             audio = _read_json(self.run_dir / 'audio-status.json')
-            if audio and (t - float(audio.get('updated', 0))) > stall:
-                if self._can_fire('fault_audio', self.cfg['fault_cooldown_s'], t):
-                    self._open_faults.setdefault('fault_audio', t)
-                    emitted.append(self._emit(
-                        db, 'fault_audio', 'high', '⚠️ 音频采集心跳超时',
-                        f'babycare-audio 已超过 {int(t - float(audio.get("updated", 0)))} 秒未更新状态，请检查 IPC 音频流。', t))
-            elif audio and 'fault_audio' in self._open_faults:
-                rec = self._resolve_fault(db, 'fault_audio', '✅ 音频采集已自动恢复', 'babycare-audio 心跳已恢复正常', t)
-                if rec:
-                    emitted.append(rec)
+            if audio is None:
+                if req_hb or 'fault_audio' in self._seen_hb:
+                    miss_t0 = self._missing_since.setdefault('fault_audio', t)
+                    if (t - miss_t0) >= stall and self._can_fire('fault_audio', self.cfg['fault_cooldown_s'], t):
+                        self._open_faults.setdefault('fault_audio', t)
+                        emitted.append(self._emit(
+                            db, 'fault_audio', 'high', '⚠️ 音频采集状态缺失',
+                            f'超过 {int(t - miss_t0)} 秒未检测到 audio-status.json，请检查 babycare-audio 服务。', t))
+            else:
+                self._seen_hb.add('fault_audio')
+                self._missing_since.pop('fault_audio', None)
+                if (t - float(audio.get('updated', 0))) > stall:
+                    if self._can_fire('fault_audio', self.cfg['fault_cooldown_s'], t):
+                        self._open_faults.setdefault('fault_audio', t)
+                        emitted.append(self._emit(
+                            db, 'fault_audio', 'high', '⚠️ 音频采集心跳超时',
+                            f'babycare-audio 已超过 {int(t - float(audio.get("updated", 0)))} 秒未更新状态，请检查 IPC 音频流。', t))
+                elif 'fault_audio' in self._open_faults:
+                    rec = self._resolve_fault(db, 'fault_audio', '✅ 音频采集已自动恢复', 'babycare-audio 心跳已恢复正常', t)
+                    if rec:
+                        emitted.append(rec)
 
             sleep = _read_json(self.run_dir / 'sleep-status.json')
-            if sleep and (t - float(sleep.get('ts', 0))) > stall:
-                if self._can_fire('fault_gate', self.cfg['fault_cooldown_s'], t):
-                    self._open_faults.setdefault('fault_gate', t)
-                    emitted.append(self._emit(
-                        db, 'fault_gate', 'high', '⚠️ 视觉门控进程心跳超时',
-                        f'babycare-gate 已超过 {int(t - float(sleep.get("ts", 0)))} 秒未刷新状态，严禁误认为宝宝安静入睡！', t))
-            elif sleep and 'fault_gate' in self._open_faults:
-                rec = self._resolve_fault(db, 'fault_gate', '✅ 视觉门控已自动恢复', 'babycare-gate 实时检测心跳已恢复正常', t)
-                if rec:
-                    emitted.append(rec)
+            if sleep is None:
+                if req_hb or 'fault_gate' in self._seen_hb:
+                    miss_t0 = self._missing_since.setdefault('fault_gate', t)
+                    if (t - miss_t0) >= stall and self._can_fire('fault_gate', self.cfg['fault_cooldown_s'], t):
+                        self._open_faults.setdefault('fault_gate', t)
+                        emitted.append(self._emit(
+                            db, 'fault_gate', 'high', '⚠️ 视觉门控状态缺失',
+                            f'超过 {int(t - miss_t0)} 秒未检测到 sleep-status.json，请检查 babycare-gate 服务！', t))
+            else:
+                self._seen_hb.add('fault_gate')
+                self._missing_since.pop('fault_gate', None)
+                if (t - float(sleep.get('ts', 0))) > stall:
+                    if self._can_fire('fault_gate', self.cfg['fault_cooldown_s'], t):
+                        self._open_faults.setdefault('fault_gate', t)
+                        emitted.append(self._emit(
+                            db, 'fault_gate', 'high', '⚠️ 视觉门控进程心跳超时',
+                            f'babycare-gate 已超过 {int(t - float(sleep.get("ts", 0)))} 秒未刷新状态，严禁误认为宝宝安静入睡！', t))
+                elif 'fault_gate' in self._open_faults:
+                    rec = self._resolve_fault(db, 'fault_gate', '✅ 视觉门控已自动恢复', 'babycare-gate 实时检测心跳已恢复正常', t)
+                    if rec:
+                        emitted.append(rec)
 
             # 3. Camera stream health (with auto-recovery card & auto-ack)
             if self._frame_probe():
@@ -286,6 +338,9 @@ def main(argv=None):
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s %(levelname)s %(message)s')
     cfg = load_alerts_config(a.config)
+    cfg.setdefault('require_heartbeats', True)
+    if not a.once:
+        cfg['require_heartbeats'] = True
     eng = AlertEngine(a.data_root, run_dir=a.run_dir, cfg=cfg, cfg_path=a.config)
     if a.once:
         print(json.dumps(eng.check_once(), ensure_ascii=False))

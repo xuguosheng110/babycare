@@ -28,6 +28,7 @@ class RtspAudioCapture:
         return [
             self.ffmpeg, '-nostdin', '-hide_banner', '-loglevel', 'error',
             '-rtsp_transport', 'tcp', '-stimeout', str(self.timeout_us),
+            '-fflags', 'nobuffer', '-flags', 'low_delay',
             '-i', self.url, '-vn', '-ac', '1', '-ar', str(self.rate),
             '-f', 's16le', 'pipe:1',
         ]

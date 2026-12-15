@@ -203,17 +203,25 @@ install_config() {
       cat > "$ETC/cry.json" <<'JSON'
 {
   "enabled": true,
-  "variant": "baby",
-  "threshold": 0.1,
+  "variant": "max_baby_crying",
+  "threshold": 0.08,
   "k": 2,
-  "n": 3,
-  "refractory_s": 30.0,
+  "n": 4,
+  "refractory_s": 10.0,
   "hop_s": 0.5,
-  "end_quiet_n": 6,
+  "end_quiet_n": 10,
   "record_on_cry": true,
   "model_path": "/opt/babycare/models/yamnet/yamnet_classification.tflite",
   "threads": 1,
-  "note": "W1 online defaults from docs/validation-cry-w1.md; k-of-n never single-window"
+  "rate": 16000,
+  "energy_gate": {
+    "enabled": true,
+    "min_db": -65.0,
+    "margin_db": 4.0,
+    "hangover_s": 10.0,
+    "band_min_ratio": 0.06
+  },
+  "note": "Validated 16 kHz IPC defaults: max_baby_crying @ 0.08 (2/4) — 100% cry recall & low home FPR"
 }
 JSON
       chmod 0644 "$ETC/cry.json"

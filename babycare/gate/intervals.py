@@ -161,8 +161,24 @@ COMMIT;
 """)
 
 
+MAX_SANE_INTERVAL_S = 86400.0 * 7  # guard against RTC/NTP multi-year clock jumps
+
+
+def _safe_close(db, table, t, extra_where='', params=()):
+    """Close open rows without ever writing negative or multi-year clock-jump durations."""
+    where = 'end_ts IS NULL' + (f' AND {extra_where}' if extra_where else '')
+    rows = db.execute(f'SELECT rowid, start_ts FROM {table} WHERE {where}', params).fetchall()
+    for rid, s in rows:
+        dur = float(t) - float(s)
+        if dur < 0.0 or dur > MAX_SANE_INTERVAL_S:
+            # Backward RTC reset (2000-01-01) or giant forward NTP jump: cap cleanly at 0s
+            db.execute(f'UPDATE {table} SET end_ts=?, duration_s=0.0 WHERE rowid=?', (s, rid))
+        else:
+            db.execute(f'UPDATE {table} SET end_ts=?, duration_s=? WHERE rowid=?', (t, dur, rid))
+
+
 def close_open(db, t):
-    db.execute('UPDATE intervals SET end_ts=?, duration_s=?-start_ts WHERE end_ts IS NULL', (t, t))
+    _safe_close(db, 'intervals', t)
 
 
 def apply(db, actions):
@@ -210,9 +226,7 @@ def cry_start(db, event_id, t, score=None):
 
 
 def cry_end(db, event_id, t):
-    db.execute(
-        'UPDATE cry_events SET end_ts=?, duration_s=?-start_ts '
-        'WHERE event_id=? AND end_ts IS NULL', (t, t, event_id))
+    _safe_close(db, 'cry_events', t, extra_where='event_id=?', params=(event_id,))
     db.commit()
 
 
@@ -238,11 +252,8 @@ def sleep_apply(db, actions):
         if a[0] != 'sleep_transition':
             continue
         _, old, new, t = a
-        # Always close dangling rows (old=None is a service restart; previously
-        # left the pre-restart interval open forever).
-        db.execute(
-            'UPDATE sleep_intervals SET end_ts=?, duration_s=?-start_ts '
-            'WHERE end_ts IS NULL', (t, t))
+        # Always close dangling rows safely (guarding against cold-boot RTC clock jumps).
+        _safe_close(db, 'sleep_intervals', t)
         db.execute('INSERT INTO sleep_intervals(state, start_ts) VALUES (?,?)', (new, t))
     db.commit()
 
@@ -259,9 +270,7 @@ def action_apply(db, actions):
                  'whole-frame person→empty' if kind == 'leaving' else None))
         elif a[0] == 'action_end':
             _, kind, eid, t = a
-            db.execute(
-                'UPDATE action_events SET end_ts=?, duration_s=?-start_ts '
-                'WHERE event_id=? AND end_ts IS NULL', (t, t, eid))
+            _safe_close(db, 'action_events', t, extra_where='event_id=?', params=(eid,))
     db.commit()
 
 
@@ -285,10 +294,8 @@ def interaction_apply(db, actions):
                 'WHERE role=? AND start_ts=?', (role, start_ts))
         elif a[0] == 'interaction_end':
             _, pid, role, start_ts, end_ts = a
-            db.execute(
-                'UPDATE caregiver_interactions SET end_ts=?, duration_s=?-start_ts '
-                'WHERE role=? AND start_ts=? AND end_ts IS NULL',
-                (end_ts, end_ts, role, start_ts))
+            _safe_close(db, 'caregiver_interactions', end_ts,
+                        extra_where='role=? AND start_ts=?', params=(role, start_ts))
     db.commit()
 
 

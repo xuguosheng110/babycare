@@ -57,14 +57,21 @@ class FaceDetector:
             out.append(Face((ox + x, oy + y, ox + x + bw, oy + y + bh), kps.astype(np.float32), float(d[14])))
         return out
 
-    def detect(self, frame, person_boxes=None, head_frac=0.6):
+    def detect(self, frame, person_boxes=None, head_frac=0.6, max_persons=3):
         """Whole frame when person_boxes is None, else only the upper head_frac
-        of each person box (cheap at 1 fps)."""
+        of up to ``max_persons`` largest person boxes (prevents CPU stall on crowds)."""
         if person_boxes is None:
             return self._run(frame)
         H, W = frame.shape[:2]
+        ordered = sorted(
+            person_boxes,
+            key=lambda b: max(0.0, float(b[2]) - float(b[0])) * max(0.0, float(b[3]) - float(b[1])),
+            reverse=True,
+        )
+        if max_persons and len(ordered) > int(max_persons):
+            ordered = ordered[:int(max_persons)]
         faces = []
-        for b in person_boxes:
+        for b in ordered:
             x1, y1, x2, y2 = [int(round(v)) for v in b[:4]]
             pw = x2 - x1
             x1, x2 = max(0, x1 - pw // 10), min(W, x2 + pw // 10)

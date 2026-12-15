@@ -58,6 +58,7 @@ ACTION_LABELS = {
     'diaper_both': '💧💩 换尿+便',
     'holding_soothe': '🤗 抱哄 / 拍嗝',
     'rollover_awake': '🔄 翻身 / 踢被醒来',
+    'sleeping': '😴 安静睡眠',
     'cry_soothe': '😭 哭闹安抚',
     'other': '📝 其他照护',
     'ignored': '✗ 误报 / 忽略',
@@ -78,22 +79,59 @@ def _day_window(day_str=None):
     return day_str, dt0.timestamp(), (dt0 + timedelta(days=1)).timestamp()
 
 
-def _find_overlapping_clip(clips_dir: Path, start_ts: float, end_ts: float):
+def _find_overlapping_clip(clips_dir: Path, start_ts: float, end_ts: float, event_id: str = None):
+    """Find the best matching MP4 clip for `[start_ts, end_ts]` without ever linking a disjoint clip.
+
+    Priority:
+      1. Exact `event_id` match in clip metadata `event_ids` (ranked by actual time overlap).
+      2. Strict positive time overlap `[cs, ce] ∩ [s, e]` (ranked by largest overlap, then nearest midpoint).
+      3. For zero-length point events (`start_ts == end_ts`), allow <= 1.0s containment tolerance.
+    Returns `None` if no clip truly covers this event.
+    """
     if not clips_dir or not clips_dir.is_dir():
         return None
-    s0, e0 = float(start_ts) - 30.0, float(end_ts or start_ts) + 30.0
-    for jp in sorted(clips_dir.glob('*.json'), reverse=True):
+    s_ev = float(start_ts)
+    e_ev = float(end_ts) if end_ts is not None else s_ev
+    if e_ev < s_ev:
+        e_ev = s_ev
+    mid_ev = 0.5 * (s_ev + e_ev)
+    is_point = (e_ev - s_ev) < 0.05
+
+    id_matches = []
+    ov_matches = []
+    for jp in sorted(clips_dir.glob('*.json')):
         try:
             meta = json.loads(jp.read_text(encoding='utf-8'))
-            act = meta.get('actual') or [meta.get('start'), meta.get('end')]
+            fname = meta.get('file')
+            if not fname or not (clips_dir / fname).is_file():
+                continue
+            act = meta.get('actual') or meta.get('requested') or [meta.get('start'), meta.get('end')]
             if not act or act[0] is None:
                 continue
             cs = float(act[0])
             ce = float(act[1]) if len(act) > 1 and act[1] is not None else cs
-            if cs <= e0 and ce >= s0 and meta.get('file') and (clips_dir / meta['file']).is_file():
-                return meta['file']
+            if ce < cs:
+                ce = cs
+            ov = min(ce, e_ev) - max(cs, s_ev)
+            mid_dist = abs(0.5 * (cs + ce) - mid_ev)
+            ev_ids = meta.get('event_ids') or []
+            clip_name = str(meta.get('clip') or '')
+            if event_id and (event_id in ev_ids or clip_name.startswith(f'{event_id}-')):
+                id_matches.append((ov, -mid_dist, fname))
+                continue
+            if ov > 0.0:
+                ov_matches.append((ov, -mid_dist, fname))
+            elif is_point and (cs - 1.0) <= s_ev <= (ce + 1.0):
+                ov_matches.append((0.0, -mid_dist, fname))
         except Exception:
             continue
+
+    if id_matches:
+        id_matches.sort(reverse=True)
+        return id_matches[0][2]
+    if ov_matches:
+        ov_matches.sort(reverse=True)
+        return ov_matches[0][2]
     return None
 
 
@@ -312,7 +350,7 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
         suggested = 'rollover_awake'
         title = '长时间静止待确认'
         suggested, d_props, d_ev = _fuse_dosod_evidence(prop_events, s, e, hints, suggested, matched_prop_ids)
-        clip = _find_overlapping_clip(cdir, s, e) if cdir else None
+        clip = _find_overlapping_clip(cdir, s, e, event_id=eid) if cdir else None
         rec = existing.get(cid, {})
         candidates.append({
             'cand_id': cid, 'day': day, 'source_kind': kind,
@@ -345,7 +383,7 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
         else:
             suggested = 'cry_soothe'
         suggested, d_props, d_ev = _fuse_dosod_evidence(prop_events, s, e, hints, suggested, matched_prop_ids)
-        clip = _find_overlapping_clip(cdir, s, e) if cdir else None
+        clip = _find_overlapping_clip(cdir, s, e, event_id=eid) if cdir else None
         rec = existing.get(cid, {})
         candidates.append({
             'cand_id': cid, 'day': day, 'source_kind': 'cry',
@@ -364,11 +402,14 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
         })
 
     # Signal 4: Standalone DOSOD care-prop detections (merged per group within 10 min
-    # so a single bottle/diaper session never floods the list with duplicate cards).
+    # so a single bottle/diaper session never floods the list with duplicate cards;
+    # exclude generic 'cup' from spawning standalone bottle-feeding cards to prevent
+    # adult drinking cups near the bed from generating false feeding prompts).
     standalone_props = [
         p for p in prop_events
         if p['log_id'] not in matched_prop_ids
         and p['group'] in ('feeding_prop', 'diaper_prop')
+        and p['label'].lower() != 'cup'
         and (p['near_person'] or p['in_crib'])
     ]
     standalone_props.sort(key=lambda p: p['ts'])
@@ -463,7 +504,7 @@ def verify_candidate_vlm(db, cloud_ai, cand_id, jpg_bytes, context_text='',
     prompt = (
         '请客观分析这张婴儿床监控画面（成人人脸已脱敏）及上下文，判断最可能的新生儿照护动作，'
         '仅返回严格 JSON（不要多余文字）：\n'
-        '{"action":"feed_bottle|feed_breast|diaper_wet|diaper_dirty|holding_soothe|rollover_awake|other",'
+        '{"action":"feed_bottle|feed_breast|diaper_wet|diaper_dirty|holding_soothe|rollover_awake|sleeping|other",'
         '"confidence":0.0到1.0,"evidence":"一句简短客观中文依据（<=40字），不做医疗诊断"}\n'
         '上下文：' + str(context_text or '婴儿床常规照护核验')
     )

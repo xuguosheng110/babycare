@@ -29,18 +29,29 @@ class ClipPlanner:
         self.pre, self.post, self.max = pre_roll_s, post_roll_s, max_s
         self.open = None             # at most one clip is open at a time
         self.active = False
+        self._open_events = set()    # track concurrent event IDs so one ending never cuts another short
 
     def event_start(self, t, event_id):
+        self._open_events.add(event_id)
         self.active = True
         if self.open is not None and (self.open.end is None or t <= self.open.end):
             self.open.end = None     # merge into the clip still in post-roll
-            self.open.event_ids.append(event_id)
+            if event_id not in self.open.event_ids:
+                self.open.event_ids.append(event_id)
             return self.open
         start = t - self.pre
         self.open = Clip(event_id, 1, start)
         return self.open
 
-    def event_end(self, t):
+    def event_end(self, t, event_id=None):
+        if event_id is not None:
+            self._open_events.discard(event_id)
+        else:
+            self._open_events.clear()
+        if self._open_events:
+            # Another concurrent event (e.g. motion ACTIVE while cry ended) is still open!
+            self.active = True
+            return
         self.active = False
         if self.open is not None and self.open.end is None:
             self.open.end = min(t + self.post, self.open.start + self.max)

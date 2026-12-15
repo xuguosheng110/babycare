@@ -34,7 +34,7 @@ install -m 0644 "$ACC_DIR/babycare-kiosk.service.example" /etc/systemd/system/ba
 
 # Prevent RDK X5 cold-boot race where Xorg aborts before vs-drm registers /dev/dri/card0,
 # which otherwise forces LightDM to abandon autologin and leave the SPI screen dark.
-mkdir -p /etc/systemd/system/lightdm.service.d /etc/systemd/system/rdk-lcd35f.service.d
+mkdir -p /etc/systemd/system/lightdm.service.d /etc/systemd/system/rdk-lcd35f.service.d /etc/systemd/system/babycare-kiosk.service.d
 cat >/etc/systemd/system/lightdm.service.d/10-wait-drm.conf <<'EOF'
 [Unit]
 After=systemd-udev-settle.service
@@ -48,6 +48,11 @@ Environment=XAUTHORITY=/home/sunrise/.Xauthority
 ExecStartPre=
 ExecStartPre=/bin/sh -c 'for i in $(seq 1 40); do DISPLAY=:0 XAUTHORITY=/home/sunrise/.Xauthority xset q >/dev/null 2>&1 && break; sleep 0.5; done; DISPLAY=:0 XAUTHORITY=/home/sunrise/.Xauthority xset s off -dpms s noblank >/dev/null 2>&1 || true'
 ExecStartPre=-/opt/rdk-lcd35f/rdk-screen35f auto
+EOF
+cat >/etc/systemd/system/babycare-kiosk.service.d/10-wait-x11.conf <<'EOF'
+[Service]
+Environment=XAUTHORITY=/home/sunrise/.Xauthority
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 60); do DISPLAY=:0 XAUTHORITY=/home/sunrise/.Xauthority xset q >/dev/null 2>&1 && exit 0; sleep 0.5; done; exit 0'
 EOF
 systemctl daemon-reload
 

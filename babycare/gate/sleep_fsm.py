@@ -29,6 +29,7 @@ def load_sleep_config(path=None):
         'awake_after_s': 30.0,       # ACTIVE/cry hold to enter/leave to AWAKE
         'cry_recent_s': 60.0,        # cry_start within this counts as awake signal
         'no_person_after_s': 60.0,   # gate EMPTY hold → NO_PERSON (also exits ASLEEP)
+        'unhealthy_reset_s': 10.0,   # consecutive unhealthy frames reset sleep/empty timers
         'min_person_ratio': 0.8,     # frames with a person / frames in the hold window
         'require_roi': True,         # ASLEEP only inside sleep_roi (crib/bed)
         'sleep_roi': None,           # [x1,y1,x2,y2] normalised 0..1
@@ -73,6 +74,8 @@ class SleepFSM:
         self._still_since = None
         self._awake_sig_since = None
         self._empty_since = None
+        self._unhealthy_since = None
+        self._last_healthy_t = None
         self._n = self._n_person = self._n_roi = 0   # counters over current STILL run
         self._last_cry_t = None
         self._cry_open = False
@@ -106,6 +109,41 @@ class SleepFSM:
         c = self.cfg
         cry_recent = self._cry_open or (
             self._last_cry_t is not None and t - self._last_cry_t <= c['cry_recent_s'])
+
+        # Guard against dead/frozen camera streams: unhealthy frames must NEVER
+        # advance STILL->ASLEEP or EMPTY->NO_PERSON dwell timers!
+        obs_unhealthy = (obs is not None and not getattr(obs, 'healthy', True))
+        if obs_unhealthy:
+            if self._unhealthy_since is None:
+                self._unhealthy_since = t
+            unhealthy_hold = t - self._unhealthy_since
+            reset_s = float(c.get('unhealthy_reset_s', 10.0))
+            if unhealthy_hold >= reset_s:
+                self._still_since = None
+                self._empty_since = None
+                self._awake_sig_since = None
+                self._n = self._n_person = self._n_roi = 0
+                self.reason = 'stream_unhealthy'
+                out = []
+                if self.state != UNCERTAIN:
+                    out.append(('sleep_transition', self.state, UNCERTAIN, t))
+                    self.state = UNCERTAIN
+                    self.since = t
+                    self.stats['transitions'] += 1
+                self._write_status(t, 0.0, 0.0, cry_recent, 0.0, 0.0)
+                return out
+            # Short unhealthy blip (< reset_s): freeze holds at last healthy timestamp
+            t_eff = self._last_healthy_t if self._last_healthy_t is not None else t
+            still_hold = max(0.0, t_eff - self._still_since) if self._still_since is not None else 0.0
+            awake_hold = max(0.0, t_eff - self._awake_sig_since) if self._awake_sig_since is not None else 0.0
+            person_ratio = self._n_person / self._n if self._n else 0.0
+            roi_ratio = self._n_roi / self._n if self._n else 0.0
+            self.reason = 'stream_unhealthy'
+            self._write_status(t, still_hold, awake_hold, cry_recent, person_ratio, roi_ratio)
+            return []
+        else:
+            self._unhealthy_since = None
+            self._last_healthy_t = t
 
         still_ok = gate_state == 'STILL' and not cry_recent
         if still_ok:
@@ -166,7 +204,7 @@ class SleepFSM:
             new = AWAKE
         elif self.state == NO_PERSON and gate_state != 'EMPTY':
             new = UNCERTAIN
-        elif self.state == AWAKE and not awake_sig and not still_ok:
+        elif self.state == AWAKE and not awake_sig and (not still_ok or (still_hold >= c['asleep_after_s'] and not asleep_ok)):
             new = UNCERTAIN
 
         out = []

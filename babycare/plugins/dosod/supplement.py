@@ -24,6 +24,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from .detector import DosodDet
+from .vocab import PROP_GROUPS, classify_prop
 
 
 def _box_iou(a, b) -> float:
@@ -195,16 +196,34 @@ class DosodActionSupplement:
             'errors': 0,
         }
 
+    def _vocab_coverage(self):
+        vocab = getattr(self.detector, 'class_names', None) or getattr(self.detector, 'vocab', None) or ()
+        if not vocab:
+            return None, None
+        supported = set()
+        for name in vocab:
+            meta = classify_prop(name)
+            if meta:
+                supported.add(meta['group'])
+        all_groups = list(PROP_GROUPS.keys())
+        return (
+            [g for g in all_groups if g in supported],
+            [g for g in all_groups if g not in supported],
+        )
+
     def status_snapshot(self, ts: Optional[float] = None) -> dict:
         ms_list = sorted(self._infer_ms)
         p50 = round(ms_list[len(ms_list) // 2], 1) if ms_list else None
         rc_list = sorted(self._recheck_ms)
         rc_p50 = round(rc_list[len(rc_list) // 2], 1) if rc_list else None
+        sup_groups, unsup_groups = self._vocab_coverage()
         return {
             'ts': float(ts if ts is not None else time.time()),
             'enabled': True,
             'model': getattr(self.detector, 'model_path', 'custom'),
             'num_classes': int(getattr(self.detector, 'num_classes', 0)),
+            'supported_groups': sup_groups,
+            'unsupported_groups': unsup_groups,
             'infer_ms_p50': p50,
             'recheck_ms_p50': rc_p50,
             'recheck_enabled': bool(self.recheck_enabled),
@@ -502,7 +521,7 @@ class DosodActionSupplement:
                 'box': [round(float(v), 1) for v in peak_det.box],
                 'evidence': (
                     f'DOSOD 本地检出{peak_det.label_zh}({peak_det.label} {int(round(peak_det.score * 100))}%)，'
-                    f'{loc_txt}（连续 {len(q)} 帧{rc_tag}）'
+                    f'{loc_txt}（{int(round(self.window_s))} 秒内检出 {len(q)} 次{rc_tag}）'
                 ),
             }
             self.last_confirmed[grp] = ev

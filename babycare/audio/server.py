@@ -24,7 +24,7 @@ from collections import deque
 from .continuity import GapTracker, summarize, GAP_TOLERANCE_S
 from .ring import PcmRing
 
-MAX_FILL_SAMPLES = 48000 * 5   # never emit more than 5 s of silence for one gap
+MAX_FILL_SECONDS = 5.0         # never emit more than 5 s of silence for one gap (rate-aware)
 CLIENT_QUEUE_S = 2.0
 
 
@@ -93,7 +93,7 @@ class AudioService:
             self.spool.add(payload, tstamp - avail / self.rate, missing)
         out = b''
         if missing:
-            fill = min(missing, MAX_FILL_SAMPLES)
+            fill = min(missing, int(round(self.rate * MAX_FILL_SECONDS)))
             self.filled_samples += fill
             out = bytes(2 * fill)
         out += payload
@@ -166,7 +166,7 @@ def main(argv=None):
     if args.rtsp:
         from .rtsp import RtspAudioCapture
         capture = RtspAudioCapture(args.rtsp, rate=args.rate)
-        tol = 0.50 if args.gap_tolerance is None else args.gap_tolerance
+        tol = 0.85 if args.gap_tolerance is None else args.gap_tolerance
     else:
         from .alsa import AlsaCapture
         capture = AlsaCapture(args.device, rate=args.rate)

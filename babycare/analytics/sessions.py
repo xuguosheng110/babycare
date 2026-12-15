@@ -45,6 +45,11 @@ def _is_night(ts, night_hours=(22, 7)):
 
 
 def _clip_span(s, e, win_s, win_e, now_ts):
+    # Guard against historical RTC/NTP clock-jump rows (e.g. 2000-01-01 -> 2026)
+    if e is not None and (e < s or (e - s) > 86400.0 * 3):
+        return None
+    if e is None and s < win_s - 86400.0 * 3:
+        return None
     e = min(win_e, now_ts) if e is None else e
     s = max(s, win_s)
     e = min(e, win_e)

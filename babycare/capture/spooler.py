@@ -137,9 +137,9 @@ class Spooler:
         with self.lock:
             return self.planner.event_start(time.time() if t is None else t, event_id)
 
-    def event_end(self, t=None):
+    def event_end(self, t=None, event_id=None):
         with self.lock:
-            self.planner.event_end(time.time() if t is None else t)
+            self.planner.event_end(time.time() if t is None else t, event_id=event_id)
 
     # ---- main step
     def step(self):

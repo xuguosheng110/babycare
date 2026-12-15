@@ -20,6 +20,9 @@ class PcmSocketClient:
         self._thread = None
         self.reconnects = 0
         self.bytes_read = 0
+        self._samples_rx = 0
+        self._last_rx_mono = None
+        self._last_read_seq = 0
 
     def start(self):
         if self._thread is not None:
@@ -41,6 +44,30 @@ class PcmSocketClient:
                 return None
             return self._buf[-n_samples:].tobytes()
 
+    def fresh_window_bytes(self, n_samples, min_new_samples=1, max_age_s=2.5):
+        """Return latest ``n_samples`` ONLY if fresh samples arrived since last read.
+
+        Prevents online CryMonitor from re-scoring the exact same frozen buffer
+        multiple times during an audio socket stall (which would falsely satisfy k-of-n).
+        """
+        now = time.monotonic()
+        with self._lock:
+            if len(self._buf) < n_samples:
+                return None
+            if self._last_rx_mono is not None and (now - self._last_rx_mono) > float(max_age_s):
+                return None
+            if (self._samples_rx - self._last_read_seq) < int(min_new_samples):
+                return None
+            self._last_read_seq = self._samples_rx
+            return self._buf[-n_samples:].tobytes()
+
+    def stream_age_s(self):
+        """Seconds since last PCM packet arrived, or None if never received."""
+        with self._lock:
+            if self._last_rx_mono is None:
+                return None
+            return max(0.0, time.monotonic() - self._last_rx_mono)
+
     def _loop(self):
         while not self._stop.is_set():
             try:
@@ -49,6 +76,7 @@ class PcmSocketClient:
                 s.connect(self.path)
                 with self._lock:
                     self._buf = array.array('h')   # never splice across reconnect
+                    self._last_read_seq = self._samples_rx
                 while not self._stop.is_set():
                     try:
                         chunk = s.recv(4096)
@@ -68,6 +96,8 @@ class PcmSocketClient:
                         if overflow > 0:
                             del self._buf[:overflow]
                         self.bytes_read += len(chunk)
+                        self._samples_rx += len(a)
+                        self._last_rx_mono = time.monotonic()
                 s.close()
             except OSError:
                 pass
