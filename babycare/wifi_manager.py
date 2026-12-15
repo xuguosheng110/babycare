@@ -40,6 +40,9 @@ DEFAULT_AP_CONN = 'babycare-ap'
 DEFAULT_AP_IP = '10.42.0.1'
 DEFAULT_AP_PASS = 'babycare88'
 
+_WIFI_OP_LOCK = threading.RLock()
+_WIFI_OP_BUSY = threading.Event()
+
 
 def _default_mac_suffix(iface='wlan0'):
     try:
@@ -113,7 +116,30 @@ def _read_ipv4_for_iface(iface, runner=None):
                 ip = val.split('/')[0].strip()
                 if ip and not ip.startswith('127.'):
                     return ip
+    # Kernel fallback in case DHCPv4 lease landed on iface before NetworkManager cached it
+    if runner is None:
+        rc2, out2, _ = _run_cmd(['ip', '-4', '-o', 'addr', 'show', 'dev', iface], timeout=3.0)
+        if rc2 == 0:
+            m = re.search(r'\binet\s+(\d+\.\d+\.\d+\.\d+)/', out2)
+            if m and not m.group(1).startswith('127.'):
+                return m.group(1)
     return ''
+
+
+def _driver_supports_sae(iface='wlan0', runner=None):
+    """Return True/False if wpa_cli reports SAE (WPA3-Personal) capability, else None."""
+    rc, out, _ = _run_cmd(['wpa_cli', '-i', iface, 'get_capability', 'key_mgmt'], timeout=4.0, runner=runner)
+    if rc != 0 or not out.strip():
+        return None
+    tokens = {tok.strip().upper() for tok in out.split() if tok.strip()}
+    if not tokens:
+        return None
+    return 'SAE' in tokens
+
+
+def _is_pure_wpa3_security(sec_str):
+    u = str(sec_str or '').upper()
+    return ('WPA3' in u or 'SAE' in u) and ('WPA2' not in u) and ('WPA1' not in u)
 
 
 def _read_wifi_rssi(iface='wlan0'):
@@ -249,6 +275,7 @@ def scan_wifi(cfg=None, rescan=True, runner=None):
         return {'ok': False, 'error': (err or out or 'scan failed').strip()[:200], 'networks': []}
 
     by_ssid = {}
+    secs_by_ssid = {}
     for ln in out.splitlines():
         parts = _split_nmcli_escaped(ln)
         if len(parts) < 4:
@@ -262,9 +289,22 @@ def scan_wifi(cfg=None, rescan=True, runner=None):
             sig = 0
         sec = parts[2].strip() or 'OPEN'
         in_use = parts[3].strip() == '*'
+        secs_by_ssid.setdefault(ssid, []).append(sec)
         prev = by_ssid.get(ssid)
-        if prev is None or sig > prev['signal'] or in_use:
+        # Prefer active or WPA2-compatible BSSID over pure-WPA3-only BSSID, then higher signal
+        sec_compat = not _is_pure_wpa3_security(sec)
+        prev_compat = (not _is_pure_wpa3_security(prev['security'])) if prev is not None else False
+        if (
+            prev is None
+            or (in_use and not prev['in_use'])
+            or (sec_compat and not prev_compat and not prev['in_use'])
+            or (sec_compat == prev_compat and sig > prev['signal'] and not prev['in_use'])
+        ):
             by_ssid[ssid] = {'ssid': ssid, 'signal': sig, 'security': sec, 'in_use': in_use}
+
+    for ssid, item in by_ssid.items():
+        all_secs = secs_by_ssid.get(ssid) or [item['security']]
+        item['wpa3_only'] = all(_is_pure_wpa3_security(s) for s in all_secs)
 
     nets = sorted(by_ssid.values(), key=lambda x: (not x['in_use'], -x['signal'], x['ssid']))
     return {'ok': True, 'count': len(nets), 'networks': nets[:25]}
@@ -281,41 +321,85 @@ def start_hotspot(cfg=None, runner=None):
     if len(pwd) < 8:
         return {'ok': False, 'error': 'AP password must be at least 8 characters'}
 
-    # Recreate clean profile so SSID/password/IP always stay deterministic
-    _run_cmd(['nmcli', 'con', 'delete', conn], timeout=6.0, runner=runner)
-    rc, out, err = _run_cmd([
-        'nmcli', 'con', 'add', 'type', 'wifi', 'ifname', iface, 'con-name', conn,
-        'autoconnect', 'no', 'ssid', ssid,
-        '802-11-wireless.mode', 'ap', '802-11-wireless.band', 'bg',
-        'ipv4.method', 'shared', 'ipv4.addresses', f'{ap_ip}/24',
-        'ipv6.method', 'ignore',
-        'wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', pwd,
-    ], timeout=10.0, runner=runner)
-    if rc != 0:
-        return {'ok': False, 'error': (err or out or 'create hotspot failed').strip()[:240]}
+    _WIFI_OP_BUSY.set()
+    try:
+        with _WIFI_OP_LOCK:
+            # Recreate clean profile so SSID/password/IP always stay deterministic
+            _run_cmd(['nmcli', 'con', 'delete', conn], timeout=6.0, runner=runner)
+            rc, out, err = _run_cmd([
+                'nmcli', 'con', 'add', 'type', 'wifi', 'ifname', iface, 'con-name', conn,
+                'autoconnect', 'no', 'ssid', ssid,
+                '802-11-wireless.mode', 'ap', '802-11-wireless.band', 'bg',
+                'ipv4.method', 'shared', 'ipv4.addresses', f'{ap_ip}/24',
+                'ipv6.method', 'ignore',
+                'wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', pwd,
+            ], timeout=10.0, runner=runner)
+            if rc != 0:
+                return {'ok': False, 'error': (err or out or 'create hotspot failed').strip()[:240]}
 
-    rc2, out2, err2 = _run_cmd(['nmcli', '--wait', '15', 'con', 'up', conn], timeout=18.0, runner=runner)
-    if rc2 != 0:
-        return {'ok': False, 'error': (err2 or out2 or 'hotspot up failed').strip()[:240]}
+            rc2, out2, err2 = _run_cmd(['nmcli', '--wait', '15', 'con', 'up', conn], timeout=18.0, runner=runner)
+            if rc2 != 0:
+                return {'ok': False, 'error': (err2 or out2 or 'hotspot up failed').strip()[:240]}
 
-    st = get_wifi_status(cfg, runner=runner)
-    write_status_file(st)
-    return {'ok': True, 'message': f'离线配网热点 {ssid} 已开启', 'status': st}
+            st = get_wifi_status(cfg, runner=runner)
+            write_status_file(st)
+            return {'ok': True, 'message': f'离线配网热点 {ssid} 已开启', 'status': st}
+    finally:
+        _WIFI_OP_BUSY.clear()
 
 
 def stop_hotspot(cfg=None, runner=None):
     cfg = cfg or load_wifi_ap_config()
     conn = cfg['ap_conn_name']
     iface = cfg['iface']
-    _run_cmd(['nmcli', 'con', 'down', conn], timeout=8.0, runner=runner)
-    _run_cmd(['nmcli', '--wait', '15', 'dev', 'connect', iface], timeout=18.0, runner=runner)
+    _WIFI_OP_BUSY.set()
+    try:
+        with _WIFI_OP_LOCK:
+            _run_cmd(['nmcli', 'con', 'down', conn], timeout=8.0, runner=runner)
+            _run_cmd(['nmcli', '--wait', '15', 'dev', 'connect', iface], timeout=18.0, runner=runner)
+            st = _wait_for_wifi_ipv4(cfg, max_wait_s=8.0 if runner is None else 0.2, runner=runner)
+            write_status_file(st)
+            return {'ok': True, 'message': '已关闭热点并尝试恢复 Wi-Fi 连接', 'status': st}
+    finally:
+        _WIFI_OP_BUSY.clear()
+
+
+def _wait_for_wifi_ipv4(cfg, max_wait_s=12.0, poll_s=0.5, runner=None):
+    """Wait for DHCPv4 to assign a non-loopback IPv4 address after L2 association.
+
+    Fixes a subtle NetworkManager race on dual-stack (IPv6+IPv4) routers such as
+    OpenWrt: IPv6 SLAAC often completes 1-3s before DHCPv4, causing `nmcli` to
+    report `activated` (rc=0) while IPv4 is still in flight. Checking once at
+    0ms previously misdiagnosed a valid connection as failed and rolled back!
+    """
+    deadline = time.monotonic() + max(0.0, float(max_wait_s))
     st = get_wifi_status(cfg, runner=runner)
-    write_status_file(st)
-    return {'ok': True, 'message': '已关闭热点并尝试恢复 Wi-Fi 连接', 'status': st}
+    while True:
+        if st.get('mode') == 'wifi' and st.get('ip'):
+            return st
+        if time.monotonic() >= deadline:
+            return st
+        time.sleep(min(poll_s, max(0.05, deadline - time.monotonic())))
+        st = get_wifi_status(cfg, runner=runner)
 
 
-def connect_wifi(ssid, password='', cfg=None, fallback_ap=True, runner=None):
-    """Connect to target Wi-Fi SSID; automatically rolls back to AP mode on failure."""
+def _try_sae_connect(ssid, password, iface, cfg, runner=None):
+    """Explicit WPA3-Personal (SAE) profile creation for pure-WPA3 routers."""
+    _run_cmd(['nmcli', 'con', 'delete', ssid], timeout=6.0, runner=runner)
+    rc_add, out_add, err_add = _run_cmd([
+        'nmcli', 'con', 'add', 'type', 'wifi', 'ifname', iface, 'con-name', ssid,
+        'ssid', ssid, 'autoconnect', 'yes',
+        'ipv4.method', 'auto', 'ipv4.may-fail', 'no',
+        'ipv6.method', 'auto',
+        'wifi-sec.key-mgmt', 'sae', 'wifi-sec.psk', password,
+    ], timeout=10.0, runner=runner)
+    if rc_add != 0:
+        return rc_add, out_add, err_add
+    return _run_cmd(['nmcli', '--wait', '25', 'con', 'up', ssid], timeout=28.0, runner=runner)
+
+
+def connect_wifi(ssid, password='', cfg=None, fallback_ap=True, runner=None, ip_wait_s=12.0):
+    """Connect to target Wi-Fi SSID (WPA2/WPA2-WPA3/WPA3-SAE/OPEN) with DHCPv4 wait & AP rollback."""
     cfg = cfg or load_wifi_ap_config()
     ssid = str(ssid or '').strip()
     password = str(password or '')
@@ -326,32 +410,99 @@ def connect_wifi(ssid, password='', cfg=None, fallback_ap=True, runner=None):
 
     iface = cfg['iface']
     conn = cfg['ap_conn_name']
-    # Tear down hotspot first if active so radio switches cleanly to station mode
-    _run_cmd(['nmcli', 'con', 'down', conn], timeout=6.0, runner=runner)
+    _WIFI_OP_BUSY.set()
+    try:
+        with _WIFI_OP_LOCK:
+            # 1. Inspect cached scan BEFORE tearing down AP to detect pure-WPA3-only SSIDs
+            scan_before = scan_wifi(cfg=cfg, rescan=False, runner=runner)
+            net_info = next((n for n in scan_before.get('networks', ()) if n.get('ssid') == ssid), None)
 
-    cmd = ['nmcli', '--wait', '20', 'dev', 'wifi', 'connect', ssid, 'ifname', iface]
-    if password:
-        cmd.extend(['password', password])
-    rc, out, err = _run_cmd(cmd, timeout=25.0, runner=runner)
-    if rc == 0:
-        st = get_wifi_status(cfg, runner=runner)
-        if st.get('mode') == 'wifi' and st.get('ip'):
+            # 2. Tear down hotspot first if active so radio switches cleanly to station mode
+            _run_cmd(['nmcli', 'con', 'down', conn], timeout=6.0, runner=runner)
+            if runner is None:
+                time.sleep(0.5)
+
+            # 3. If not in cache yet (common right after exiting AP mode), trigger a fresh scan
+            if net_info is None:
+                scan_after = scan_wifi(cfg=cfg, rescan=True, runner=runner)
+                net_info = next((n for n in scan_after.get('networks', ()) if n.get('ssid') == ssid), None)
+
+            wpa3_only = bool(net_info and net_info.get('wpa3_only'))
+            sae_supported = _driver_supports_sae(iface, runner=runner) if (wpa3_only or password) else None
+
+            # Delete stale profile with the exact same name so old wrong passwords/key-mgmt don't stick
+            if ssid != conn:
+                _run_cmd(['nmcli', 'con', 'delete', ssid], timeout=6.0, runner=runner)
+
+            # 4. Pure WPA3-Personal handling
+            if wpa3_only and password and sae_supported is False:
+                err_msg = (
+                    f'「{ssid}」为纯 WPA3-Personal (SAE) 网络，当前开发板无线驱动不支持纯 WPA3，'
+                    '请在路由器将该 Wi-Fi 改为「WPA2/WPA3 混合」或「WPA2-PSK」模式后重试'
+                )
+                rolled_back = False
+                if fallback_ap:
+                    ap_res = start_hotspot(cfg, runner=runner)
+                    rolled_back = bool(ap_res.get('ok'))
+                st = get_wifi_status(cfg, runner=runner)
+                write_status_file(st)
+                return {'ok': False, 'error': err_msg, 'wpa3_unsupported': True,
+                        'rolled_back_to_ap': rolled_back, 'status': st}
+
+            rc, out, err = 1, '', ''
+            if wpa3_only and password and sae_supported is True:
+                rc, out, err = _try_sae_connect(ssid, password, iface, cfg, runner=runner)
+            else:
+                cmd = ['nmcli', '--wait', '25', 'dev', 'wifi', 'connect', ssid, 'ifname', iface]
+                if password:
+                    cmd.extend(['password', password])
+                rc, out, err = _run_cmd(cmd, timeout=28.0, runner=runner)
+                # Retry once after an explicit rescan if NetworkManager missed the SSID right after AP stop
+                if rc != 0 and 'no network with ssid' in (err + out).lower():
+                    _run_cmd(['nmcli', 'dev', 'wifi', 'rescan', 'ifname', iface], timeout=8.0, runner=runner)
+                    if runner is None:
+                        time.sleep(2.0)
+                    rc, out, err = _run_cmd(cmd, timeout=28.0, runner=runner)
+                # If WPA2/PSK failed on a WPA3-capable network and driver supports SAE, try explicit SAE once
+                if rc != 0 and password and sae_supported is True and net_info and 'WPA3' in str(net_info.get('security', '')).upper():
+                    rc, out, err = _try_sae_connect(ssid, password, iface, cfg, runner=runner)
+
+            if rc == 0:
+                # Harden profile so future reboots wait for DHCPv4 and prefer this newly chosen Wi-Fi
+                _run_cmd([
+                    'nmcli', 'con', 'mod', ssid,
+                    'ipv4.may-fail', 'no',
+                    'connection.autoconnect', 'yes',
+                    'connection.autoconnect-priority', '10',
+                ], timeout=5.0, runner=runner)
+                wait_budget = float(ip_wait_s) if runner is None else min(float(ip_wait_s), 0.5)
+                st = _wait_for_wifi_ipv4(cfg, max_wait_s=wait_budget, poll_s=0.5 if runner is None else 0.05, runner=runner)
+                if st.get('mode') == 'wifi' and st.get('ip'):
+                    write_status_file(st)
+                    return {'ok': True, 'message': f'已成功连接 {ssid}（IP: {st["ip"]}）', 'status': st}
+                err = err or '已连上 Wi-Fi 但超时未获取到 IPv4 地址（请检查路由器 DHCP）'
+
+            # Clean up failed profile so autoconnect won't loop on bad credentials
+            if ssid != conn:
+                _run_cmd(['nmcli', 'con', 'delete', ssid], timeout=6.0, runner=runner)
+
+            err_msg = (err or out or '连接失败，请核对 Wi-Fi 密码').strip()[:220]
+            if wpa3_only and sae_supported is False:
+                err_msg = f'「{ssid}」为纯 WPA3 网络，当前板卡驱动不支持 SAE，请改为 WPA2/WPA3 混合模式'
+            rolled_back = False
+            if fallback_ap:
+                ap_res = start_hotspot(cfg, runner=runner)
+                rolled_back = bool(ap_res.get('ok'))
+            st = get_wifi_status(cfg, runner=runner)
             write_status_file(st)
-            return {'ok': True, 'message': f'已成功连接 {ssid}（IP: {st["ip"]}）', 'status': st}
-
-    err_msg = (err or out or '连接失败，请核对 Wi-Fi 密码').strip()[:200]
-    rolled_back = False
-    if fallback_ap:
-        ap_res = start_hotspot(cfg, runner=runner)
-        rolled_back = bool(ap_res.get('ok'))
-    st = get_wifi_status(cfg, runner=runner)
-    write_status_file(st)
-    return {
-        'ok': False,
-        'error': err_msg,
-        'rolled_back_to_ap': rolled_back,
-        'status': st,
-    }
+            return {
+                'ok': False,
+                'error': err_msg,
+                'rolled_back_to_ap': rolled_back,
+                'status': st,
+            }
+    finally:
+        _WIFI_OP_BUSY.clear()
 
 
 def write_status_file(status, path=DEFAULT_STATUS_PATH):
@@ -377,31 +528,38 @@ class OfflineAPWatchdog:
 
     def tick(self, now=None):
         now = time.monotonic() if now is None else float(now)
-        st = get_wifi_status(self.cfg, runner=self.runner)
-        write_status_file(st, path=self.status_path)
-        if not self.cfg.get('enabled', True):
-            return {'action': 'disabled', 'status': st}
-        if st.get('online') or st.get('ap_active'):
+        if _WIFI_OP_BUSY.is_set():
+            return {'action': 'busy_skip'}
+        if not _WIFI_OP_LOCK.acquire(blocking=False):
+            return {'action': 'busy_skip'}
+        try:
+            st = get_wifi_status(self.cfg, runner=self.runner)
+            write_status_file(st, path=self.status_path)
+            if not self.cfg.get('enabled', True):
+                return {'action': 'disabled', 'status': st}
+            if st.get('online') or st.get('ap_active'):
+                self.offline_since = None
+                return {'action': 'none', 'status': st}
+            if self.offline_since is None:
+                self.offline_since = now
+                return {'action': 'offline_grace', 'elapsed_s': 0.0, 'status': st}
+            elapsed = now - self.offline_since
+            trigger = float(self.cfg.get('offline_trigger_s', 90.0))
+            if elapsed < trigger:
+                return {'action': 'offline_grace', 'elapsed_s': round(elapsed, 1), 'status': st}
+            # First attempt a quick reconnect to saved profiles before starting AP
+            _run_cmd(['nmcli', '--wait', '10', 'dev', 'connect', self.cfg['iface']], timeout=12.0, runner=self.runner)
+            st2 = _wait_for_wifi_ipv4(self.cfg, max_wait_s=6.0 if self.runner is None else 0.0, runner=self.runner)
+            if st2.get('online'):
+                self.offline_since = None
+                write_status_file(st2, path=self.status_path)
+                return {'action': 'reconnected', 'status': st2}
+            log.warning('Offline for %.0fs; starting auto-provisioning AP %s', elapsed, self.cfg['ap_ssid'])
+            ap_res = start_hotspot(self.cfg, runner=self.runner)
             self.offline_since = None
-            return {'action': 'none', 'status': st}
-        if self.offline_since is None:
-            self.offline_since = now
-            return {'action': 'offline_grace', 'elapsed_s': 0.0, 'status': st}
-        elapsed = now - self.offline_since
-        trigger = float(self.cfg.get('offline_trigger_s', 90.0))
-        if elapsed < trigger:
-            return {'action': 'offline_grace', 'elapsed_s': round(elapsed, 1), 'status': st}
-        # First attempt a quick reconnect to saved profiles before starting AP
-        _run_cmd(['nmcli', '--wait', '10', 'dev', 'connect', self.cfg['iface']], timeout=12.0, runner=self.runner)
-        st2 = get_wifi_status(self.cfg, runner=self.runner)
-        if st2.get('online'):
-            self.offline_since = None
-            write_status_file(st2, path=self.status_path)
-            return {'action': 'reconnected', 'status': st2}
-        log.warning('Offline for %.0fs; starting auto-provisioning AP %s', elapsed, self.cfg['ap_ssid'])
-        ap_res = start_hotspot(self.cfg, runner=self.runner)
-        self.offline_since = None
-        return {'action': 'started_ap', 'ap_result': ap_res, 'status': ap_res.get('status', st2)}
+            return {'action': 'started_ap', 'ap_result': ap_res, 'status': ap_res.get('status', st2)}
+        finally:
+            _WIFI_OP_LOCK.release()
 
 
 def handle_rpc_request(req, cfg=None, runner=None):
@@ -424,7 +582,7 @@ def handle_rpc_request(req, cfg=None, runner=None):
     return {'ok': False, 'error': f'unsupported wifi rpc: {cmd}'}
 
 
-def rpc_call(req, sock_path=DEFAULT_SOCK_PATH, timeout=32.0):
+def rpc_call(req, sock_path=DEFAULT_SOCK_PATH, timeout=65.0):
     """Client helper used by unprivileged portal_v2 (compatible with NoNewPrivileges=yes)."""
     if not hasattr(socket, 'AF_UNIX') or not os.path.exists(sock_path):
         return None

@@ -857,17 +857,17 @@ class PortalApp:
         return self._wifi_helper({'cmd': 'scan'}, timeout=16.0)
 
     def start_wifi_ap(self):
-        return self._wifi_helper({'cmd': 'ap-start'}, timeout=25.0)
+        return self._wifi_helper({'cmd': 'ap-start'}, timeout=35.0)
 
     def stop_wifi_ap(self):
-        return self._wifi_helper({'cmd': 'ap-stop'}, timeout=25.0)
+        return self._wifi_helper({'cmd': 'ap-stop'}, timeout=35.0)
 
     def connect_wifi(self, body):
         ssid = str(body.get('ssid') or '').strip()
         pwd = str(body.get('password') or '')
         if not ssid:
             raise ValueError('ssid required')
-        return self._wifi_helper({'cmd': 'connect', 'ssid': ssid, 'password': pwd}, timeout=35.0)
+        return self._wifi_helper({'cmd': 'connect', 'ssid': ssid, 'password': pwd}, timeout=65.0)
 
     def get_soak_audit(self, hours=72.0):
         return run_soak_audit(str(self.data_root), run_dir=str(self.run_dir), hours=float(hours))

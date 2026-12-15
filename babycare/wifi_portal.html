@@ -136,11 +136,15 @@ async function scanWifi(){
       document.getElementById('netList').innerHTML='<div class="sub">暂未扫描到可用 Wi-Fi，请确认 Wi-Fi 已开启或手动输入 SSID。</div>';
       return;
     }
-    document.getElementById('netList').innerHTML=list.map(n=>`
-      <div class="net-item" onclick="pickSsid('${esc(n.ssid)}',this)">
-        <div><b>${esc(n.ssid)}</b> ${n.in_use?'<span class="pill ok" style="padding:1px 6px;font-size:10.5px">当前</span>':''}</div>
+    document.getElementById('netList').innerHTML=list.map(n=>{
+      const secTag=n.wpa3_only
+        ?'<span class="pill err" style="padding:1px 6px;font-size:10.5px">纯WPA3</span>'
+        :(n.security&&n.security!=='OPEN'?`<span class="pill" style="padding:1px 6px;font-size:10.5px">${esc(n.security)}</span>`:'<span class="pill" style="padding:1px 6px;font-size:10.5px">开放</span>');
+      return `<div class="net-item" onclick="pickSsid('${esc(n.ssid)}',this)">
+        <div><b>${esc(n.ssid)}</b> ${n.in_use?'<span class="pill ok" style="padding:1px 6px;font-size:10.5px">当前</span>':''} ${secTag}</div>
         <div class="sub">${n.security&&n.security!=='OPEN'?'🔒':'🔓'} ${n.signal}%</div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   }catch(e){showMsg('err','扫描失败：'+e.message);}
   finally{btn.disabled=false;btn.textContent='刷新扫描';}
 }
@@ -156,22 +160,48 @@ async function connectWifi(){
   if(!ssid){showMsg('err','请先选择或输入目标 Wi-Fi 名称');return;}
   if(!confirm(`确认让开发板切换到 Wi-Fi「${ssid}」？\n切换期间当前连接会短暂断开；若失败将自动回退热点模式。`))return;
   const btn=document.getElementById('connBtn');
-  btn.disabled=true;btn.textContent='正在连接 Wi-Fi（约 5–15 秒）…';
-  showMsg('info','正在通知板卡切换 Wi-Fi，请稍候…');
+  btn.disabled=true;
+  let sec=0;
+  const isLocal=(location.hostname==='127.0.0.1'||location.hostname==='localhost');
+  const timeoutMs=isLocal?62000:35000;
+  const tick=()=>{
+    sec++;
+    btn.textContent=`正在连接「${ssid}」并等待 DHCP 分配 IP（${sec}s）…`;
+  };
+  btn.textContent=`正在连接「${ssid}」…`;
+  showMsg('info',`正在通知开发板切换到「${ssid}」并等待路由器分配 IPv4 地址，请稍候…`);
+  const tm=setInterval(tick,1000);
+  const ctrl=new AbortController();
+  const killer=setTimeout(()=>ctrl.abort(),timeoutMs);
   try{
-    const r=await fetch('/api/wifi/connect',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ssid,password})});
+    const r=await fetch('/api/wifi/connect',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ssid,password}),
+      signal:ctrl.signal,
+    });
     const j=await r.json();
     if(j.ok){
       const newIp=j.status&&j.status.ip;
-      showMsg('ok',`✅ 已成功连接 ${ssid}！请将手机切回同一 Wi-Fi，然后访问 http://${newIp||'新IP'}:8088/`);
+      showMsg('ok',`✅ 已成功连接「${ssid}」！新局域网地址：http://${newIp||'新IP'}:8088/（请将手机/电脑切到同一 Wi-Fi 访问）`);
       loadStatus();
     }else{
-      showMsg('err','连接失败：'+(j.error||'请检查密码')+(j.rolled_back_to_ap?'（已自动回退到配网热点）':''));
+      showMsg('err','连接失败：'+(j.error||'请检查密码或路由器加密模式')+(j.rolled_back_to_ap?'（已自动回退到配网热点）':''));
+      loadStatus();
     }
   }catch(e){
-    showMsg('info','网络已切换导致当前会话断开。请将手机连到目标 Wi-Fi「'+ssid+'」并在路由器或 3.5 寸屏上查看新 IP。');
-  }finally{btn.disabled=false;btn.textContent='🔗 连接并切换到该 Wi-Fi';}
+    if(isLocal){
+      showMsg('info',`连接「${ssid}」耗时较长，正在刷新当前网络状态…`);
+      setTimeout(loadStatus,1500);
+    }else{
+      showMsg('info',`切换指令已发送至开发板，当前旧网络/热点连接已断开（这是切换成功时的正常现象）。请将手机/电脑连接到「${ssid}」，并在 3.5 寸屏顶部或路由器中查看板卡新 IP 访问 :8088。`);
+    }
+  }finally{
+    clearInterval(tm);
+    clearTimeout(killer);
+    btn.disabled=false;
+    btn.textContent='🔗 连接并切换到该 Wi-Fi';
+  }
 }
 async function toggleAp(on){
   const msg=on?'确认手动开启离线配网热点？当前 Wi-Fi 会暂时断开，手机可连热点访问 10.42.0.1:8088。':'确认关闭热点并尝试重连已保存的家庭 Wi-Fi？';

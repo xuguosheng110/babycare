@@ -158,6 +158,81 @@ class WebRtcAndWifiTests(unittest.TestCase):
         self.assertEqual(ok_res['status']['ip'], '192.168.1.100')
         self.assertFalse(state['ap'])
 
+    def test_wifi_waits_for_delayed_dhcpv4_and_detects_pure_wpa3_without_sae(self):
+        # Reproduces the real OpenWrt IPv6-first race: nmcli connect returns rc=0
+        # before DHCPv4 finishes, then IPv4 appears on poll #3 -> must NOT roll back!
+        st = {'ap': True, 'connected': False, 'ip_polls': 0}
+
+        def dual_stack_runner(cmd, timeout=15.0):
+            if cmd[:4] == ['nmcli', '-t', '-f', 'SSID,SIGNAL,SECURITY,IN-USE']:
+                return 0, (
+                    'OpenWrt:100:WPA2 WPA3: \n'
+                    'OpenWrt:100:WPA3: \n'
+                    'PureWPA3Net:90:WPA3: \n'
+                ), ''
+            if cmd[:4] == ['wpa_cli', '-i', 'wlan0', 'get_capability']:
+                return 0, 'NONE IEEE8021X WPA-EAP WPA-PSK FT-PSK\n', ''
+            if cmd[:3] == ['nmcli', 'con', 'down']:
+                st['ap'] = False
+                return 0, 'down', ''
+            if cmd[:4] == ['nmcli', '--wait', '15', 'con'] and 'up' in cmd:
+                st['ap'] = True
+                return 0, 'up', ''
+            if 'connect' in cmd and 'OpenWrt' in cmd:
+                st['connected'] = True
+                st['ip_polls'] = 0
+                return 0, 'Device successfully activated', ''
+            if cmd[:4] == ['nmcli', '-t', '-f', 'DEVICE,TYPE,STATE,CONNECTION']:
+                if st['ap']:
+                    return 0, 'wlan0:wifi:connected:babycare-ap\n', ''
+                if st['connected']:
+                    return 0, 'wlan0:wifi:connected:OpenWrt\n', ''
+                return 0, 'wlan0:wifi:disconnected:\n', ''
+            if cmd[:4] == ['nmcli', '-t', '-f', 'IP4.ADDRESS']:
+                if st['ap']:
+                    return 0, 'IP4.ADDRESS[1]:10.42.0.1/24\n', ''
+                if st['connected']:
+                    st['ip_polls'] += 1
+                    # Empty on first 2 checks (IPv6 ready, DHCPv4 still in flight), ready on poll #3!
+                    if st['ip_polls'] >= 3:
+                        return 0, 'IP4.ADDRESS[1]:192.168.2.232/24\n', ''
+                return 0, '', ''
+            if cmd[:4] == ['nmcli', '-t', '-f', 'ACTIVE,SSID']:
+                return 0, 'yes:OpenWrt\n' if st['connected'] else '', ''
+            return 0, '', ''
+
+        cfg = {'enabled': True, 'iface': 'wlan0', 'ap_conn_name': 'babycare-ap',
+               'ap_ssid': 'Babycare-Setup-TEST', 'ap_password': 'babycare88',
+               'ap_ip': '10.42.0.1', 'offline_trigger_s': 90.0, 'portal_port': 8088}
+
+        # 1. Scan marks OpenWrt as WPA2-compatible (wpa3_only=False) and PureWPA3Net as wpa3_only=True
+        sc = wifi_manager.scan_wifi(cfg=cfg, runner=dual_stack_runner)
+        by_s = {n['ssid']: n for n in sc['networks']}
+        self.assertFalse(by_s['OpenWrt']['wpa3_only'])
+        self.assertTrue(by_s['PureWPA3Net']['wpa3_only'])
+
+        # 2. Connecting to OpenWrt waits for delayed DHCPv4 and SUCCEEDS without rolling back to AP!
+        res = wifi_manager.connect_wifi('OpenWrt', 'testpass1234', cfg=cfg, fallback_ap=True, runner=dual_stack_runner)
+        self.assertTrue(res['ok'])
+        self.assertEqual(res['status']['ip'], '192.168.2.232')
+        self.assertFalse(st['ap'])
+
+        # 3. Connecting to a pure-WPA3-only SSID on a non-SAE driver gives clear Chinese guidance
+        st['connected'] = False
+        res3 = wifi_manager.connect_wifi('PureWPA3Net', 'secret123', cfg=cfg, fallback_ap=True, runner=dual_stack_runner)
+        self.assertFalse(res3['ok'])
+        self.assertTrue(res3.get('wpa3_unsupported'))
+        self.assertIn('纯 WPA3', res3['error'])
+        self.assertTrue(res3['rolled_back_to_ap'])
+
+        # 4. Watchdog skips tick while another Wi-Fi operation holds _WIFI_OP_BUSY
+        wifi_manager._WIFI_OP_BUSY.set()
+        try:
+            wd = wifi_manager.OfflineAPWatchdog(cfg=cfg, runner=dual_stack_runner)
+            self.assertEqual(wd.tick(now=100.0)['action'], 'busy_skip')
+        finally:
+            wifi_manager._WIFI_OP_BUSY.clear()
+
     def test_doctor_runs_cleanly_on_any_host(self):
         with tempfile.TemporaryDirectory() as d:
             rep = doctor.run_doctor(data_root=d, etc_dir=d, run_dir=d, go2rtc_api='http://127.0.0.1:1/none')

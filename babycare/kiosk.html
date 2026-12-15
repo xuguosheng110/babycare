@@ -590,7 +590,10 @@ async function kScanWifi(){
     const r=await (await fetch('/api/wifi/scan')).json();
     const nets=r.networks||[];
     document.getElementById('wNetList').innerHTML=nets.length
-      ? nets.slice(0,12).map(n=>`<div class="w-row" onclick="openKb('${esc(n.ssid)}')"><span>${n.in_use?'🟢 ':''}${esc(n.ssid)}</span><span style="color:var(--muted)">${n.security!=='OPEN'?'🔒':''} ${n.signal}%</span></div>`).join('')
+      ? nets.slice(0,12).map(n=>{
+          const secLbl=n.wpa3_only?'纯WPA3':(n.security&&n.security!=='OPEN'?n.security:'开放');
+          return `<div class="w-row" onclick="openKb('${esc(n.ssid)}')"><span>${n.in_use?'🟢 ':''}${esc(n.ssid)}</span><span style="color:var(--muted);font-size:10.5px">${esc(secLbl)} ${n.signal}%</span></div>`;
+        }).join('')
       : '<div class="w-card">未发现可用 Wi-Fi（可点「📡 开热点」用手机连接 10.42.0.1:8088/wifi 配置）</div>';
   }catch(e){document.getElementById('wNetList').innerHTML='<div class="w-card">扫描失败</div>';}
 }
@@ -629,14 +632,42 @@ function renderKb(){
 async function kbSubmit(){
   const ssid=kbSsid, password=kbVal;
   closeKb();
+  const listEl=document.getElementById('wNetList');
+  let sec=0;
+  listEl.innerHTML=`<div class="w-card" style="border-color:var(--teal)"><b>🔗 正在切换 Wi-Fi「${esc(ssid)}」…</b><br><span id="wProg">等待关联与 DHCP 分配 IPv4（约 5–20 秒）…</span></div>`;
   toast('🔗 正在连接 '+ssid+'…');
+  const tm=setInterval(()=>{
+    sec++;
+    const p=document.getElementById('wProg');
+    if(p)p.textContent=`正在关联并等待 DHCP 分配 IP（已用 ${sec}s）…`;
+  },1000);
+  const ctrl=new AbortController();
+  const killer=setTimeout(()=>ctrl.abort(),62000);
   try{
-    const r=await fetch('/api/wifi/connect',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ssid,password})});
+    const r=await fetch('/api/wifi/connect',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ssid,password}),
+      signal:ctrl.signal,
+    });
     const j=await r.json();
-    toast(j.ok?'✅ '+j.message:('失败：'+(j.error||'密码错误')));
-    setTimeout(()=>{loadWifiStatus();loadSystem();},1500);
-  }catch(e){toast('连接请求已发出，请稍候查看 IP');}
+    if(j.ok){
+      const ip=(j.status&&j.status.ip)||'';
+      toast(`✅ 已连上 ${ssid}${ip?' ('+ip+')':''}`);
+      listEl.innerHTML=`<div class="w-card" style="border-color:var(--sage)"><b>✅ 已成功连接「${esc(ssid)}」</b><br>新 IP：<code>${esc(ip||'-')}</code> · 手机访问 <code>http://${esc(ip||'-')}:8088</code></div>`;
+    }else{
+      const err=j.error||'连接失败，请核对密码';
+      toast('失败：'+err.slice(0,26));
+      listEl.innerHTML=`<div class="w-card" style="border-color:var(--rose)"><b>❌ 连接失败</b><br>${esc(err)}${j.rolled_back_to_ap?'<br>已自动回退到配网热点，永不失联。':''}</div>`;
+    }
+    setTimeout(()=>{loadWifiStatus();loadSystem();},1200);
+  }catch(e){
+    toast('切换等待超时，正在刷新状态…');
+    setTimeout(()=>{loadWifiStatus();loadSystem();kScanWifi();},1500);
+  }finally{
+    clearInterval(tm);
+    clearTimeout(killer);
+  }
 }
 
 tickClock();setInterval(tickClock,15000);
