@@ -13,13 +13,16 @@ from babycare import action_verify
 from babycare.analytics import StructuredEventLogger
 from babycare.gate import intervals
 from babycare.plugins.dosod import (
+    DEFAULT_NURSERY_CLASSES,
     DosodActionSupplement,
     DosodDet,
+    NurseryOnnxDetector,
     build_dosod,
     classify_prop,
     load_dosod_config,
     load_vocabulary,
     parse_dosod_outputs,
+    parse_yolo_onnx_output,
 )
 from babycare.portal_v2 import today_str
 
@@ -348,6 +351,87 @@ class DosodSupplementAndFusionTests(unittest.TestCase):
         self.assertEqual(len(sup.process(200.0, frame, person_boxes=[pbox])), 1)  # watch updated (100s < 120s)
         self.assertEqual(sup.process(230.0, frame, person_boxes=[pbox]), [])      # 130s >= 120s -> suppressed!
         self.assertGreaterEqual(sup.stats['static_bg_suppressed'], 1)
+
+    def test_parse_yolo_onnx_nursery_output_and_vocab_coverage(self):
+        # Standard Ultralytics YOLO11 ONNX output shape: (1, 4 + 4, N)
+        # Classes: baby bottle(0), pacifier(1), diaper(2), crib(3)
+        raw = np.zeros((1, 4 + len(DEFAULT_NURSERY_CLASSES), 5), dtype=np.float32)
+        # Anchor 0: baby bottle at model center (208, 208), size (40, 80), score 0.86
+        raw[0, 0:4, 0] = [208.0, 208.0, 40.0, 80.0]
+        raw[0, 4 + 0, 0] = 0.86
+        # Anchor 1: overlapping lower-score duplicate baby bottle -> suppressed by NMS
+        raw[0, 0:4, 1] = [210.0, 209.0, 40.0, 80.0]
+        raw[0, 4 + 0, 1] = 0.52
+        # Anchor 2: diaper at model center (120, 240), size (60, 40), score 0.74
+        raw[0, 0:4, 2] = [120.0, 240.0, 60.0, 40.0]
+        raw[0, 4 + 2, 2] = 0.74
+        # Anchor 3: crib at model center (200, 180), size (100, 120), score 0.91
+        raw[0, 0:4, 3] = [200.0, 180.0, 100.0, 120.0]
+        raw[0, 4 + 3, 3] = 0.91
+        # Anchor 4: below threshold pacifier
+        raw[0, 0:4, 4] = [300.0, 150.0, 24.0, 24.0]
+        raw[0, 4 + 1, 4] = 0.12
+
+        # Simulate 640x360 letterboxed into 416x416: ratio = 416/640 = 0.65, pad_y = (416 - 234)/2 = 91
+        ratio = 416.0 / 640.0
+        pad_xy = (0.0, 91.0)
+        dets = parse_yolo_onnx_output(
+            raw, DEFAULT_NURSERY_CLASSES,
+            ratio=ratio, pad_xy=pad_xy, frame_wh=(640, 360),
+            score_threshold=0.25, iou_threshold=0.45, nursery_only=True,
+        )
+        self.assertEqual([d.label for d in dets], ['crib', 'baby bottle', 'diaper'])
+        by_lbl = {d.label: d for d in dets}
+        self.assertEqual(by_lbl['baby bottle'].group, 'feeding_prop')
+        self.assertEqual(by_lbl['baby bottle'].suggested_action, 'feed_bottle')
+        self.assertEqual(by_lbl['diaper'].group, 'diaper_prop')
+        self.assertEqual(by_lbl['diaper'].suggested_action, 'diaper_wet')
+        self.assertEqual(by_lbl['crib'].group, 'crib_anchor')
+        # Check letterbox inverse projection: cx=208 -> 208/0.65=320, cy=(208-91)/0.65=180
+        bx = by_lbl['baby bottle'].box
+        self.assertAlmostEqual((bx[0] + bx[2]) * 0.5, 320.0, delta=1.5)
+        self.assertAlmostEqual((bx[1] + bx[3]) * 0.5, 180.0, delta=1.5)
+
+        # Transposed layout (1, N, 4+C) must yield identical results
+        dets_t = parse_yolo_onnx_output(
+            raw.transpose(0, 2, 1), DEFAULT_NURSERY_CLASSES,
+            ratio=ratio, pad_xy=pad_xy, frame_wh=(640, 360),
+            score_threshold=0.25, iou_threshold=0.45, nursery_only=True,
+        )
+        self.assertEqual([(d.label, d.box) for d in dets_t], [(d.label, d.box) for d in dets])
+
+        # Custom 5-class vocab with an unmapped 'person' class must skip it when nursery_only=True
+        raw5 = np.zeros((1, 4 + 5, 2), dtype=np.float32)
+        raw5[0, 0:4, 0] = [208.0, 208.0, 40.0, 80.0]
+        raw5[0, 4 + 0, 0] = 0.80
+        raw5[0, 0:4, 1] = [180.0, 180.0, 90.0, 120.0]
+        raw5[0, 4 + 4, 1] = 0.92
+        dets_f = parse_yolo_onnx_output(
+            raw5, list(DEFAULT_NURSERY_CLASSES) + ['person'],
+            ratio=ratio, pad_xy=pad_xy, frame_wh=(640, 360),
+            score_threshold=0.25, nursery_only=True,
+        )
+        self.assertEqual([d.label for d in dets_f], ['baby bottle'])
+        dets_all = parse_yolo_onnx_output(
+            raw5, list(DEFAULT_NURSERY_CLASSES) + ['person'],
+            ratio=ratio, pad_xy=pad_xy, frame_wh=(640, 360),
+            score_threshold=0.25, nursery_only=False,
+        )
+        self.assertEqual({d.label for d in dets_all}, {'baby bottle', 'person'})
+
+        # Verify DosodActionSupplement reports all 4 nursery prop groups as supported
+        class _FakeNurseryDetector(_FakeDetector):
+            model_path = '/opt/babycare/models/nursery/babycare_nursery_yolo11n_416.onnx'
+            class_names = list(DEFAULT_NURSERY_CLASSES)
+            num_classes = len(DEFAULT_NURSERY_CLASSES)
+
+        sup_n = DosodActionSupplement(_FakeNurseryDetector([]), {'interval_s': 0.8})
+        snap = sup_n.status_snapshot(1.0)
+        self.assertEqual(
+            snap['supported_groups'],
+            ['feeding_prop', 'diaper_prop', 'soothe_prop', 'crib_anchor'],
+        )
+        self.assertEqual(snap['unsupported_groups'], ['sleep_safety_prop'])
 
 
 if __name__ == '__main__':

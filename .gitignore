@@ -10,4 +10,10 @@ private/
 *.wav
 *.sqlite*
 *.log
+*.pt
+*.onnx
 third_party/rdk-lcd35f/build/
+training/**/raw_data/
+training/**/yolo_dataset/
+training/**/runs/
+

@@ -10,6 +10,7 @@ import logging
 import os
 
 from .detector import DosodBpuDetector, DosodDet, parse_dosod_outputs, preprocess_nv12
+from .onnx_detector import DEFAULT_NURSERY_CLASSES, NurseryOnnxDetector, parse_yolo_onnx_output
 from .supplement import DosodActionSupplement
 from .vocab import COCO80_NAMES, PROP_GROUPS, classify_prop, load_vocabulary
 
@@ -69,14 +70,25 @@ def build_dosod(cfg):
         log.warning('DOSOD enabled but model file missing: %s (run scripts/download_dosod_model.sh)', mpath)
         return None
     try:
-        det = DosodBpuDetector(
-            mpath,
-            vocab_path=cfg.get('vocab_path') or None,
-            score_threshold=float(cfg.get('score_threshold', 0.22)),
-            iou_threshold=float(cfg.get('iou_threshold', 0.45)),
-            top_k=int(cfg.get('top_k', 50)),
-            nursery_only=bool(cfg.get('nursery_only', True)),
-        )
+        if mpath.lower().endswith('.onnx'):
+            det = NurseryOnnxDetector(
+                mpath,
+                vocab_path=cfg.get('vocab_path') or None,
+                score_threshold=float(cfg.get('score_threshold', 0.28)),
+                iou_threshold=float(cfg.get('iou_threshold', 0.45)),
+                top_k=int(cfg.get('top_k', 50)),
+                nursery_only=bool(cfg.get('nursery_only', True)),
+                threads=int(cfg.get('threads', 4)),
+            )
+        else:
+            det = DosodBpuDetector(
+                mpath,
+                vocab_path=cfg.get('vocab_path') or None,
+                score_threshold=float(cfg.get('score_threshold', 0.22)),
+                iou_threshold=float(cfg.get('iou_threshold', 0.45)),
+                top_k=int(cfg.get('top_k', 50)),
+                nursery_only=bool(cfg.get('nursery_only', True)),
+            )
         return DosodActionSupplement(det, cfg)
     except Exception:
         log.exception('Failed to initialize DOSOD BPU plugin (failing open)')
@@ -85,15 +97,18 @@ def build_dosod(cfg):
 
 __all__ = [
     'COCO80_NAMES',
+    'DEFAULT_NURSERY_CLASSES',
     'DEFAULTS',
     'DosodActionSupplement',
     'DosodBpuDetector',
     'DosodDet',
+    'NurseryOnnxDetector',
     'PROP_GROUPS',
     'build_dosod',
     'classify_prop',
     'load_dosod_config',
     'load_vocabulary',
     'parse_dosod_outputs',
+    'parse_yolo_onnx_output',
     'preprocess_nv12',
 ]
