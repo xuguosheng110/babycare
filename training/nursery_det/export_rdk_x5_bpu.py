@@ -39,9 +39,13 @@ def _rdk_bpu_attention_forward(self, x):
     return self.proj(x)
 
 
+_EXPORT_HEAD_MODE = "auto"
+
+
 def _rdk_bpu_detect_forward(self, x):
-    # Support both YOLO11 (cv2/cv3, 64-ch DFL) and YOLO26 (one2one_cv2/one2one_cv3, 4-ch DFL-free)!
-    if all(getattr(self, name, None) is not None for name in ("one2one_cv2", "one2one_cv3")):
+    # Support both YOLO11 (cv2/cv3, 64-ch DFL) and YOLO26 (one2one_cv2/cv3 or one2many cv2/cv3, 4-ch DFL-free)!
+    has_one2one = all(getattr(self, name, None) is not None for name in ("one2one_cv2", "one2one_cv3"))
+    if has_one2one and _EXPORT_HEAD_MODE in ("auto", "one2one"):
         box_layers = self.one2one_cv2
         cls_layers = self.one2one_cv3
     else:
@@ -119,7 +123,12 @@ def main():
     ap.add_argument("--cal-dir-rel", default="./calibration_data_rgb_f32_640")
     ap.add_argument("--precision", choices=("int8", "int8_pc", "int8_max_pc", "int8_max"), default="int8_max",
                     help="Official C-dim exp/sum BPU attention with locked max-percentile=0.99995 PTQ")
+    ap.add_argument("--head", choices=("auto", "one2one", "one2many"), default="auto",
+                    help="For YOLO26 dual-head checkpoints, select one2one (NMS-free) or one2many (cv2/cv3 + NMS)")
     args = ap.parse_args()
+
+    global _EXPORT_HEAD_MODE
+    _EXPORT_HEAD_MODE = args.head
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -127,6 +136,12 @@ def main():
     y = YOLO(args.weights)
     names = [y.names[i] for i in sorted(y.names.keys())] if isinstance(y.names, dict) else list(y.names)
     pt_model = y.model.cpu().eval()
+    head = pt_model.model[-1]
+    if getattr(head, "one2one_cv2", None) is not None and getattr(head, "one2one_cv3", None) is not None:
+        if args.head == "one2one":
+            head.end2end = True
+        elif args.head == "one2many":
+            head.end2end = False
     pt_model.fuse()
 
     orig_attn = Attention.forward
