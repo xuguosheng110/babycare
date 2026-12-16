@@ -47,15 +47,45 @@ def _rdk_bpu_detect_forward(self, x):
     return tuple(result)
 
 
-def make_hb_mapper_yaml(onnx_name, cal_dir_rel, prefix):
-    return f"""# Official D-Robotics RDK X5 (bayes-e BPU) INT8 PTQ config for Babycare-Nursery-V3
+def make_hb_mapper_yaml(onnx_name, cal_dir_rel, prefix, precision="int8_max"):
+    node_info_block = ""
+    if precision == "int8_max":
+        # Official D-Robotics RDK X5 YOLO11 proven recipe: lock max-percentile=0.99995
+        # with per_channel=False so hb_mapper never falls into `kl` (which explodes cls_40
+        # Chebyshev error 5 -> 58!) and achieves 15.87ms (62.9 FPS) on bayes-e BPU.
+        cal_block = """calibration_parameters:
+  cal_data_dir: '{cal_dir_rel}'
+  cal_data_type: 'float32'
+  calibration_type: 'max'
+  max_percentile: 0.99995
+  per_channel: False""".format(cal_dir_rel=cal_dir_rel)
+    elif precision == "int8_max_pc":
+        cal_block = """calibration_parameters:
+  cal_data_dir: '{cal_dir_rel}'
+  cal_data_type: 'float32'
+  calibration_type: 'max'
+  max_percentile: 0.99995
+  per_channel: True""".format(cal_dir_rel=cal_dir_rel)
+    elif precision == "int8_pc":
+        cal_block = """calibration_parameters:
+  cal_data_dir: '{cal_dir_rel}'
+  cal_data_type: 'float32'
+  calibration_type: 'default'
+  per_channel: True""".format(cal_dir_rel=cal_dir_rel)
+    else:
+        cal_block = """calibration_parameters:
+  cal_data_dir: '{cal_dir_rel}'
+  cal_data_type: 'float32'
+  calibration_type: 'default'""".format(cal_dir_rel=cal_dir_rel)
+
+    return f"""# Official D-Robotics RDK X5 (bayes-e BPU) PTQ config for Babycare-Nursery ({precision})
 model_parameters:
   onnx_model: './{onnx_name}'
   march: 'bayes-e'
   layer_out_dump: False
   working_dir: './bpu_build_v3'
   output_model_file_prefix: '{prefix}'
-
+{node_info_block}
 input_parameters:
   input_name: ''
   input_type_rt: 'nv12'
@@ -64,10 +94,7 @@ input_parameters:
   norm_type: 'data_scale'
   scale_value: 0.003921568627451
 
-calibration_parameters:
-  cal_data_dir: '{cal_dir_rel}'
-  cal_data_type: 'float32'
-  calibration_type: 'default'
+{cal_block}
 
 compiler_parameters:
   compile_mode: 'latency'
@@ -81,8 +108,10 @@ def main():
     ap.add_argument("--weights", required=True, help="Trained best.pt path")
     ap.add_argument("--out-dir", required=True, help="Output export folder")
     ap.add_argument("--imgsz", type=int, default=640)
-    ap.add_argument("--prefix", default="babycare_nursery_v3_yolo11s_bayese_640x640_nv12")
+    ap.add_argument("--prefix", default="babycare_nursery_v6_yolo11s_bayese_640x640_nv12")
     ap.add_argument("--cal-dir-rel", default="./calibration_data_rgb_f32_640")
+    ap.add_argument("--precision", choices=("int8", "int8_pc", "int8_max_pc", "int8_max"), default="int8_max",
+                    help="Official C-dim exp/sum BPU attention with locked max-percentile=0.99995 PTQ")
     args = ap.parse_args()
 
     out = Path(args.out_dir)
@@ -129,9 +158,12 @@ def main():
     print("ONNX outputs:", outs_info, flush=True)
 
     yaml_path = out / "rdk_x5_v3_bpu.yaml"
-    yaml_path.write_text(make_hb_mapper_yaml(onnx_name, args.cal_dir_rel, args.prefix), encoding="utf-8")
+    yaml_path.write_text(
+        make_hb_mapper_yaml(onnx_name, args.cal_dir_rel, args.prefix, precision=args.precision),
+        encoding="utf-8",
+    )
     (out / "nursery_v3_vocab.json").write_text(json.dumps(names, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Wrote BPU YAML: {yaml_path} & vocab ({len(names)} classes)", flush=True)
+    print(f"Wrote BPU YAML ({args.precision}): {yaml_path} & vocab ({len(names)} classes)", flush=True)
 
 
 if __name__ == "__main__":

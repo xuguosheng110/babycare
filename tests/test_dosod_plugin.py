@@ -18,6 +18,7 @@ from babycare.plugins.dosod import (
     DosodDet,
     NurseryOnnxDetector,
     PRODUCT_NURSERY_V3_CLASSES,
+    PRODUCT_NURSERY_V4_CLASSES,
     build_dosod,
     classify_prop,
     load_dosod_config,
@@ -503,6 +504,58 @@ class DosodSupplementAndFusionTests(unittest.TestCase):
             ['feeding_prop', 'diaper_prop', 'soothe_prop', 'sleep_safety_prop', 'crib_anchor'],
         )
         self.assertEqual(snap_v3['unsupported_groups'], [])
+
+    def test_parse_yolo_bpu_6head_36class_v4_vocab_and_thermos_tissue_suppression(self):
+        nc = len(PRODUCT_NURSERY_V4_CLASSES)
+        self.assertEqual(nc, 36)
+        cls80 = np.full((1, 80, 80, nc), -6.0, dtype=np.float32)
+        box80 = np.zeros((1, 80, 80, 64), dtype=np.int32)
+        cls40 = np.full((1, 40, 40, nc), -6.0, dtype=np.float32)
+        box40 = np.zeros((1, 40, 40, 64), dtype=np.int32)
+        cls20 = np.full((1, 20, 20, nc), -6.0, dtype=np.float32)
+        box20 = np.zeros((1, 20, 20, 64), dtype=np.int32)
+
+        # V4 new nursery classes: breast pump (28), changing pad (29), baby sleeping bag (32)
+        cls40[0, 18, 18, 28] = 2.0
+        cls40[0, 22, 22, 29] = 1.8
+        cls20[0, 10, 12, 32] = 1.6
+        # V4 explicit hard-negative distractors: thermos (34), tissue box (35)
+        cls40[0, 14, 14, 34] = 2.6
+        cls40[0, 16, 26, 35] = 2.4
+        for side in range(4):
+            box40[0, 18, 18, side * 16 + 2] = 100
+            box40[0, 22, 22, side * 16 + 2] = 100
+            box20[0, 10, 12, side * 16 + 3] = 100
+            box40[0, 14, 14, side * 16 + 2] = 100
+            box40[0, 16, 26, side * 16 + 2] = 100
+
+        scales = [None, np.full(64, 0.1, dtype=np.float32)] * 3
+        raws = [cls80, box80, cls40, box40, cls20, box20]
+
+        # nursery_only=True surfaces V4 nursery props while cleanly suppressing thermos & tissue box!
+        dets = parse_yolo_bpu_6head_outputs(
+            raws, PRODUCT_NURSERY_V4_CLASSES,
+            output_scales=scales, model_wh=(640, 640),
+            scale=1.0, pad_xy=(0, 140), frame_wh=(640, 360),
+            score_threshold=0.28, nursery_only=True,
+        )
+        self.assertEqual({d.label for d in dets}, {'breast pump', 'changing pad', 'baby sleeping bag'})
+        by_lbl = {d.label: d for d in dets}
+        self.assertEqual(by_lbl['breast pump'].group, 'feeding_prop')
+        self.assertEqual(by_lbl['changing pad'].group, 'diaper_prop')
+        self.assertEqual(by_lbl['baby sleeping bag'].group, 'sleep_safety_prop')
+
+        # nursery_only=False retains thermos & tissue box for full household visibility
+        dets_all = parse_yolo_bpu_6head_outputs(
+            raws, PRODUCT_NURSERY_V4_CLASSES,
+            output_scales=scales, model_wh=(640, 640),
+            scale=1.0, pad_xy=(0, 140), frame_wh=(640, 360),
+            score_threshold=0.28, nursery_only=False,
+        )
+        self.assertEqual(
+            {d.label for d in dets_all},
+            {'breast pump', 'changing pad', 'baby sleeping bag', 'thermos', 'tissue box'},
+        )
 
 
 if __name__ == '__main__':

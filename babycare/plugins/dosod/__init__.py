@@ -15,6 +15,7 @@ from .supplement import DosodActionSupplement
 from .vocab import COCO80_NAMES, PROP_GROUPS, classify_prop, load_vocabulary
 from .yolo_bpu_detector import (
     PRODUCT_NURSERY_V3_CLASSES,
+    PRODUCT_NURSERY_V4_CLASSES,
     YoloBpu6HeadDetector,
     parse_yolo_bpu_6head_outputs,
     preprocess_letterbox_nv12,
@@ -136,6 +137,7 @@ __all__ = [
     'DosodDet',
     'NurseryOnnxDetector',
     'PRODUCT_NURSERY_V3_CLASSES',
+    'PRODUCT_NURSERY_V4_CLASSES',
     'PROP_GROUPS',
     'YoloBpu6HeadDetector',
     'build_dosod',

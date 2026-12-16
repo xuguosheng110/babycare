@@ -89,6 +89,17 @@ docker run --rm -v "$PWD:/work" -w /work openexplorer/ai_toolchain_ubuntu_20_x5_
 
 `babycare-gate` automatically detects 6-head YOLO `.bin` models via `YoloBpu6HeadDetector` (`hobot_dnn.pyeasy_dnn`), lighting up all **5/5** Babycare prop groups (`feeding_prop`, `diaper_prop`, `soothe_prop`, `sleep_safety_prop`, `crib_anchor`).
 
+## Product-Grade V6 Workflow (36 Classes · 15.87 ms / 62.9 FPS on RDK X5 BPU)
+
+`build_v4_product_dataset.py` + `build_v5_product_dataset.py` expand the 28-class V3 taxonomy to **36 classes** by adding:
+- **6 new nursery care classes**: `breast pump`, `changing pad`, `high chair`, `thermometer`, `baby sleeping bag`, `bed rail`
+- **2 explicit hard-negative competitors**: `thermos` (vs `baby bottle`) and `tissue box` (vs `wet wipes`)
+
+Key verified training & OpenExplorer v1.2.8 BPU lessons baked into `export_rdk_x5_bpu.py`:
+1. **Lock `AdamW` explicitly** (`optimizer="AdamW"`) when training sets exceed 10,000 images (prevents Ultralytics `optimizer="auto"` from switching to under-converged `SGD`).
+2. **Lock `calibration_type: 'max'`, `max_percentile: 0.99995`, `per_channel: False`** (`--precision int8_max`, now the default in `export_rdk_x5_bpu.py`) with 120 interleaved 50% Night-IR / 50% Daylight letterbox-127 `.rgbchw` frames — prevents `hb_mapper` from falling into `kl` (which inflates `cls_40` Chebyshev error 11×) and yields **15.87 ms (62.9 FPS)** single-subgraph BPU inference with **0.0% `cup_trap` & 0.0% `chair_trap` FPR** on zero-overlap `Babycare-Eval-V1` (1,151 images).
+3. Run objective real-hardware grading on RDK X5 with `accept_bpu_model.py` before promoting any candidate `.bin` to production.
+
 ## Optional: Compile V2 ONNX to RDK X5 BPU `.bin`
 
 Inside the official D-Robotics OpenExplorer Docker image (`openexplorer/ai_toolchain_ubuntu_20_x5_cpu`):

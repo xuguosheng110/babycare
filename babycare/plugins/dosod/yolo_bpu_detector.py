@@ -52,10 +52,21 @@ PRODUCT_NURSERY_V3_CLASSES = (
     'backpack',       # 27 household context
 )
 
+PRODUCT_NURSERY_V4_CLASSES = PRODUCT_NURSERY_V3_CLASSES + (
+    'breast pump',        # 28 feeding_prop
+    'changing pad',       # 29 diaper_prop
+    'high chair',         # 30 feeding_prop
+    'thermometer',        # 31 diaper_prop
+    'baby sleeping bag',  # 32 sleep_safety_prop
+    'bed rail',           # 33 sleep_safety_prop
+    'thermos',            # 34 explicit competitor vs baby bottle
+    'tissue box',         # 35 explicit competitor vs wet wipes
+)
+
 # Everyday classes that should NOT fire standalone nursery prop alerts even when
-# present in the 28-class household+nursery vocabulary (only genuine nursery props
+# present in the 28/36-class household+nursery vocabulary (only genuine nursery props
 # trigger care-event evidence when `nursery_only=True`).
-HOUSEHOLD_COMPETITOR_LABELS = frozenset({'bottle', 'cup'})
+HOUSEHOLD_COMPETITOR_LABELS = frozenset({'bottle', 'cup', 'thermos', 'tissue box', 'thermos bottle'})
 
 _DFL_WEIGHTS = np.arange(16, dtype=np.float32)
 
@@ -308,6 +319,8 @@ class YoloBpu6HeadDetector:
 
         if vocab_path:
             self.class_names = load_vocabulary(vocab_path, expected_classes=inferred_c)
+        elif inferred_c == len(PRODUCT_NURSERY_V4_CLASSES):
+            self.class_names = list(PRODUCT_NURSERY_V4_CLASSES)
         elif inferred_c == len(PRODUCT_NURSERY_V3_CLASSES):
             self.class_names = list(PRODUCT_NURSERY_V3_CLASSES)
         else:
