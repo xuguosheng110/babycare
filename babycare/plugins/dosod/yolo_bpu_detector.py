@@ -106,39 +106,43 @@ def _pair_six_heads(
     num_classes: int,
     reg_max: int = 16,
 ):
-    """Pair 6 YOLO11 BPU outputs into `[(stride, cls_arr, cls_scale, box_arr, box_scale), ...]`.
+    """Pair 6 YOLO11/YOLO26 BPU outputs into `[(gh, gw, cls_arr, cls_sc, box_arr, box_sc, box_ch), ...]`.
 
-    Automatically tolerates `(cls, box)` OR `(box, cls)` head ordering and
-    NHWC `(1, H, W, C)` OR NCHW `(1, C, H, W)` layouts.
+    Automatically tolerates:
+      * `(cls, box)` OR `(box, cls)` head ordering
+      * NHWC `(1, H, W, C)` OR NCHW `(1, C, H, W)` layouts
+      * YOLO11/v8 16-bin DFL box heads (`box_ch == reg_max * 4 == 64`)
+      * YOLO26 DFL-free direct LTRB box heads (`box_ch == 4`)
     """
     dfl_ch = reg_max * 4
+    box_candidates = (dfl_ch, 4)
     by_grid = {}
     for arr, sc in zip(raw_outputs, scales):
         a = np.squeeze(np.asarray(arr))
         if a.ndim != 3:
             continue
         # Detect NHWC (H, W, C) vs NCHW (C, H, W)
-        if a.shape[0] == a.shape[1] and a.shape[2] in (num_classes, dfl_ch):
+        if a.shape[0] == a.shape[1] and (a.shape[2] == num_classes or a.shape[2] in box_candidates):
             gh, gw, ch = a.shape
-        elif a.shape[1] == a.shape[2] and a.shape[0] in (num_classes, dfl_ch):
+        elif a.shape[1] == a.shape[2] and (a.shape[0] == num_classes or a.shape[0] in box_candidates):
             a = np.transpose(a, (1, 2, 0))
             gh, gw, ch = a.shape
         else:
             continue
         key = (gh, gw)
         slot = by_grid.setdefault(key, {})
-        # If num_classes == 64 (unlikely), prefer first as cls; otherwise disambiguate by ch
-        if ch == dfl_ch and 'box' not in slot and (num_classes != dfl_ch or 'cls' in slot):
-            slot['box'] = (a, sc)
+        # Disambiguate cls vs box (handles num_classes == 4 or 64 gracefully too)
+        if ch in box_candidates and 'box' not in slot and (num_classes != ch or 'cls' in slot):
+            slot['box'] = (a, sc, ch)
         elif ch == num_classes and 'cls' not in slot:
             slot['cls'] = (a, sc)
-        elif ch == dfl_ch and 'box' not in slot:
-            slot['box'] = (a, sc)
+        elif ch in box_candidates and 'box' not in slot:
+            slot['box'] = (a, sc, ch)
 
     paired = []
     for (gh, gw), slot in sorted(by_grid.items(), key=lambda kv: -kv[0][0]):
         if 'cls' in slot and 'box' in slot:
-            paired.append((gh, gw, slot['cls'][0], slot['cls'][1], slot['box'][0], slot['box'][1]))
+            paired.append((gh, gw, slot['cls'][0], slot['cls'][1], slot['box'][0], slot['box'][1], slot['box'][2]))
     return paired
 
 
@@ -189,7 +193,7 @@ def parse_yolo_bpu_6head_outputs(
     all_scores = []
     all_ids = []
 
-    for gh, gw, cls_arr, cls_sc, box_arr, box_sc in paired:
+    for gh, gw, cls_arr, cls_sc, box_arr, box_sc, box_ch in paired:
         stride_x = mw / float(gw)
         stride_y = mh / float(gh)
         cls_flat = cls_arr.reshape(-1, n_cls)
@@ -213,19 +217,23 @@ def parse_yolo_bpu_6head_outputs(
         top_logits = sub_logits[np.arange(valid_idx.size), cids]
         scores = 1.0 / (1.0 + np.exp(-np.clip(top_logits, -30.0, 30.0)))
 
-        box_flat = box_arr.reshape(-1, reg_max * 4)[valid_idx]
+        box_flat = box_arr.reshape(-1, box_ch)[valid_idx]
         if box_arr.dtype != np.float32 and box_sc is not None:
             box_f = _apply_scale(box_flat, box_sc)
         else:
             box_f = box_flat.astype(np.float32, copy=False)
 
-        dfl = np.sum(_softmax_dfl(box_f.reshape(-1, 4, reg_max)) * _DFL_WEIGHTS, axis=2)
+        if box_ch == 4:
+            # YOLO26 DFL-free direct LTRB anchor distances
+            ltrb = box_f
+        else:
+            ltrb = np.sum(_softmax_dfl(box_f.reshape(-1, 4, reg_max)) * _DFL_WEIGHTS, axis=2)
         gy = (valid_idx // gw).astype(np.float32) + 0.5
         gx = (valid_idx % gw).astype(np.float32) + 0.5
-        x1 = (gx - dfl[:, 0]) * stride_x
-        y1 = (gy - dfl[:, 1]) * stride_y
-        x2 = (gx + dfl[:, 2]) * stride_x
-        y2 = (gy + dfl[:, 3]) * stride_y
+        x1 = (gx - ltrb[:, 0]) * stride_x
+        y1 = (gy - ltrb[:, 1]) * stride_y
+        x2 = (gx + ltrb[:, 2]) * stride_x
+        y2 = (gy + ltrb[:, 3]) * stride_y
 
         all_boxes.append(np.stack([x1, y1, x2, y2], axis=1))
         all_scores.append(scores)
@@ -314,7 +322,7 @@ class YoloBpu6HeadDetector:
             sh = list(props.shape)
             if len(sh) == 4:
                 ch = sh[-1] if sh[1] == sh[2] else sh[1]
-                if ch != 64:
+                if ch not in (4, 64):
                     inferred_c = int(ch)
 
         if vocab_path:

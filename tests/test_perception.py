@@ -102,6 +102,43 @@ class PerceptionTests(unittest.TestCase):
     def test_missing_config_disables(self):
         self.assertFalse(load_perception_config('/nonexistent/perception.json')['enabled'])
 
+    def test_yolo26_pose_normalize_and_wrist_tracking(self):
+        from pathlib import Path
+        from babycare.gate.pose import normalize_pose_outputs, _is_yolo26_pose
+
+        self.assertTrue(_is_yolo26_pose({}, Path('/opt/babycare/models/pose/yolo26m_pose_bayese_640x640_nv12.bin')))
+        self.assertFalse(_is_yolo26_pose({}, Path('/opt/babycare/models/pose/yolov8s_pose_bayese_640x640_nv12.bin')))
+        self.assertTrue(_is_yolo26_pose({'model_family': 'yolo26'}, Path('custom.bin')))
+
+        # Empty list (YOLO26Pose with 0 detections)
+        eb, es, ek = normalize_pose_outputs([])
+        self.assertEqual(eb.shape, (0, 4))
+        self.assertEqual(es.shape, (0,))
+        self.assertEqual(ek.shape, (0, 17, 3))
+
+        # YOLO26Pose List[Dict] -> (boxes, scores, kpts)
+        kp1 = kpts()
+        kp1[9] = [560.0, 420.0, 0.99]   # L_wrist
+        kp1[10] = [640.0, 430.0, 0.12]  # low-conf R_wrist
+        b, s, k = normalize_pose_outputs([{'box': np.array(CHAIR), 'score': 0.88, 'kpts': kp1}])
+        self.assertEqual(b.shape, (1, 4))
+        self.assertAlmostEqual(float(s[0]), 0.88, places=5)
+        self.assertAlmostEqual(float(k[0, 9, 2]), 0.99, places=5)
+
+        # Perception propagates high-confidence wrists into Obs.tracks
+        def y26_pose(_f):
+            return normalize_pose_outputs([{'box': np.array(CHAIR), 'score': 0.88, 'kpts': kp1}])
+
+        p = Perception(cfg(), y26_pose)
+        f = frame()
+        p.observe(1.0, f, True, [CHAIR])
+        o = p.observe(1.4, f, True, [CHAIR])
+        self.assertEqual(o.persons, 1)
+        self.assertIn('wrists', o.tracks[0])
+        self.assertEqual(len(o.tracks[0]['wrists']), 1)
+        self.assertAlmostEqual(o.tracks[0]['wrists'][0][0], 560.0, places=1)
+        self.assertAlmostEqual(o.tracks[0]['wrists'][0][2], 0.99, places=2)
+
 
 class StuckFallbackTests(unittest.TestCase):
     def test_stuck_active_drops_to_still_and_latches(self):

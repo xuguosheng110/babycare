@@ -18,6 +18,22 @@
     "sha256": "797ec7cd8cc378770bb9443f15ee0954a6e5739a99ff49c4eaa9fbd3b8af776f",
     "license": "AGPL-3.0 weights (Ultralytics YOLOv8) / Apache-2.0 runtime (D-Robotics rdk_model_zoo rdk_x5)"
   },
+  "yolo26m_pose": {
+    "path": "pose/yolo26m_pose_bayese_640x640_nv12.bin",
+    "url": "https://archive.d-robotics.cc/downloads/rdk_model_zoo/rdk_x5/Ultralytics_YOLO_OE_1.2.8/yolo26m_pose_bayese_640x640_nv12.bin",
+    "sha256": "371cea7682f5d87d3c9aeda27f4701f4e5acc8876a96f10d1204e54311f27b8e",
+    "license": "AGPL-3.0 weights (Ultralytics YOLO26) / Apache-2.0 runtime (D-Robotics rdk_model_zoo rdk_x5 OE 1.2.8)"
+  },
+  "yolo26_pose_runtime": {
+    "root": "pose/rdk_model_zoo",
+    "files": [
+      {
+        "path": "samples/vision/yolo26/runtime/python/yolo26_pose.py",
+        "sha256": "e935fe263dfb870bd079aa11c2b5b4828249c054d13cd172b13541562f32effe"
+      }
+    ],
+    "url_prefix": "https://raw.githubusercontent.com/D-Robotics/rdk_model_zoo/rdk_x5/"
+  },
   "yolov8s_pose_runtime": {
     "commit": "4f378d74fcf3507ba1336a14f5bf66bfecab2990",
     "root": "pose/rdk_model_zoo",

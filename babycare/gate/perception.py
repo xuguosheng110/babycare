@@ -33,6 +33,7 @@ log = logging.getLogger('babycare.perception')
 
 HEAD_KP = (0, 1, 2, 3, 4)       # COCO: nose, eyes, ears
 SHOULDER_KP = (5, 6)
+WRIST_KP = (9, 10)              # COCO: left wrist, right wrist (handheld prop HOI)
 
 DEFAULTS = {
     'enabled': True,
@@ -129,6 +130,8 @@ class Track:
         self.vy = 0.0
         self.pose = deque()          # (t, ok, nkp) since the current anchor
         self.hist = deque()          # (t, cx, cy, diag)
+        self.last_wrists = ()        # tuple of (x, y, conf) for valid COCO wrists #9/#10
+        self.last_kpts_t = None
         self.background = False
         self.confirmed = False
 
@@ -158,20 +161,42 @@ class Perception:
         self.stats = {'frames': 0, 'det_boxes': 0, 'trusted_frames': 0, 'background_tracks': 0,
                       'pose_rejected': 0, 'dark_frames': 0}
 
-    # ---- tracker (ByteTrack/SORT-style velocity prediction + coasting) --
+    # ---- tracker (ByteTrack/SORT-style confirmed-first 2-stage + velocity prediction) --
     def _match(self, boxes, t):
-        mi = self.tc['match_iou']
-        pairs = sorted(
-            ((max(iou(tr.box, b), iou(tr.predict(t), b)), i, j)
-             for i, tr in enumerate(self.tracks) for j, b in enumerate(boxes)),
-            reverse=True,
-        )
+        mi = float(self.tc['match_iou'])
+        low_mi = max(0.15, mi - 0.10)
         used_t, used_b, out = set(), set(), {}
-        for v, i, j in pairs:
-            if v < mi or i in used_t or j in used_b:
-                continue
-            used_t.add(i), used_b.add(j)
-            out[j] = self.tracks[i]
+
+        # Stage 1: match confirmed human tracks first so momentary background boxes never steal their ID
+        conf_idx = [i for i, tr in enumerate(self.tracks) if tr.confirmed and not tr.background]
+        if conf_idx and boxes:
+            pairs1 = sorted(
+                ((max(iou(self.tracks[i].box, b), iou(self.tracks[i].predict(t), b)), i, j)
+                 for i in conf_idx for j, b in enumerate(boxes)),
+                reverse=True,
+            )
+            for v, i, j in pairs1:
+                if v < mi or i in used_t or j in used_b:
+                    continue
+                used_t.add(i), used_b.add(j)
+                out[j] = self.tracks[i]
+
+        # Stage 2: match remaining tracks (and recover fast-moving confirmed tracks via predicted IoU)
+        rem_t = [i for i in range(len(self.tracks)) if i not in used_t]
+        rem_b = [j for j in range(len(boxes)) if j not in used_b]
+        if rem_t and rem_b:
+            pairs2 = sorted(
+                ((max(iou(self.tracks[i].box, boxes[j]), iou(self.tracks[i].predict(t), boxes[j])), i, j)
+                 for i in rem_t for j in rem_b),
+                reverse=True,
+            )
+            for v, i, j in pairs2:
+                thr = low_mi if (self.tracks[i].confirmed and not self.tracks[i].background) else mi
+                if v < thr or i in used_t or j in used_b:
+                    continue
+                used_t.add(i), used_b.add(j)
+                out[j] = self.tracks[i]
+
         for j, b in enumerate(boxes):
             if j not in out:
                 tr = Track(b, t)
@@ -243,6 +268,18 @@ class Perception:
                     best, bi = v, k
             if best >= pc['match_iou']:
                 ok, n = kp_verdict(pk[bi], eff_kp_thr, min_torso_kp=pc.get('min_torso_kp'))
+                kp_arr = np.asarray(pk[bi], dtype=np.float32)
+                w_thr = min(0.25, eff_kp_thr)
+                wrists = []
+                for wi in WRIST_KP:
+                    if wi < len(kp_arr) and float(kp_arr[wi, 2]) >= w_thr:
+                        wrists.append((
+                            round(float(kp_arr[wi, 0]), 1),
+                            round(float(kp_arr[wi, 1]), 1),
+                            round(float(kp_arr[wi, 2]), 2),
+                        ))
+                tr.last_wrists = tuple(wrists)
+                tr.last_kpts_t = t
             else:
                 ok, n = False, 0
             tr.pose.append((t, ok, n))
@@ -351,6 +388,8 @@ class Perception:
             'id': tr.id,
             'box': [round(float(v), 1) for v in (tr.box if tr.last_t == t else tr.predict(t))],
             'coasting': tr.last_t != t,
+            **({'wrists': [list(w) for w in tr.last_wrists]}
+               if tr.last_wrists and tr.last_kpts_t is not None and (t - tr.last_kpts_t) <= 2.5 else {}),
         } for tr in trusted)
         raw = self._region(changed, tb, w, h)
         eff = max(0.0, raw - self.lc['noise_k'] * noise) if self.lc['enabled'] else raw

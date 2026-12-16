@@ -557,6 +557,72 @@ class DosodSupplementAndFusionTests(unittest.TestCase):
             {'breast pump', 'changing pad', 'baby sleeping bag', 'thermos', 'tissue box'},
         )
 
+    def test_parse_yolo26_bpu_6head_4ch_dfl_free_outputs(self):
+        # Simulate YOLO26 DFL-free 6-head NHWC outputs: cls=(1,H,W,36), box=(1,H,W,4) direct LTRB!
+        nc = len(PRODUCT_NURSERY_V4_CLASSES)
+        cls80 = np.full((1, 80, 80, nc), -6.0, dtype=np.float32)
+        box80 = np.zeros((1, 80, 80, 4), dtype=np.float32)
+        cls40 = np.full((1, 40, 40, nc), -6.0, dtype=np.float32)
+        box40 = np.zeros((1, 40, 40, 4), dtype=np.float32)
+        cls20 = np.full((1, 20, 20, nc), -6.0, dtype=np.float32)
+        box20 = np.zeros((1, 20, 20, 4), dtype=np.float32)
+
+        # Put a baby bottle (id=0) on stride-16 cell (gy=20, gx=20) -> center (328, 328)
+        # Direct LTRB=[1.5, 2.5, 1.5, 2.5] * stride 16 -> width=48, height=80 -> [304, 288, 352, 368]
+        cls40[0, 20, 20, 0] = 2.0  # sigmoid(2.0) ~= 0.881
+        box40[0, 20, 20] = [1.5, 2.5, 1.5, 2.5]
+
+        # Put a thermos competitor (id=34) -> must be filtered when nursery_only=True
+        cls40[0, 12, 12, 34] = 2.4
+        box40[0, 12, 12] = [1.0, 2.0, 1.0, 2.0]
+
+        raws = [cls80, box80, cls40, box40, cls20, box20]
+        dets = parse_yolo_bpu_6head_outputs(
+            raws, PRODUCT_NURSERY_V4_CLASSES,
+            model_wh=(640, 640), scale=1.0, pad_xy=(0, 140), frame_wh=(640, 360),
+            score_threshold=0.28, nursery_only=True,
+        )
+        self.assertEqual([d.label for d in dets], ['baby bottle'])
+        self.assertAlmostEqual(dets[0].box[0], 304.0, delta=0.5)
+        self.assertAlmostEqual(dets[0].box[1], 148.0, delta=0.5)  # 288 - 140
+        self.assertAlmostEqual(dets[0].box[2], 352.0, delta=0.5)
+        self.assertAlmostEqual(dets[0].box[3], 228.0, delta=0.5)  # 368 - 140
+
+        dets_all = parse_yolo_bpu_6head_outputs(
+            raws, PRODUCT_NURSERY_V4_CLASSES,
+            model_wh=(640, 640), scale=1.0, pad_xy=(0, 140), frame_wh=(640, 360),
+            score_threshold=0.28, nursery_only=False,
+        )
+        self.assertEqual({d.label for d in dets_all}, {'baby bottle', 'thermos'})
+
+    def test_wrist_keypoint_handheld_hoi_confirmation(self):
+        bottle = DosodDet(
+            class_id=0, label='baby bottle', score=0.81, box=(200.0, 150.0, 236.0, 200.0),
+            group='feeding_prop', label_zh='奶瓶', icon='🍼', suggested_action='feed_bottle',
+        )
+        det = _FakeDetector([[bottle], [bottle]])
+        sup = DosodActionSupplement(det, {'interval_s': 0.5, 'min_hits': 2, 'recheck_enabled': False})
+        frame = np.zeros((360, 640, 3), dtype=np.uint8)
+        pbox = (180.0, 80.0, 380.0, 340.0)
+        # Wrist right next to the bottle -> handheld=True!
+        tracks_close = ({'id': 1, 'box': list(pbox), 'coasting': False, 'wrists': [[210.0, 192.0, 0.99]]},)
+        self.assertEqual(sup.process(10.0, frame, person_boxes=[pbox], person_tracks=tracks_close), [])
+        evs = sup.process(10.6, frame, person_boxes=[pbox], person_tracks=tracks_close)
+        self.assertEqual(len(evs), 1)
+        self.assertTrue(evs[0]['handheld'])
+        self.assertLess(evs[0]['wrist_dist'], 0.25)
+        self.assertIn('手腕关键点确认手持', evs[0]['evidence'])
+
+        # Bottle near edge of person box but far from wrists -> handheld=False!
+        det_far = _FakeDetector([[bottle], [bottle]])
+        sup_far = DosodActionSupplement(det_far, {'interval_s': 0.5, 'min_hits': 2, 'recheck_enabled': False})
+        tracks_far = ({'id': 2, 'box': list(pbox), 'coasting': False, 'wrists': [[370.0, 330.0, 0.95]]},)
+        self.assertEqual(sup_far.process(10.0, frame, person_boxes=[pbox], person_tracks=tracks_far), [])
+        evs_far = sup_far.process(10.6, frame, person_boxes=[pbox], person_tracks=tracks_far)
+        self.assertEqual(len(evs_far), 1)
+        self.assertFalse(evs_far[0]['handheld'])
+        self.assertNotIn('手腕关键点确认手持', evs_far[0]['evidence'])
+
 
 if __name__ == '__main__':
     unittest.main()

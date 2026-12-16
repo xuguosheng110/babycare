@@ -370,6 +370,7 @@ def live(args, detect, healthy):
                 try:
                     prop_evs = dosod.process(
                         t, frame, o.boxes,
+                        person_tracks=o.tracks,
                         sleep_roi=sleep_cfg.get('sleep_roi'),
                         cry_open=bool(cry.stats.get('open')),
                         motion=float(o.motion or 0.0),

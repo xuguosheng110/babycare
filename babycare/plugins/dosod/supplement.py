@@ -167,6 +167,7 @@ class DosodActionSupplement:
         self.require_trigger = bool(cfg.get('require_trigger', True))
         self.require_hoi = bool(cfg.get('require_hoi', True))
         self.hoi_pad_frac = float(cfg.get('hoi_pad_frac', 0.06))
+        self.wrist_hoi_frac = float(cfg.get('wrist_hoi_frac', 0.35))
         self.min_prop_px = float(cfg.get('min_prop_px', 14.0))
         self.static_bg_after_s = float(cfg.get('static_bg_after_s', 120.0))
         self.static_bg_iou = float(cfg.get('static_bg_iou', 0.85))
@@ -237,6 +238,29 @@ class DosodActionSupplement:
         near_p = any(_box_near(box, pb, pad_frac=self.hoi_pad_frac) for pb in pboxes)
         in_crib = bool(crib_px and _box_near(box, crib_px, pad_frac=max(0.10, self.hoi_pad_frac)))
         return near_p, in_crib
+
+    def _wrist_hoi(self, box, person_tracks) -> Tuple[bool, Optional[float]]:
+        """Check whether prop center sits close to a caregiver's COCO wrist keypoint (#9/#10)."""
+        if not person_tracks:
+            return False, None
+        bcx = (float(box[0]) + float(box[2])) * 0.5
+        bcy = (float(box[1]) + float(box[3])) * 0.5
+        best_norm = None
+        for tr in person_tracks:
+            wrists = tr.get('wrists') if isinstance(tr, dict) else None
+            tbox = tr.get('box') if isinstance(tr, dict) else None
+            if not wrists or not tbox or len(tbox) < 4:
+                continue
+            pdiag = max(1.0, ((float(tbox[2]) - float(tbox[0])) ** 2 + (float(tbox[3]) - float(tbox[1])) ** 2) ** 0.5)
+            for w in wrists:
+                if len(w) < 2:
+                    continue
+                d_norm = (((float(w[0]) - bcx) ** 2 + (float(w[1]) - bcy) ** 2) ** 0.5) / pdiag
+                if best_norm is None or d_norm < best_norm:
+                    best_norm = d_norm
+        if best_norm is None:
+            return False, None
+        return best_norm <= self.wrist_hoi_frac, round(float(best_norm), 3)
 
     def _box_large_enough(self, box) -> bool:
         bw = float(box[2]) - float(box[0])
@@ -314,6 +338,7 @@ class DosodActionSupplement:
         frame_bgr,
         person_boxes: Sequence[Tuple[float, float, float, float]] = (),
         *,
+        person_tracks: Sequence[dict] = (),
         sleep_roi=None,
         cry_open: bool = False,
         motion: float = 0.0,
@@ -460,8 +485,9 @@ class DosodActionSupplement:
             fused.append((s2_det, s2_np, s2_ic, True))
 
         overlay_props = []
-        best_by_group: Dict[str, Tuple[DosodDet, bool, bool, bool]] = {}
+        best_by_group: Dict[str, Tuple[DosodDet, bool, bool, bool, bool, Optional[float]]] = {}
         for d, near_p, in_crib, is_rc in fused:
+            handheld, wrist_dist = self._wrist_hoi(d.box, person_tracks)
             overlay_props.append({
                 'label': d.label,
                 'label_zh': d.label_zh,
@@ -471,10 +497,11 @@ class DosodActionSupplement:
                 'box': [round(float(v), 1) for v in d.box],
                 'color': d.color,
                 'rechecked': bool(is_rc),
+                **({'handheld': True, 'wrist_dist': wrist_dist} if handheld else {}),
             })
             prev = best_by_group.get(d.group)
             if prev is None or (is_rc and not prev[3] and d.score >= prev[0].score * 0.9) or d.score > prev[0].score:
-                best_by_group[d.group] = (d, near_p, in_crib, is_rc)
+                best_by_group[d.group] = (d, near_p, in_crib, is_rc, handheld, wrist_dist)
 
         if overlay_props:
             self.last_dets = overlay_props[:10]
@@ -483,9 +510,9 @@ class DosodActionSupplement:
             self.last_dets = []
 
         emitted: List[dict] = []
-        for grp, (det, near_p, in_crib, is_rc) in best_by_group.items():
+        for grp, (det, near_p, in_crib, is_rc, handheld, wrist_dist) in best_by_group.items():
             q = self._group_hits.setdefault(grp, deque())
-            q.append((t, det, near_p, in_crib, is_rc))
+            q.append((t, det, near_p, in_crib, is_rc, handheld, wrist_dist))
             while q and (t - q[0][0]) > self.window_s:
                 q.popleft()
             if len(q) < self.min_hits:
@@ -498,7 +525,11 @@ class DosodActionSupplement:
             any_near_p = any(item[2] for item in q)
             any_in_crib = any(item[3] for item in q)
             any_rechecked = any(item[4] for item in q)
+            any_handheld = any(item[5] for item in q)
+            min_wdist = min((item[6] for item in q if item[6] is not None), default=None)
             loc_parts = []
+            if any_handheld:
+                loc_parts.append('手腕关键点确认手持')
             if any_near_p:
                 loc_parts.append('位于照护者/人附近')
             if any_in_crib:
@@ -515,6 +546,8 @@ class DosodActionSupplement:
                 'hits': len(q),
                 'near_person': any_near_p,
                 'in_crib': any_in_crib,
+                'handheld': any_handheld,
+                'wrist_dist': min_wdist,
                 'rechecked': any_rechecked,
                 'recheck_mode': s2_mode if any_rechecked else None,
                 'suggested_action': peak_det.suggested_action,

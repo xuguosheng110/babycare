@@ -40,10 +40,17 @@ def _rdk_bpu_attention_forward(self, x):
 
 
 def _rdk_bpu_detect_forward(self, x):
+    # Support both YOLO11 (cv2/cv3, 64-ch DFL) and YOLO26 (one2one_cv2/one2one_cv3, 4-ch DFL-free)!
+    if all(getattr(self, name, None) is not None for name in ("one2one_cv2", "one2one_cv3")):
+        box_layers = self.one2one_cv2
+        cls_layers = self.one2one_cv3
+    else:
+        box_layers = self.cv2
+        cls_layers = self.cv3
     result = []
     for i in range(self.nl):
-        result.append(self.cv3[i](x[i]).permute(0, 2, 3, 1).contiguous())
-        result.append(self.cv2[i](x[i]).permute(0, 2, 3, 1).contiguous())
+        result.append(cls_layers[i](x[i]).permute(0, 2, 3, 1).contiguous())
+        result.append(box_layers[i](x[i]).permute(0, 2, 3, 1).contiguous())
     return tuple(result)
 
 
