@@ -13,6 +13,12 @@ from .detector import DosodBpuDetector, DosodDet, parse_dosod_outputs, preproces
 from .onnx_detector import DEFAULT_NURSERY_CLASSES, NurseryOnnxDetector, parse_yolo_onnx_output
 from .supplement import DosodActionSupplement
 from .vocab import COCO80_NAMES, PROP_GROUPS, classify_prop, load_vocabulary
+from .yolo_bpu_detector import (
+    PRODUCT_NURSERY_V3_CLASSES,
+    YoloBpu6HeadDetector,
+    parse_yolo_bpu_6head_outputs,
+    preprocess_letterbox_nv12,
+)
 
 log = logging.getLogger('babycare.dosod')
 
@@ -61,6 +67,23 @@ def load_dosod_config(path=None):
     return cfg
 
 
+def _is_6head_yolo_bpu_bin(model_path, cfg):
+    dt = str((cfg or {}).get('detector_type') or '').strip().lower()
+    if dt in ('yolo_bpu', 'yolo11_bpu', 'yolov8_bpu', '6head_bpu'):
+        return True
+    if dt in ('dosod_bpu', 'dosod'):
+        return False
+    low = os.path.basename(str(model_path)).lower()
+    if 'yolo' in low and low.endswith('.bin'):
+        return True
+    try:
+        from hobot_dnn import pyeasy_dnn as dnn
+        m = dnn.load(str(model_path))[0]
+        return len(m.outputs) == 6
+    except Exception:
+        return False
+
+
 def build_dosod(cfg):
     """Build a `DosodActionSupplement` or return None if disabled/unavailable."""
     if not cfg or not cfg.get('enabled'):
@@ -79,6 +102,15 @@ def build_dosod(cfg):
                 top_k=int(cfg.get('top_k', 50)),
                 nursery_only=bool(cfg.get('nursery_only', True)),
                 threads=int(cfg.get('threads', 4)),
+            )
+        elif _is_6head_yolo_bpu_bin(mpath, cfg):
+            det = YoloBpu6HeadDetector(
+                mpath,
+                vocab_path=cfg.get('vocab_path') or None,
+                score_threshold=float(cfg.get('score_threshold', 0.28)),
+                iou_threshold=float(cfg.get('iou_threshold', 0.45)),
+                top_k=int(cfg.get('top_k', 50)),
+                nursery_only=bool(cfg.get('nursery_only', True)),
             )
         else:
             det = DosodBpuDetector(
@@ -103,12 +135,16 @@ __all__ = [
     'DosodBpuDetector',
     'DosodDet',
     'NurseryOnnxDetector',
+    'PRODUCT_NURSERY_V3_CLASSES',
     'PROP_GROUPS',
+    'YoloBpu6HeadDetector',
     'build_dosod',
     'classify_prop',
     'load_dosod_config',
     'load_vocabulary',
     'parse_dosod_outputs',
+    'parse_yolo_bpu_6head_outputs',
     'parse_yolo_onnx_output',
+    'preprocess_letterbox_nv12',
     'preprocess_nv12',
 ]

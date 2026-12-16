@@ -17,11 +17,13 @@ from babycare.plugins.dosod import (
     DosodActionSupplement,
     DosodDet,
     NurseryOnnxDetector,
+    PRODUCT_NURSERY_V3_CLASSES,
     build_dosod,
     classify_prop,
     load_dosod_config,
     load_vocabulary,
     parse_dosod_outputs,
+    parse_yolo_bpu_6head_outputs,
     parse_yolo_onnx_output,
 )
 from babycare.portal_v2 import today_str
@@ -432,6 +434,75 @@ class DosodSupplementAndFusionTests(unittest.TestCase):
             ['feeding_prop', 'diaper_prop', 'soothe_prop', 'crib_anchor'],
         )
         self.assertEqual(snap['unsupported_groups'], ['sleep_safety_prop'])
+
+    def test_parse_yolo_bpu_6head_28class_product_vocab_and_competitor_suppression(self):
+        # Simulate RDK X5 BPU 6-head NHWC outputs for 28-class Babycare-Nursery-V3:
+        # strides 8 (80x80), 16 (40x40), 32 (20x20), with quantized int32 box heads (scale=0.1)
+        nc = len(PRODUCT_NURSERY_V3_CLASSES)
+        cls80 = np.full((1, 80, 80, nc), -6.0, dtype=np.float32)
+        box80 = np.zeros((1, 80, 80, 64), dtype=np.int32)
+        cls40 = np.full((1, 40, 40, nc), -6.0, dtype=np.float32)
+        box40 = np.zeros((1, 40, 40, 64), dtype=np.int32)
+        cls20 = np.full((1, 20, 20, nc), -6.0, dtype=np.float32)
+        box20 = np.zeros((1, 20, 20, 64), dtype=np.int32)
+
+        # Put a strong baby bottle (id=0) on stride 16 cell (gy=20, gx=20) -> center (328, 328)
+        # DFL peak at bin 2 on all 4 sides -> 2*16 = 32 px half-width -> [296, 296, 360, 360]
+        cls40[0, 20, 20, 0] = 2.2  # sigmoid(2.2) ~= 0.90
+        for side in range(4):
+            box40[0, 20, 20, side * 16 + 2] = 100  # * 0.1 = 10.0 -> softmax concentrates on bin 2
+
+        # Put a blanket (id=9 -> sleep_safety_prop) on stride 32 cell (gy=10, gx=10)
+        cls20[0, 10, 10, 9] = 1.4  # sigmoid(1.4) ~= 0.80
+        for side in range(4):
+            box20[0, 10, 10, side * 16 + 3] = 100
+
+        # Put an adult coffee cup (id=20 -> explicit competitor!) and chair (id=15) on stride 16
+        cls40[0, 10, 10, 20] = 2.5
+        cls40[0, 12, 12, 15] = 2.5
+        for side in range(4):
+            box40[0, 10, 10, side * 16 + 2] = 100
+            box40[0, 12, 12, side * 16 + 3] = 100
+
+        scales = [None, np.full(64, 0.1, dtype=np.float32)] * 3
+        raws = [cls80, box80, cls40, box40, cls20, box20]
+
+        # nursery_only=True surfaces baby bottle + blanket while suppressing cup & chair!
+        dets = parse_yolo_bpu_6head_outputs(
+            raws, PRODUCT_NURSERY_V3_CLASSES,
+            output_scales=scales, model_wh=(640, 640),
+            scale=1.0, pad_xy=(0, 140), frame_wh=(640, 360),
+            score_threshold=0.28, nursery_only=True,
+        )
+        self.assertEqual([d.label for d in dets], ['baby bottle', 'blanket'])
+        self.assertEqual(dets[0].group, 'feeding_prop')
+        self.assertEqual(dets[1].group, 'sleep_safety_prop')
+        # Verify center un-padding: y_model=328 -> y_frame = 328 - 140 = 188
+        bx = dets[0].box
+        self.assertAlmostEqual((bx[0] + bx[2]) * 0.5, 328.0, delta=2.0)
+        self.assertAlmostEqual((bx[1] + bx[3]) * 0.5, 188.0, delta=2.0)
+
+        # nursery_only=False retains ALL household everyday objects (cup, chair, etc.)!
+        dets_all = parse_yolo_bpu_6head_outputs(
+            raws, PRODUCT_NURSERY_V3_CLASSES,
+            output_scales=scales, model_wh=(640, 640),
+            scale=1.0, pad_xy=(0, 140), frame_wh=(640, 360),
+            score_threshold=0.28, nursery_only=False,
+        )
+        self.assertEqual({d.label for d in dets_all}, {'baby bottle', 'blanket', 'cup', 'chair'})
+
+        # Verify ALL 5/5 Babycare prop groups light up with the 28-class product vocabulary!
+        class _FakeV3BpuDetector(_FakeDetector):
+            model_path = '/opt/babycare/models/nursery/babycare_nursery_v3_yolo11s_bayese_640x640_nv12.bin'
+            class_names = list(PRODUCT_NURSERY_V3_CLASSES)
+            num_classes = len(PRODUCT_NURSERY_V3_CLASSES)
+
+        snap_v3 = DosodActionSupplement(_FakeV3BpuDetector([]), {'interval_s': 0.5}).status_snapshot(1.0)
+        self.assertEqual(
+            snap_v3['supported_groups'],
+            ['feeding_prop', 'diaper_prop', 'soothe_prop', 'sleep_safety_prop', 'crib_anchor'],
+        )
+        self.assertEqual(snap_v3['unsupported_groups'], [])
 
 
 if __name__ == '__main__':

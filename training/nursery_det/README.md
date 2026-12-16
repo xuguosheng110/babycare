@@ -56,7 +56,40 @@ Update `/etc/babycare/dosod.json`:
 
 `babycare-gate` automatically detects the `.onnx` suffix and routes inference to `NurseryOnnxDetector`.
 
-## Optional: Compile to RDK X5 BPU `.bin` (~10–15 ms)
+## Product-Grade V3 Workflow (28 Household + Nursery Classes -> Native RDK X5 BPU `.bin`)
+
+For production RDK X5 deployment, use the V3 multi-source 28-class pipeline (`YOLO11s` 640×640 NV12, compiled to native RDK X5 `bayes-e` BPU `.bin`, **~16.4 ms BPU / 60.8 FPS** with 0% CPU inference load):
+
+- **9 core nursery care props**: `baby bottle`, `pacifier`, `diaper`, `wet wipes`, `formula can`, `bib`, `bottle warmer`, `crib`, `stroller`
+- **4 sleep-safety & comfort props**: `blanket`, `pillow`, `towel`, `teddy bear`
+- **15 retained everyday household classes** (context + explicit negative-class competition against `baby bottle`): `person`, `bed`, `chair`, `couch`, `dining table`, `wardrobe`, `bottle`, `cup`, `bowl`, `spoon`, `cell phone`, `laptop`, `tv`, `book`, `backpack`
+
+```bash
+# 1. Build 28-class dual-teacher cross-labeled dataset + wide-angle Copy-Paste + Night-IR + 120 BPU .rgbchw
+python3 training/nursery_det/build_v3_product_dataset.py \
+  --manifest ~/babycare-nursery-train/v3_raw/manifest_v3.json \
+  --out-dir ~/babycare-nursery-train/yolo_dataset_v3
+
+# 2. Train YOLO11s (640x640) on GPU & export official D-Robotics 6-head BPU ONNX + YAML
+python3 training/nursery_det/export_rdk_x5_bpu.py \
+  --weights ~/babycare-nursery-train/runs_v3/nursery_v3_yolo11s/weights/best.pt \
+  --out-dir ~/babycare-nursery-train/runs_v3/export_bpu \
+  --imgsz 640
+
+# 3. Compile INT8 bayes-e BPU .bin inside official OpenExplorer v1.2.8 Docker & strip 3 bbox dequant nodes
+docker run --rm -v "$PWD:/work" -w /work openexplorer/ai_toolchain_ubuntu_20_x5_cpu:v1.2.8 bash -c '
+  hb_mapper makertbin --model-type onnx --config /work/rdk_x5_v3_bpu.yaml &&
+  cd /work/bpu_build_v3 &&
+  hb_model_modifier babycare_nursery_v3_yolo11s_bayese_640x640_nv12.bin \
+    -r /model.23/cv2.0/cv2.0.2/Conv_output_0_HzDequantize \
+    -r /model.23/cv2.1/cv2.1.2/Conv_output_0_HzDequantize \
+    -r /model.23/cv2.2/cv2.2.2/Conv_output_0_HzDequantize
+'
+```
+
+`babycare-gate` automatically detects 6-head YOLO `.bin` models via `YoloBpu6HeadDetector` (`hobot_dnn.pyeasy_dnn`), lighting up all **5/5** Babycare prop groups (`feeding_prop`, `diaper_prop`, `soothe_prop`, `sleep_safety_prop`, `crib_anchor`).
+
+## Optional: Compile V2 ONNX to RDK X5 BPU `.bin`
 
 Inside the official D-Robotics OpenExplorer Docker image (`openexplorer/ai_toolchain_ubuntu_20_x5_cpu`):
 
