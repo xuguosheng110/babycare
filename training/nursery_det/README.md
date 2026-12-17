@@ -114,7 +114,10 @@ V7 benchmarks 6 real RDK X5 `bayes-e` BPU models (`YOLO11s`, `YOLO11m`, `YOLO26s
 | `V6-YOLO11s` (Fast Edition) | 9.9 MB | **15.9 ms** | 44.4% | 92.0% | 75.8% | 5.3% | **0.0%** | 31.6% | 80.7% |
 | `V7-YOLO26m-o2m` (DFL-free) | 20.0 MB | 48.2 ms | 54.8% | 92.0% | 75.8% | **2.5%** | **0.0%** | **64.9%** | 87.7% |
 | `V7-YOLO11m` (Orig Bottle-Skewed Cal) | 20.2 MB | 44.9 ms | 56.2% | 92.0% | 80.0% | 4.5% | **0.0%** | 40.4% | 91.2% |
-| 🏆 **`V7.1-YOLO11m-BalCal` (12-Class 50/50 Cal)** | 20.2 MB | 44.9 ms | **58.5%** | **96.0%** | **81.1%** | **3.8%** | **0.0%** | **57.9%** | **98.2% (56/57)** |
+| **`V7.1-YOLO11m-BalCal` (12-Class 50/50 Cal)** | 20.2 MB | 44.9 ms | 58.5% | **96.0%** | 81.1% | **3.8%** | **0.0%** | 57.9% | 98.2% (4/5 CN) |
+| 🏆 **`V8-YOLO11m-BalCal` (18.9k Clean + Small-Scale CP)** | 20.2 MB | **40.0 ms** | **59.2%** | 92.0% | **82.1%** | **4.5%** (@0.35) | **0.0%** (@0.35) | **75.4%** | **98.2% (5/5 CN)** |
+
+> **V8 Release Highlight (`v8/` version-isolated folder)**: Built on **18,927** zero-leakage images (`44` near-dups quarantined, **1,734** high-IoU conflict boxes sanitized including 682 `cup/bottle|thermos`, 406 `diaper|person`, 312 `baby bottle|person`, 186 `bed|crib`, +530 fresh glass/capped bottle/warmer/pad/hard-neg RGB + 1,000 small-scale 38–108px Copy-Paste rooms). First model to pass **G4–G8 (5/8 hard gates)** and detect the real TP-LINK IPC handheld white-cap Pigeon glass bottle directly in **Stage-1 at `0.650`** (`V7.1` missed at `0.063`). Recommended production threshold: `score_threshold=0.33`, `recheck_blind_min_score=0.42`.
 
 ### Key Verified Engineering Lessons (V6 → V7 → V7.1)
 

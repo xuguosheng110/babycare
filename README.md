@@ -16,8 +16,8 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-0d9488?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Hardware-RDK%20X5%2010%20TOPS%20BPU-4f46e5?style=flat-square&logo=arm&logoColor=white" alt="RDK X5 BPU" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20LAN%20Offline--First-059669?style=flat-square&logo=shield&logoColor=white" alt="100% LAN Offline" />
-  <img src="https://img.shields.io/badge/Vision-YOLO26m--Pose%20%2B%20V7.1%20Nursery%20BPU-0284c7?style=flat-square" alt="YOLO26m-Pose + V7.1 Nursery BPU" />
-  <img src="https://img.shields.io/badge/Models-Baidu%20Netdisk%20V7.1%20Release-2563eb?style=flat-square" alt="Baidu Netdisk V7.1" />
+  <img src="https://img.shields.io/badge/Vision-YOLO26m--Pose%20%2B%20V8%2FV7.1%20Nursery%20BPU-0284c7?style=flat-square" alt="YOLO26m-Pose + V8/V7.1 Nursery BPU" />
+  <img src="https://img.shields.io/badge/Models-Baidu%20Netdisk%20V7.1%20%2F%20V8-2563eb?style=flat-square" alt="Baidu Netdisk V7.1 / V8" />
   <img src="https://img.shields.io/badge/Cloud%20AI-DeepSeek%20Auto--Latest%20(Optional)-7c3aed?style=flat-square" alt="DeepSeek Auto-Latest" />
 </p>
 
@@ -154,12 +154,13 @@ flowchart TB
 | `V6-YOLO11s`（极速低功耗版，9.9 MB） | **15.9 ms** | 44.4% | 92.0% | 75.8% | 5.3% | **0.0%** | 31.6% (18/57) | 80.7% (46/57) |
 | `V7-YOLO26m-o2m`（DFL-Free 双头，20.0 MB） | 48.2 ms | 54.8% | 92.0% | 75.8% | **2.5%** | **0.0%** | **64.9% (37/57)** | 87.7% (50/57) |
 | `V7-YOLO11m`（原校准版，20.2 MB） | 44.9 ms | 56.2% | 92.0% | 80.0% | 4.5% | **0.0%** | 40.4% (23/57) | 91.2% (52/57) |
-| 🏆 **`V7.1-YOLO11m-BalCal`（12 类均衡校准，20.2 MB）** | 44.9 ms | **58.5%** | **96.0%** | **81.1%** | **3.8%** | **0.0%** | **57.9% (33/57)** | **98.2% (56/57)** |
+| **`V7.1-YOLO11m-BalCal`（12 类均衡校准，20.2 MB）** | 44.9 ms | 58.5% | **96.0%** | 81.1% | **3.8%** | **0.0%** | 57.9% (33/57) | 98.2% (56/57 · 4/5国行) |
+| 🏆 **`V8-YOLO11m-BalCal`（18.9k 清洗+小目标，20.2 MB）** | **40.0 ms** | **59.2%** | 92.0% | **82.1%** | **4.5%**<sub>@0.35</sub> | **0.0%**<sub>@0.35</sub> | **75.4% (43/57)** | **98.2% (56/57 · 5/5国行)** |
 
 > **关键工程发现（全部已在代码与导出脚本中固化）**：
-> 1. **12 类 50/50 日间红外均衡 PTQ 校准**：消除原校准集中 110/120 张偏向奶瓶导致的量程失衡后，**零重训**即让 48px 贝亲 Stage-1 召回暴涨 **+17.5%**，夜间红外奶瓶 **+2.3%**，水杯/保温杯硬负样本误报再降 **-0.7%**。
-> 2. **锁定 `max-percentile=0.99995, per_channel=False` + `AdamW`**：避免 `hb_mapper` 回退 `KL` 量化（会令 `cls_80` L1 误差放大 3.3×）及 Ultralytics 在 >1 万样本下自动退化为 `SGD`。
-> 3. **16 项系统可靠性与防误报修复**：覆盖关机断电不误算睡眠、跨午夜睡眠不切丢、无 `AWAKE` 不计伪夜醒、动作确认幂等与撤回、同标签空间连续防抖与 `accept_bpu_model.py` 严格非空门控（详见 [`tests/test_codex_round2_fixes.py`](./tests/test_codex_round2_fixes.py)）。
+> 1. **V8 数据集净化 + 38–108px 小目标 Copy-Paste（18,927 张零泄漏训练）**：剔除 44 张近重复、净化 **1,734 处高重叠冲突脏框**（`cup/bottle|thermos` 682、`diaper|person` 406、`baby bottle|person` 312、`bed|crib` 186）并补采 530 张玻璃/白盖奶瓶、温奶器、尿布台与透明水杯硬负样本后，**真实手持贝亲白盖玻璃奶瓶 Stage-1 直接 0.650 命中**（V7.1 仅 0.063 漏检），57 款贝亲 48px Stage-1 飙升至 **75.4%**（5/5 国行全中），硬门控通过率达 **5/8（G4–G8 全过）**，BPU 延迟更快（`40.0 ms / 25.0 FPS`）。线上推荐 `V8 @ score_threshold=0.33`（`V7.1` 同目录保留一行切换，如偏重日间纸尿裤 64.3% 可随时切回）。
+> 2. **12 类 50/50 日间红外均衡 PTQ 校准 + `max-percentile=0.99995`**：避免 `hb_mapper` 回退 `KL` 量化（防 `cls_80` L1 误差放大 3.3×），零重训即大幅拉升小目标与红外召回。
+> 3. **18 项系统可靠性与视频端侧防误报加固**：涵盖停机断电不误算睡眠、跨午夜睡眠拼接、动作确认幂等撤回、同标签空间连续防抖、`pose_wrist_zoom` 盲放大独立门限（`recheck_blind_min_score`）与被动道具（耳温枪/毛巾/低分身穿纸尿裤）独立卡片屏蔽——实测 12 段纯宝宝爬行/睡眠对照视频虚假 `diaper_wet` 卡片由 `8 → 0`（详见 [`tests/test_codex_round2_fixes.py`](./tests/test_codex_round2_fixes.py)）。
 
 ---
 
@@ -184,6 +185,15 @@ flowchart TB
 | `04_ONNX_V6_YOLO11s_6head_BPU.zip` | 31.1 MB | `V6-YOLO11s` 6-head FP32 ONNX（适配 RKNN/TRT/自编译） | `90b5ac02c57ba6fc` |
 | `05_ONNX_V7_YOLO11m_6head_BPU.zip.part1` / `.part2` | 32.1 MB×2 | `V7-YOLO11m` 6-head FP32 ONNX 分卷（`cat part1 part2 > out.zip` 合并） | `c28ef517` / `cd097db7` |
 | `SHA256SUMS.txt` & `00_README_AND_DEPLOY.md` | < 4 KB | 完整 64 位 SHA256 校验清单与离线部署说明 | `e121a9819bc7a6cc` |
+
+### V8 版本隔离资料包清单（独立目录 `v8/`，按需选用）
+
+| 文件名（位于 `v8/` 目录） | 大小 | 用途与内容说明 | SHA256（前 16 位） |
+| :--- | :---: | :--- | :---: |
+| **`01_RDK_X5_BPU_V8_YOLO11m_BalCal.zip`** | 17.7 MB | 🏆 **V8 贝亲/小目标冠军 BPU 包**（`40.0ms`，实拍白盖奶瓶 Stage-1 `0.650`，5/5 国行贝亲） | `81b43cacfefe6248` |
+| `02_PyTorch_Weights_Scripts_and_Reports_V8.zip` | 35.6 MB | `V8 best.pt` + 1,734 冲突清洗/补采/训练脚本 + 真机 JSON 验收报告 | `74da26ea94074a1a` |
+| `03_ONNX_V8_YOLO11m_6head_BPU.zip` | 64.3 MB | `V8-YOLO11m` 6-head FP32 ONNX（供自定义编译/跨平台移植） | `c97e6a3c2d4b8ecf` |
+| `00_README_V8.md` & `SHA256SUMS.txt` | < 3 KB | V8 独立部署指引与完整 64 位校验码 | `edace9385e0c11d0` |
 
 ### 1 分钟快速复现部署（RDK X5）
 

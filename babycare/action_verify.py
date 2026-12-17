@@ -405,13 +405,19 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
 
     # Signal 4: Standalone DOSOD care-prop detections (merged per group within 10 min
     # so a single bottle/diaper session never floods the list with duplicate cards;
-    # exclude generic 'cup' from spawning standalone bottle-feeding cards to prevent
-    # adult drinking cups near the bed from generating false feeding prompts).
+    # exclude passive/non-action props like cup/thermometer/towel/high chair/bib from
+    # spawning standalone cards, and require stronger confidence (>=0.62) for standalone
+    # worn-diaper detections without a matched caregiver visit).
+    _standalone_exclude = {
+        'cup', 'thermometer', 'ear thermometer', 'high chair',
+        'towel', 'bath towel', 'hand towel', 'bib',
+    }
     standalone_props = [
         p for p in prop_events
         if p['log_id'] not in matched_prop_ids
         and p['group'] in ('feeding_prop', 'diaper_prop')
-        and p['label'].lower() != 'cup'
+        and p['label'].lower() not in _standalone_exclude
+        and (p['label'].lower() not in ('diaper', 'nappy') or float(p.get('score') or 0.0) >= 0.62)
         and (p['near_person'] or p['in_crib'])
     ]
     standalone_props.sort(key=lambda p: p['ts'])

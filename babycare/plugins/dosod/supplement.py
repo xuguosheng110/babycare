@@ -208,6 +208,7 @@ class DosodActionSupplement:
         self.recheck_cooldown_s = float(cfg.get('recheck_cooldown_s', 0.8))
         self.recheck_crop_scale = float(cfg.get('recheck_crop_scale', 3.2))
         self.recheck_min_crop_px = int(cfg.get('recheck_min_crop_px', 280))
+        self.recheck_blind_min_score = float(cfg.get('recheck_blind_min_score', max(self.score_threshold, 0.38)))
         self.window_s = float(cfg.get('window_s', 20.0))
         self.min_hits = max(1, int(cfg.get('min_hits', 2)))
         self.emit_cooldown_s = float(cfg.get('emit_cooldown_s', 45.0))
@@ -286,19 +287,25 @@ class DosodActionSupplement:
         in_crib = bool(crib_px and _box_near(box, crib_px, pad_frac=max(0.10, self.hoi_pad_frac)))
         return near_p, in_crib
 
-    def _wrist_hoi(self, box, person_tracks) -> Tuple[bool, Optional[float]]:
+    def _wrist_hoi(self, box, person_tracks, group: str = '') -> Tuple[bool, Optional[float]]:
         """Check whether prop center sits close to a caregiver's COCO wrist keypoint (#9/#10)."""
         if not person_tracks:
             return False, None
         bcx = (float(box[0]) + float(box[2])) * 0.5
         bcy = (float(box[1]) + float(box[3])) * 0.5
+        solo_track = len(person_tracks) == 1
         best_norm = None
         for tr in person_tracks:
             wrists = tr.get('wrists') if isinstance(tr, dict) else None
             tbox = tr.get('box') if isinstance(tr, dict) else None
             if not wrists or not tbox or len(tbox) < 4:
                 continue
-            pdiag = max(1.0, ((float(tbox[2]) - float(tbox[0])) ** 2 + (float(tbox[3]) - float(tbox[1])) ** 2) ** 0.5)
+            bw = max(1.0, float(tbox[2]) - float(tbox[0]))
+            bh = max(1.0, float(tbox[3]) - float(tbox[1]))
+            # A solo horizontal crawling/lying baby next to their own worn diaper is NOT handheld care
+            if solo_track and group == 'diaper_prop' and bw > bh * 1.15:
+                continue
+            pdiag = max(1.0, (bw ** 2 + bh ** 2) ** 0.5)
             for w in wrists:
                 if len(w) < 2:
                     continue
@@ -510,7 +517,8 @@ class DosodActionSupplement:
                         s2_mode = 'motion_crib_zoom'
 
             if crop_box is not None:
-                s2_results = self._run_stage2_crop(t, frame_bgr, crop_box, main_thr, pboxes, crib_px)
+                s2_thr = main_thr if s2_mode == 'candidate_verify' else max(main_thr, self.recheck_blind_min_score)
+                s2_results = self._run_stage2_crop(t, frame_bgr, crop_box, s2_thr, pboxes, crib_px)
 
         # Fuse Stage-1 strong + Stage-2 verified detections (borderline Stage-1 dropped unless Stage-2 rescues!)
         s1_strong_groups = {d.group for d, _, _ in strong_s1}
@@ -545,7 +553,7 @@ class DosodActionSupplement:
         # (e.g. baby bottle + bib, or diaper + wet wipes) NEVER combine into a false 2-hit confirmation!
         best_by_key: Dict[Tuple[str, str], Tuple[DosodDet, bool, bool, bool, bool, Optional[float]]] = {}
         for d, near_p, in_crib, is_rc in fused:
-            handheld, wrist_dist = self._wrist_hoi(d.box, person_tracks)
+            handheld, wrist_dist = self._wrist_hoi(d.box, person_tracks, group=d.group)
             overlay_props.append({
                 'label': d.label,
                 'label_zh': d.label_zh,

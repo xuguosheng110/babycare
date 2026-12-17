@@ -298,6 +298,27 @@ class CodexRound2ReliabilityTests(unittest.TestCase):
         self.assertTrue(evs[0]['rechecked'])
         self.assertTrue(evs[0]['handheld'])
 
+        # 3. Blind pose_wrist_zoom must reject weak 0.34 baby-fist FP (< recheck_blind_min_score=0.38)!
+        def _weak_fist(w, h, n):
+            if w == 640 and h == 360:
+                return []
+            return [DosodDet(0, 'baby bottle', 0.34, (85.0, 75.0, 125.0, 135.0),
+                             group='feeding_prop', label_zh='奶瓶', icon='🍼', suggested_action='feed_bottle')]
+
+        det_fp = _ScriptDet(_weak_fist)
+        sup_fp = DosodActionSupplement(det_fp, {'interval_s': 0.5, 'min_hits': 1, 'recheck_enabled': True, 'recheck_cooldown_s': 0.4})
+        self.assertEqual(sup_fp.process(10.0, frame, person_boxes=[pbox], person_tracks=tracks), [])
+
+        # 4. Standalone passive props (thermometer, low-score worn diaper 0.52) must NOT spam action cards!
+        with closing(intervals.connect(':memory:')) as db:
+            ev = StructuredEventLogger(db)
+            ev.emit('prop', 'diaper_prop', self.t, source='auto_dosod',
+                    payload={'label': 'thermometer', 'near_person': True, 'score': 0.72})
+            ev.emit('prop', 'diaper_prop', self.t + 30, source='auto_dosod',
+                    payload={'label': 'diaper', 'near_person': True, 'score': 0.52})
+            cands = action_verify.list_action_candidates(db, day_str=self.DAY)['candidates']
+            self.assertEqual(cands, [])
+
 
 if __name__ == '__main__':
     unittest.main()
