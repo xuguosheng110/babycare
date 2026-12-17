@@ -623,6 +623,35 @@ class DosodSupplementAndFusionTests(unittest.TestCase):
         self.assertFalse(evs_far[0]['handheld'])
         self.assertNotIn('手腕关键点确认手持', evs_far[0]['evidence'])
 
+    def test_engine_label_distinguishes_custom_bpu_from_legacy_dosod(self):
+        bottle = DosodDet(
+            class_id=0, label='baby bottle', score=0.81, box=(200.0, 150.0, 236.0, 200.0),
+            group='feeding_prop', label_zh='奶瓶', icon='🍼', suggested_action='feed_bottle',
+        )
+        frame = np.zeros((360, 640, 3), dtype=np.uint8)
+        pbox = (180.0, 80.0, 380.0, 340.0)
+
+        class _FakeV8BpuDetector(_FakeDetector):
+            model_path = '/opt/babycare/models/nursery/babycare_nursery_v8_yolo11m_balcal_bayese_640x640_nv12.bin'
+            num_classes = 36
+
+        sup_bpu = DosodActionSupplement(_FakeV8BpuDetector([[bottle], [bottle]]), {'interval_s': 0.5, 'min_hits': 2, 'recheck_enabled': False})
+        self.assertEqual(sup_bpu.engine_label, 'BPU 道具引擎')
+        self.assertEqual(sup_bpu.status_snapshot(1.0)['engine_label'], 'BPU 道具引擎')
+        sup_bpu.process(10.0, frame, person_boxes=[pbox])
+        evs_bpu = sup_bpu.process(10.6, frame, person_boxes=[pbox])
+        self.assertEqual(len(evs_bpu), 1)
+        self.assertIn('本地 AI 检出奶瓶', evs_bpu[0]['evidence'])
+        self.assertNotIn('DOSOD', evs_bpu[0]['evidence'])
+
+        sup_dosod = DosodActionSupplement(_FakeDetector([[bottle], [bottle]]), {'interval_s': 0.5, 'min_hits': 2, 'recheck_enabled': False})
+        self.assertEqual(sup_dosod.engine_label, 'DOSOD')
+        self.assertEqual(sup_dosod.status_snapshot(1.0)['engine_label'], 'DOSOD')
+        sup_dosod.process(10.0, frame, person_boxes=[pbox])
+        evs_dosod = sup_dosod.process(10.6, frame, person_boxes=[pbox])
+        self.assertEqual(len(evs_dosod), 1)
+        self.assertIn('DOSOD 本地检出奶瓶', evs_dosod[0]['evidence'])
+
 
 if __name__ == '__main__':
     unittest.main()

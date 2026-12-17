@@ -260,6 +260,17 @@ class DosodActionSupplement:
             [g for g in all_groups if g not in supported],
         )
 
+    @property
+    def engine_label(self) -> str:
+        mpath = str(getattr(self.detector, 'model_path', '') or '').lower()
+        cls_name = type(self.detector).__name__
+        n_cls = int(getattr(self.detector, 'num_classes', 0) or 0)
+        if cls_name == 'DosodBpuDetector' or ('dosod' in mpath and n_cls >= 80):
+            return 'DOSOD'
+        if cls_name == 'NurseryOnnxDetector':
+            return 'ONNX 道具引擎'
+        return 'BPU 道具引擎'
+
     def status_snapshot(self, ts: Optional[float] = None) -> dict:
         ms_list = sorted(self._infer_ms)
         p50 = round(ms_list[len(ms_list) // 2], 1) if ms_list else None
@@ -269,6 +280,7 @@ class DosodActionSupplement:
         return {
             'ts': float(ts if ts is not None else time.time()),
             'enabled': True,
+            'engine_label': self.engine_label,
             'model': getattr(self.detector, 'model_path', 'custom'),
             'num_classes': int(getattr(self.detector, 'num_classes', 0)),
             'supported_groups': sup_groups,
@@ -613,6 +625,7 @@ class DosodActionSupplement:
                 loc_parts.append('位于婴儿床区域')
             loc_txt = '、'.join(loc_parts) if loc_parts else '画面检出'
             rc_tag = '、二轮高清复检确认' if any_rechecked else ''
+            ev_prefix = 'DOSOD 本地' if self.engine_label == 'DOSOD' else '本地 AI '
             ev = {
                 'ts': float(t),
                 'group': grp,
@@ -630,7 +643,7 @@ class DosodActionSupplement:
                 'suggested_action': peak_det.suggested_action,
                 'box': [round(float(v), 1) for v in peak_det.box],
                 'evidence': (
-                    f'DOSOD 本地检出{peak_det.label_zh}({peak_det.label} {int(round(peak_det.score * 100))}%)，'
+                    f'{ev_prefix}检出{peak_det.label_zh}({peak_det.label} {int(round(peak_det.score * 100))}%)，'
                     f'{loc_txt}（{int(round(self.window_s))} 秒内检出 {len(coherent)} 次{rc_tag}）'
                 ),
             }

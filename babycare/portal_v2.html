@@ -1326,9 +1326,10 @@ async function loadStatus(){
     }
     if(st.dosod&&st.dosod.enabled){
       const ms=st.dosod.infer_ms_p50!=null?` ${st.dosod.infer_ms_p50}ms`:'';
+      const eng=st.dosod.engine_label||'BPU 道具引擎';
       const rc=st.dosod.recheck_enabled?'二轮复检':'道具补充';
       const res=st.dosod.stats&&st.dosod.stats.recheck_rescued?` · 召回 ${st.dosod.stats.recheck_rescued}`:'';
-      pills.push(`<span class="pill info">🎯 DOSOD ${rc}运行中${ms}${res}</span>`);
+      pills.push(`<span class="pill info">🎯 ${esc(eng)} · ${rc}运行中${ms}${res}</span>`);
     }
     pills.push(`<span class="pill ${st.health.audio_online&&st.health.gate_online?'ok':'err'}">${st.health.audio_online&&st.health.gate_online?'🟢 全链路在线':'🔴 检测到断流'}</span>`);
     document.getElementById('statusPills').innerHTML=pills.join('');
@@ -1744,7 +1745,7 @@ async function loadActionCandidates(){
     }
     document.getElementById('actVerList').innerHTML=cands.slice(0,10).map(c=>{
       const done=Boolean(c.verified_action);
-      const dosodTag=c.dosod_evidence?`<div style="margin-top:4px;font-size:12px;color:#0284c7;font-weight:700">🎯 DOSOD 本地道具证据：${esc(c.dosod_evidence)}</div>`:'';
+      const dosodTag=c.dosod_evidence?`<div style="margin-top:4px;font-size:12px;color:#0284c7;font-weight:700">🎯 本地 AI 道具证据：${esc(c.dosod_evidence)}</div>`:'';
       const vlmTag=c.vlm_evidence?`<div style="margin-top:4px;font-size:12px;color:var(--teal-dark)">🤖 DeepSeek 视觉复核：<b>${esc((r.action_labels||{})[c.vlm_action]||c.vlm_action||'')}</b>（置信 ${Math.round((c.vlm_confidence||0)*100)}%）— ${esc(c.vlm_evidence)}</div>`:'';
       const actions=done
         ? `<span class="pill ok">✓ 已确认为 ${esc((r.action_labels||{})[c.verified_action]||c.verified_action)}（${esc(c.reviewer||'')}）</span>`

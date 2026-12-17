@@ -178,7 +178,7 @@ def _load_dosod_props(db, day):
             'near_person': bool(pl.get('near_person')),
             'in_crib': bool(pl.get('in_crib')),
             'suggested_action': pl.get('suggested_action'),
-            'evidence': str(pl.get('evidence') or f'DOSOD 检出 {subj or grp}'),
+            'evidence': str(pl.get('evidence') or f'本地 AI 检出 {subj or grp}'),
         })
     return props
 
@@ -456,7 +456,7 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
         candidates.append({
             'cand_id': cid, 'day': day, 'source_kind': 'dosod_prop',
             'start_ts': s, 'end_ts': e, 'duration_s': round(max(0.0, e - s), 1),
-            'title': f"{p['icon']} DOSOD 检出{p['label_zh']}{cnt_tag}",
+            'title': f"{p['icon']} 本地 AI 检出{p['label_zh']}{cnt_tag}",
             'hints': [p['evidence']],
             'suggested_action': rec.get('vlm_action') or sug,
             'dosod_props': [p],
