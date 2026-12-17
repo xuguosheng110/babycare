@@ -16,13 +16,15 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-0d9488?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Hardware-RDK%20X5%2010%20TOPS%20BPU-4f46e5?style=flat-square&logo=arm&logoColor=white" alt="RDK X5 BPU" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20LAN%20Offline--First-059669?style=flat-square&logo=shield&logoColor=white" alt="100% LAN Offline" />
-  <img src="https://img.shields.io/badge/Vision-Zero--ROS2%20DOSOD%20%2B%20YOLO-0284c7?style=flat-square" alt="Zero-ROS2 DOSOD" />
+  <img src="https://img.shields.io/badge/Vision-YOLO26m--Pose%20%2B%20V7.1%20Nursery%20BPU-0284c7?style=flat-square" alt="YOLO26m-Pose + V7.1 Nursery BPU" />
+  <img src="https://img.shields.io/badge/Models-Baidu%20Netdisk%20V7.1%20Release-2563eb?style=flat-square" alt="Baidu Netdisk V7.1" />
   <img src="https://img.shields.io/badge/Cloud%20AI-DeepSeek%20Auto--Latest%20(Optional)-7c3aed?style=flat-square" alt="DeepSeek Auto-Latest" />
 </p>
 
 <p>
   <a href="#-为什么选择-babycare">✨ 为什么选它</a> &nbsp;·&nbsp;
-  <a href="#-边缘-ai-全栈算法引擎">🧠 AI 算法引擎</a> &nbsp;·&nbsp;
+  <a href="#-边缘-ai-全栈算法引擎与-v71-演进">🧠 AI 算法与架构</a> &nbsp;·&nbsp;
+  <a href="#-模型与复现资料下载百度网盘--sha256">📦 模型与资料下载</a> &nbsp;·&nbsp;
   <a href="#-实机硬件与-3d-打印桌面套件">🧰 实机套件</a> &nbsp;·&nbsp;
   <a href="#-5-分钟极速上手">🚀 5 分钟上手</a> &nbsp;·&nbsp;
   <a href="#-无网自动热点配网零串口搬家即用">📶 无网自动配网</a> &nbsp;·&nbsp;
@@ -39,11 +41,11 @@
 
 ---
 
-## 📊 RDK X5 实机实测表现（24/7 长期运行）
+## 📊 RDK X5 实机实测表现（24/7 长期运行 · V7.1 生产版）
 
-| ⚡ 原生直播延迟与帧率 | 🤖 整机 BPU 占用与温控 | 🔇 声学门控省电率 | 💾 2TB 硬盘写入策略 | 🔒 隐私与离线韧性 |
+| ⚡ 原生直播延迟与帧率 | 🤖 整机 BPU 占用与温控 | 🍼 V7.1 母婴道具精度 (真机 BPU) | 🔇 声学门控省电率 | 💾 2TB 硬盘与离线韧性 |
 | :---: | :---: | :---: | :---: | :---: |
-| **20–30 fps 零转码**<br /><sub>WebRTC / fMP4 直通 · 0% X5 转码</sub> | **~13% BPU · ~41°C**<br /><sub>YOLO + Pose + FaceID + 二轮 DOSOD</sub> | **跳过 75%–90% 推理**<br /><sub>L0 rFFT 自适应底噪 + 521 类 YAMNet</sub> | **事件无损 + 60s 抓拍**<br /><sub>动态/哭闹录 MP4 · 静态日均 ~38MB</sub> | **0 公网暴露**<br /><sub>断网 90s 自动拉起本地配网热点</sub> |
+| **20–30 fps 零转码**<br /><sub>WebRTC / fMP4 直通 · 0% X5 转码</sub> | **~20–24% BPU · ~41°C**<br /><sub>YOLO26m-Pose + V7.1-YOLO11m + FaceID</sub> | **贝亲 48px+放大 98.2% (56/57)**<br /><sub>水杯/保温杯误报 3.8% · 空椅 0.0%</sub> | **跳过 75%–90% 推理**<br /><sub>L0 rFFT 自适应底噪 + 521 类 YAMNet</sub> | **事件无损 + 60s 抓拍**<br /><sub>0 公网暴露 · 断网 90s 自动启热点</sub> |
 
 ---
 
@@ -76,58 +78,134 @@ flowchart LR
 
 ---
 
-## 🧠 边缘 AI 全栈算法引擎
+## 🧠 边缘 AI 全栈算法引擎与 V7.1 演进
 
-Babycare 采用 **“廉价门控前置 → 重模型按需唤醒 → 多帧时间窗防抖 → 语义归并成‘次’”** 的分层流水线，把 10 TOPS BPU 算力用在刀刃上：
+Babycare 采用 **“廉价门控前置 → 3 引擎 BPU 协同感知 → Pose 手腕引导二轮高清放大 → 同标签空间连续防抖 → 幂等语义归并”** 的分层架构，把 RDK X5 的 10 TOPS `bayes-e` BPU 算力用在刀刃上：
 
-| 模块 | 核心模型 / 算法 | 运行单元 | 触发策略 | 解决的实际痛点 |
+| 模块 | 核心模型 / 算法 | 运行单元 | 触发策略 | 本轮核心优化与解决的实际痛点 |
 | :--- | :--- | :---: | :--- | :--- |
-| **原生满帧直播** | `go2rtc` WebRTC → fMP4 → MJPEG | 硬件零转码 | 按需透传 20–30fps | 手机毫秒级低延迟预览，不抢占板端 CPU/BPU |
-| **视觉去误报感知** | `YOLO26M` + `YOLOv8s-Pose` + SORT 滑行 | **RDK X5 BPU** + CPU | 3 fps 常驻门控 | 17 点骨骼验真（兼容背身照护）+ 6h 静态椅物黑名单 + 4.5s 遮挡滑行防跳 0 + 夜视去噪 |
-| **睡眠与门控 FSM** | 滞回滑窗门控 + 婴儿床 ROI 睡眠状态机 | CPU | 多帧时间窗 | 四重硬条件判入睡（静止 10m + 无哭声 + 有人 ≥80% + 在床 ROI ≥80%），空床 60s 强制退出 |
-| **4 级家庭人脸** | `YuNet` 5 点对齐 + `faceID.hbm` | CPU + **X5 BPU** | 有人时 ≤1 fps | 自动识别爸妈/外婆/月嫂等 10 类角色，记录陪护时长与哭声响应秒数；大人离开即闭合会话 |
-| **二轮复检道具感知** | 纯 Python **DOSOD**（零 ROS2，BPU ~30ms） | **RDK X5 BPU** | 有人 / 运动突发 / 哭声 | **Stage 1 全图宽召回(0.14) → Stage 2 局部裁剪放大高清复检(0.25)** + HOI 空间过滤 + 静态桌杯黑名单 |
-| **多场景声学分析** | L0 rFFT 频带门控 + `YAMNet` (521 类) | CPU (TFLite) | 超过动态底噪唤醒 | 省 75%–90% 算力；同帧并行验证 **4 套哭声方案**（默认 `weighted_distress`）+ **7 大居家声景** |
-| **云端复盘与复核** | **DeepSeek Auto-Latest**（默认 `deepseek-flash` → `V4.1-Flash-1214`） | 云端（完全可选） | 手动触发 / 每日定时 | 自动探测 `/v1/models` 追踪最新版 + 退役 404 自愈；历史复核自动抽当时录像/抓拍帧并强制人脸打码 |
+| **原生满帧直播** | `go2rtc` WebRTC → fMP4 → MJPEG | 硬件零转码 | 按需透传 20–30fps | 手机毫秒级低延迟预览，0% 抢占板端 CPU/BPU |
+| **人体追踪与手腕 HOI** | **`YOLO26m-Pose`**（OE 1.2.8，49.7ms）+ 二阶段确认优先追踪 | **RDK X5 BPU** + CPU | 3 fps 常驻门控 | 替代旧 `YOLOv8s-Pose`，空椅误报降 3×（11.1%→3.7%）；新增 4.5s 遮挡滑行（0 ID 切换）并实时输出 COCO `#9/#10` **手腕关键点** 驱动手持 HOI 判别 |
+| **36 类母婴道具引擎** | **`V7.1-YOLO11m-BalCal`**（36 类自训 6-head，44.9ms，无 ROS2） | **RDK X5 BPU** | 有人 / 运动突发 / 哭声 | **12 类×10 图（50% 日间/50% 红外）均衡校准 + `max-percentile=0.99995` PTQ**；含 `thermos` / `tissue box` / 15 类常见家居显式竞争防误报 |
+| **Pose 手腕二轮放大** | `pose_wrist_zoom` (`220×220` 局部 ROI) + 同标签空间防抖 | **RDK X5 BPU** + CPU | Stage-1 未强检出时按需 | 利用 `YOLO26m-Pose` 手腕坐标自动裁剪放大至 640×640 复检，**57 款贝亲 48px 极小奶瓶召回由 40.4% → 98.2% (56/57)**；投票键细化为 `(group, canonical_label)` + 空间跳变门限，杜绝“奶瓶+口水巾”混投误报 |
+| **4 级家庭人脸** | `YuNet` 5 点对齐 + `faceID.hbm` | CPU + **X5 BPU** | 有人时 ≤1 fps | 识别爸妈/外婆/月嫂等 10 类角色，隔离同名角色 `person_id`、修复重入照护者哭声响应归属与 `baby_seen` 过滤 |
+| **睡眠与门控 FSM** | 滞回滑窗 + 跨午夜睡眠拼接 + 严格 `AWAKE` 醒次判定 | CPU | 多帧时间窗 | 四重硬条件判入睡；修复关机断流时长误算入睡眠（改归 `offline_pct`）、跨午夜 12 分钟睡眠防切丢、无 `AWAKE` 证据不计伪夜醒、断流恢复自动续计 `still_too_long` |
+| **多场景声学分析** | L0 rFFT 频带门控 + `YAMNet` (521 类) | CPU (TFLite) | 超过动态底噪唤醒 | 省 75%–90% 算力；并行追踪 **7 大居家声景** + **4 套哭声方案影子对比** |
+| **动作闭环与云复盘** | 幂等动作确认 + **DeepSeek Auto-Latest**（可选） | 本地 SQLite + 可选云端 | 1 秒确认 / 按需复核 | 确认重试零重复、改类自动撤回旧记录、忽略自动取消 Pin 与标误报；支持历史补录、时间线核心记录永不被声学日志挤掉 |
 
-### 全栈系统架构
+### 全栈系统与算法协同架构（V7.1）
 
 ```mermaid
 flowchart TB
-  subgraph SRC["📷 感知输入与持久化存储"]
-    IPC["RTSP / ONVIF IPC 摄像头<br/>20-30fps 视频 + 16kHz 音频"]
-    DISK["外接 2TB 录像数据盘<br/>/mnt/babycare-data (ext4)"]
+  subgraph SRC["📷 感知输入与本地存储"]
+    IPC["RTSP / ONVIF 云台 IPC<br/>20-30fps 视频 + 16kHz 音频"]
+    DISK["外接 2TB 硬盘 /mnt/babycare-data<br/>事件无损 MP4 + 60s 静态抓拍"]
   end
 
-  subgraph EDGE["⚡ RDK X5 边缘计算层（10 TOPS BPU + 8核 ARM64）"]
+  subgraph BPU["⚡ RDK X5 10 TOPS BPU 三引擎视觉流水线（零 ROS2）"]
     G2R["go2rtc 本地流枢纽<br/>RTSP :8554 · WebRTC :8555"]
-    VIS["视觉与追踪流水线 (BPU)<br/>YOLO26M · YOLOv8s-Pose · 4.5s滑行<br/>4级 FaceID · 二轮高清 DOSOD + 静物黑名单"]
-    AUD["声学多场景流水线 (CPU)<br/>L0 自适应底噪 rFFT · YAMNet 521类<br/>4方案哭声影子验证 · 7大居家声景"]
-    FSM["高层状态机与语义归并<br/>Gate/Sleep FSM · 真实空床抱离 · 100%时间闭合<br/>事件无损 MP4 + 60s 静态抓拍"]
-    DB["统一成长数据底座<br/>babycare.sqlite (WAL) + JSONL 日志"]
-    AP["离线自动配网守护<br/>babycare-wifi-ap (无网 90s 自动开热点)"]
+    POSE["引擎 1 · YOLO26m-Pose (49.7ms)<br/>17点骨骼验真 · 2阶段追踪(4.5s滑行)<br/>输出照护者手腕坐标 #9/#10"]
+    NUR_S1["引擎 2 · V7.1-YOLO11m-BalCal (44.9ms)<br/>36类母婴+家居竞争 · 12类均衡红外校准<br/>Stage-1 全图宽召回"]
+    NUR_S2["Stage-2 手腕引导高清放大 (pose_wrist_zoom)<br/>按手腕坐标裁剪 220x220 放大复检<br/>48px 贝亲小奶瓶 57.9% -> 98.2%"]
+    HOI["HOI 空间过滤 + 同标签连续投票<br/>(group, canonical_label) 杜绝跨道具混投<br/>+ 6h 静态椅/桌杯自学习黑名单"]
+    FACE["引擎 3 · 4级 FaceID (YuNet + faceID.hbm)<br/>10类家人角色 · person_id 隔离 · 哭声响应计时"]
   end
 
-  subgraph UX["📱 双端交互、运维与可选推送"]
-    P8088["8088 家长主站（手机 / PC）<br/>20fps 直播 · 历史回溯中心 · 3秒打点<br/>周/月趋势 · AI复盘 · BPU遥测 · /wifi"]
-    LCD["3.5寸 SPI 床头看板 (/kiosk)<br/>零视频解码 · 今日总览 · 守护动态/日志<br/>3秒大按钮快记 · 悬浮「返回看板」胶囊"]
-    P8090["8090 标定与运维面板<br/>家庭人脸录入 · 婴儿床 ROI · 参数热回滚"]
-    OUT["可选外发通道（默认关闭）<br/>飞书告警群 / 独立日报群 · DeepSeek Auto-Latest"]
+  subgraph CORE["🧠 声学 · 状态机 · 幂等成长数据底座"]
+    AUD["声学引擎 (CPU)<br/>L0 自适应底噪 rFFT -> YAMNet 521类<br/>7大居家声景 + 4套哭声影子验证"]
+    FSM["Gate / Sleep / Action FSM<br/>停机自动闭合(绝不把断电算睡眠)<br/>跨午夜睡眠拼接 · 严格 AWAKE 计醒<br/>断流恢复自动续计 still_too_long"]
+    VER["三层动作确认 & SQLite WAL 底座<br/>幂等确认/改类撤回/忽略去Pin<br/>历史补录防误拦 · 核心时间线零截断"]
+    AP["离线自动配网 babycare-wifi-ap<br/>无网 90s 自动拉起 WPA2 热点"]
+  end
+
+  subgraph UX["📱 双端交互、运维与可选通道"]
+    P8088["8088 家长主站（手机 / PC）<br/>20fps 直播 · 历史回溯 · 3秒快记 · 周/月趋势 · BPU遥测"]
+    LCD["3.5寸 SPI 床头看板 (/kiosk)<br/>零视频解码 · 今日总览 · 脱敏日志 · 悬浮返回胶囊"]
+    P8090["8090 标定与运维面板<br/>人脸库 · 婴儿床 ROI · 参数热回滚"]
+    OUT["可选外发（默认关闭）<br/>飞书告警/日报双通道 · DeepSeek Auto-Latest（人脸打码）"]
   end
 
   IPC --> G2R
-  G2R --> VIS --> FSM
+  G2R --> POSE
   G2R --> AUD --> FSM
-  FSM --> DB
+  POSE -->|"人物框 + 手腕坐标"| NUR_S1
+  POSE -->|"Stage-1 未强检出时引导裁剪"| NUR_S2
+  NUR_S1 --> HOI
+  NUR_S2 --> HOI
+  POSE --> FACE --> FSM
+  HOI --> VER
+  POSE --> FSM --> VER
   FSM --> DISK
   G2R ==>|"WebRTC / fMP4 满帧零转码直通"| P8088
-  DB --> P8088
-  DB --> LCD
-  DB --> P8090
-  DB -.->|"脱敏统计 / 本地人脸打码帧"| OUT
+  VER --> P8088
+  VER --> LCD
+  VER --> P8090
+  VER -.->|"脱敏统计 / 本地人脸打码帧"| OUT
   AP -.-> P8088
   AP -.-> LCD
 ```
+
+### 🔬 RDK X5 真机算法赛马与本轮关键优化（1,136 去重 OOD + 57 款贝亲实测）
+
+全部数据均在 **RDK X5 实体 BPU (`bayes-e`, `score_thr=0.28`)** 上实测，评测集经去重零泄漏筛查（`eval_screened.json`，1,136 张），官方贝亲产品图（57 款）**严格仅作评估、零进入训练**：
+
+| 模型版本（RDK X5 原生 `.bin`） | BPU 延迟 | 夜间红外奶瓶 | 配方奶粉 | 5 类家居保留 | 水杯/保温杯误报 (↓) | 空椅误报 (↓) | 57 款贝亲 `48px` Stage-1 | 57 款贝亲 `48px` + 手腕放大 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `V6-YOLO11s`（极速低功耗版，9.9 MB） | **15.9 ms** | 44.4% | 92.0% | 75.8% | 5.3% | **0.0%** | 31.6% (18/57) | 80.7% (46/57) |
+| `V7-YOLO26m-o2m`（DFL-Free 双头，20.0 MB） | 48.2 ms | 54.8% | 92.0% | 75.8% | **2.5%** | **0.0%** | **64.9% (37/57)** | 87.7% (50/57) |
+| `V7-YOLO11m`（原校准版，20.2 MB） | 44.9 ms | 56.2% | 92.0% | 80.0% | 4.5% | **0.0%** | 40.4% (23/57) | 91.2% (52/57) |
+| 🏆 **`V7.1-YOLO11m-BalCal`（12 类均衡校准，20.2 MB）** | 44.9 ms | **58.5%** | **96.0%** | **81.1%** | **3.8%** | **0.0%** | **57.9% (33/57)** | **98.2% (56/57)** |
+
+> **关键工程发现（全部已在代码与导出脚本中固化）**：
+> 1. **12 类 50/50 日间红外均衡 PTQ 校准**：消除原校准集中 110/120 张偏向奶瓶导致的量程失衡后，**零重训**即让 48px 贝亲 Stage-1 召回暴涨 **+17.5%**，夜间红外奶瓶 **+2.3%**，水杯/保温杯硬负样本误报再降 **-0.7%**。
+> 2. **锁定 `max-percentile=0.99995, per_channel=False` + `AdamW`**：避免 `hb_mapper` 回退 `KL` 量化（会令 `cls_80` L1 误差放大 3.3×）及 Ultralytics 在 >1 万样本下自动退化为 `SGD`。
+> 3. **16 项系统可靠性与防误报修复**：覆盖关机断电不误算睡眠、跨午夜睡眠不切丢、无 `AWAKE` 不计伪夜醒、动作确认幂等与撤回、同标签空间连续防抖与 `accept_bpu_model.py` 严格非空门控（详见 [`tests/test_codex_round2_fixes.py`](./tests/test_codex_round2_fixes.py)）。
+
+---
+
+## 📦 模型与复现资料下载（百度网盘 · 版本隔离 · SHA256 校验）
+
+为保持 Git 仓库轻量与开源合规，预编译 RDK X5 BPU `.bin` 模型、6-head FP32 `.onnx`、PyTorch 微调权重 `.pt`、OpenExplorer `v1.2.8` 编译配置及真机验收报告统一托管在 **百度网盘**（后续 **V8** 等新版本按版本号独立目录隔离，互不覆盖）：
+
+- **🔗 百度网盘公开下载目录（`babycare_release`，免提取码 / 永久有效）**：
+  **<https://pan.baidu.com/s/5GCW0t0hullM4NdQcmhEXEQ>**
+
+> [!NOTE]
+> **合规与隐私声明**：网盘资料包**不包含**任何家庭私有照片、API Key、路由器密码或无再分发授权的第三方品牌官网图，所有权重与脚本均可安心复现与二次微调。
+
+### V7.1 资料包清单与 SHA256 校验码（按需下载）
+
+| 文件名 | 大小 | 用途与内容说明 | SHA256（前 16 位） |
+| :--- | :---: | :--- | :---: |
+| **`babycare_rdk_x5_v7.1_assets.zip`** | 240.2 MB | 一键完整包（含下方全部 BPU/ONNX/PT/脚本与验收报告） | `7c81a7f9279806f6` |
+| **`01_RDK_X5_BPU_Champion_V7.1_YOLO11m_BalCal.zip`** | 17.7 MB | 🏆 **RDK X5 开箱即用冠军包**（`V7.1-BalCal.bin` + 36 类词表 + PTQ YAML） | `43690db13281a6b3` |
+| `02_RDK_X5_BPU_Alt_V7_YOLO26m_and_V6_YOLO11s.zip` | 26.1 MB | 🥈 备选双 BPU 模型（`V7-YOLO26m-o2m` + 15.9ms 极速 `V6-YOLO11s`） | `c22407d2c7161621` |
+| `03_PyTorch_Weights_Scripts_and_Reports_V7.1.zip` | 35.6 MB | `best.pt` 微调权重 + 训练/导出/验收脚本 + 真机 JSON 报告 | `0cc645bb9db2d0b3` |
+| `04_ONNX_V6_YOLO11s_6head_BPU.zip` | 31.1 MB | `V6-YOLO11s` 6-head FP32 ONNX（适配 RKNN/TRT/自编译） | `90b5ac02c57ba6fc` |
+| `05_ONNX_V7_YOLO11m_6head_BPU.zip.part1` / `.part2` | 32.1 MB×2 | `V7-YOLO11m` 6-head FP32 ONNX 分卷（`cat part1 part2 > out.zip` 合并） | `c28ef517` / `cd097db7` |
+| `SHA256SUMS.txt` & `00_README_AND_DEPLOY.md` | < 4 KB | 完整 64 位 SHA256 校验清单与离线部署说明 | `e121a9819bc7a6cc` |
+
+### 1 分钟快速复现部署（RDK X5）
+
+```bash
+# 1. 下载 01_RDK_X5_BPU_Champion_V7.1_YOLO11m_BalCal.zip 并校验后解压部署
+unzip 01_RDK_X5_BPU_Champion_V7.1_YOLO11m_BalCal.zip -d /tmp/v71
+sudo mkdir -p /opt/babycare/models/nursery
+sudo cp /tmp/v71/babycare_nursery_v7_yolo11m_balcal_bayese_640x640_nv12.bin /opt/babycare/models/nursery/
+sudo cp /tmp/v71/nursery_v7_vocab.json /opt/babycare/models/nursery/
+sudo chown -R babycare:babycare /opt/babycare/models/nursery
+
+# 2. 在 /etc/babycare/dosod.json 指向 V7.1 冠军模型并开启 Pose 手腕引导 220px 放大：
+#    "model_path": "/opt/babycare/models/nursery/babycare_nursery_v7_yolo11m_balcal_bayese_640x640_nv12.bin",
+#    "vocab_path": "/opt/babycare/models/nursery/nursery_v7_vocab.json",
+#    "recheck_min_crop_px": 220
+
+# 3. 重启守护服务并一键全链路体检
+sudo systemctl restart babycare-gate
+cd /opt/babycare/app && sudo -u babycare python3 -m babycare.doctor
+```
+
+> 完整的从零训练、ONNX 6-head 导出、OpenExplorer `v1.2.8` 均衡校准编译及 RDK X5 硬件验收流程，详见 **[`training/nursery_det/README.md`](./training/nursery_det/README.md)**。
 
 ---
 
@@ -182,7 +260,7 @@ flowchart TB
 
 | 组件 | 推荐规格 / 实机配置 | 必需 | 说明 |
 | :--- | :--- | :---: | :--- |
-| **边缘主控板** | 地瓜机器人 **RDK X5**（8GB / 16GB，RDK OS / Ubuntu 22.04 ARM64） | ✅ | 10 TOPS BPU 跑 YOLO26M / Pose / FaceID / 二轮 DOSOD；CPU 跑 YAMNet 与 Web 服务 |
+| **边缘主控板** | 地瓜机器人 **RDK X5**（8GB / 16GB，RDK OS / Ubuntu 22.04 ARM64） | ✅ | 10 TOPS BPU 跑 YOLO26m-Pose / V7.1-YOLO11m-BalCal (36类) / FaceID；CPU 跑 YAMNet 与 Web 服务 |
 | **云台 IPC 摄像头** | 支持 **RTSP + ONVIF** 的家用云台球机（如 TP-LINK IPC44AN/54 等） | ✅ | 支持主/子双码流与 ONVIF 预设位云台防跟人跑偏（亦兼容 USB 摄像头） |
 | **本地存储盘** | 1TB–2TB USB 3.0 移动硬盘（如 WD 2TB `ext4`，挂载 `/mnt/babycare-data`） | ⭐ 强烈推荐 | 存放事件无损 MP4、60s 静态抓拍与长期成长 SQLite/JSONL 档案 |
 | **3.5 寸触控屏 &amp; 3D 打印支架** | Waveshare 3.5" SPI LCD (F) + 定制 **3D 打印桌面支架与镂空散热背板** | ⚪ 可选配件 | 40-pin 直插即用，零视频解码开销的床头状态/日志/快记看板 + 屏上离线配网（驱动见 [`third_party/rdk-lcd35f/`](./third_party/rdk-lcd35f/)） |

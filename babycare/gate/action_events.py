@@ -105,6 +105,9 @@ class ActionTracker:
             return []
         self._unhealthy_since = None
         out = []
+        if gate_state == 'STILL' and self._still_since is None and not self._still_long_fired:
+            # Resume stillness dwell timer after camera outage recovery while still in STILL.
+            self._still_since = t
         if gate_state == 'STILL' and self._still_since is not None and not self._still_long_fired:
             dwell = t - self._still_since
             if dwell >= self.cfg['still_too_long_s']:

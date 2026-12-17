@@ -230,10 +230,12 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
 
     candidates = []
 
-    # Signal 1: Caregiver bedside interactions >= 45s
+    # Signal 1: Caregiver bedside interactions >= 45s (exclude baby_seen rows!)
     for iid, name, role, kind, s, e, dur, lat in db.execute(
-        'SELECT interaction_id, person_name, role, kind, start_ts, end_ts, duration_s, cry_response_latency_s '
-        'FROM caregiver_interactions WHERE start_ts >= ? AND start_ts < ? ORDER BY start_ts DESC', (win_s, win_e)
+        "SELECT interaction_id, person_name, role, kind, start_ts, end_ts, duration_s, cry_response_latency_s "
+        "FROM caregiver_interactions "
+        "WHERE start_ts >= ? AND start_ts < ? AND role != 'baby' AND kind != 'baby_seen' "
+        "ORDER BY start_ts DESC", (win_s, win_e)
     ):
         dur_s = float(dur or ((e - s) if e else 0.0))
         if dur_s < 45.0:
@@ -414,26 +416,25 @@ def list_action_candidates(db, clips_dir=None, day_str=None):
     ]
     standalone_props.sort(key=lambda p: p['ts'])
     merged_props = []
+    last_by_group = {}
     for p in standalone_props:
-        if (
-            merged_props
-            and merged_props[-1]['group'] == p['group']
-            and (p['ts'] - merged_props[-1]['end_ts']) <= 600.0
-        ):
-            grp_ep = merged_props[-1]
-            grp_ep['end_ts'] = max(grp_ep['end_ts'], p['ts'])
-            grp_ep['count'] += 1
-            if p['score'] > grp_ep['peak']['score']:
-                grp_ep['peak'] = p
+        prev = last_by_group.get(p['group'])
+        if prev is not None and (p['ts'] - prev['end_ts']) <= 600.0:
+            prev['end_ts'] = max(prev['end_ts'], p['ts'])
+            prev['count'] += 1
+            if p['score'] > prev['peak']['score']:
+                prev['peak'] = p
         else:
-            merged_props.append({
+            ep = {
                 'group': p['group'],
                 'start_ts': p['ts'],
                 'end_ts': p['ts'],
                 'count': 1,
                 'peak': p,
                 'first_log_id': p['log_id'],
-            })
+            }
+            merged_props.append(ep)
+            last_by_group[p['group']] = ep
 
     for ep in reversed(merged_props):
         p = ep['peak']
@@ -548,33 +549,96 @@ def verify_candidate_vlm(db, cloud_ai, cand_id, jpg_bytes, context_text='',
         return {'ok': False, 'status': 'error', 'error': str(e)}
 
 
+def _infer_candidate_end_ts(db, cand_id, fallback_ts):
+    """Recover true event end_ts from source tables when caller omits end_ts."""
+    cid = str(cand_id or '')
+    try:
+        if cid.startswith('cry-'):
+            row = db.execute('SELECT end_ts FROM cry_events WHERE cry_id=?', (int(cid[4:]),)).fetchone()
+            if row and row[0] is not None:
+                return float(row[0])
+        elif cid.startswith('cg-'):
+            row = db.execute('SELECT end_ts FROM caregiver_interactions WHERE interaction_id=?', (int(cid[3:]),)).fetchone()
+            if row and row[0] is not None:
+                return float(row[0])
+        elif cid.startswith('act-'):
+            row = db.execute('SELECT end_ts, duration_s, start_ts FROM action_events WHERE action_id=?', (int(cid[4:]),)).fetchone()
+            if row:
+                if row[0] is not None:
+                    return float(row[0])
+                if row[1] is not None and row[2] is not None:
+                    return float(row[2]) + float(row[1])
+    except (ValueError, Exception):
+        pass
+    return fallback_ts
+
+
 def confirm_action_candidate(db, cand_id, verified_action, *, day_str=None, source_kind='candidate',
                              start_ts=None, end_ts=None, amount_ml=None, note='',
                              reviewer='家长', clip_file='', now=None, log_dir=None):
-    """Layer 3: Parent 1-tap confirmation -> persist truth, auto-sync care_logs & pin clip."""
+    """Layer 3: Idempotent parent 1-tap confirmation -> sync/replace care_logs & pin/unpin clip."""
     ensure_schema(db)
     if verified_action not in ACTION_LABELS:
         raise ValueError(f'Unsupported verified_action: {verified_action}')
     t = time.time() if now is None else float(now)
     ts_event = float(start_ts) if start_ts is not None else t
     day = day_str or datetime.fromtimestamp(ts_event, LOCAL_TZ).strftime('%Y-%m-%d')
+    amt_val = float(amount_ml) if amount_ml not in (None, '') else None
+    auto_note = (note or f'动作验证确认 ({cand_id})').strip()[:200]
+
+    prev_row = db.execute(
+        'SELECT verified_action, care_log_id, clip_file, end_ts '
+        'FROM action_verifications WHERE cand_id=?', (cand_id,)
+    ).fetchone()
+    prev_action = prev_row[0] if prev_row else None
+    prev_care_log_id = prev_row[1] if prev_row else None
+    prev_clip_file = prev_row[2] if prev_row else None
+    prev_end_ts = prev_row[3] if prev_row else None
+
+    eff_end_ts = (
+        float(end_ts) if end_ts is not None
+        else (float(prev_end_ts) if prev_end_ts is not None else _infer_candidate_end_ts(db, cand_id, ts_event))
+    )
+    eff_clip = clip_file or prev_clip_file or ''
 
     care_log_id = None
-    if verified_action in CARE_SYNC_ACTIONS:
-        auto_note = (note or f'动作验证确认 ({cand_id})').strip()[:200]
+    if prev_care_log_id is not None:
+        existing_log = db.execute(
+            'SELECT log_id FROM care_logs WHERE log_id=?', (prev_care_log_id,)
+        ).fetchone()
+        if existing_log and verified_action == prev_action and verified_action in CARE_SYNC_ACTIONS:
+            # Idempotent retry / amount edit on same action -> update in place, zero duplicates
+            db.execute(
+                'UPDATE care_logs SET amount_ml=?, note=?, reviewer=? WHERE log_id=?',
+                (amt_val, auto_note, reviewer, prev_care_log_id),
+            )
+            care_log_id = prev_care_log_id
+        else:
+            # Action changed or revoked (e.g. feed_bottle -> diaper_wet or ignored): retract old row
+            db.execute('DELETE FROM care_logs WHERE log_id=?', (prev_care_log_id,))
+
+    if care_log_id is None and verified_action in CARE_SYNC_ACTIONS:
         care_log_id = intervals.add_care_log(
             db, verified_action, ts_event,
-            amount_ml=float(amount_ml) if amount_ml not in (None, '') else None,
+            amount_ml=amt_val,
             note=auto_note, is_private=False, reviewer=reviewer, created_ts=t,
         )
 
     pinned = False
-    if clip_file and verified_action != 'ignored':
-        eid = f'actv-{cand_id}'
-        if db.execute('SELECT 1 FROM events WHERE event_id=?', (eid,)).fetchone() is None:
-            feedback.add_event(db, eid, verified_action, ts_event, source='action_verify', end_ts=end_ts or ts_event)
-        feedback.attach_clip(db, eid, f'clips/{os.path.basename(clip_file)}', ts_event, end_ts or ts_event, pinned=1)
-        feedback.mark(db, eid, 'correct', note=f'[{verified_action}] {note}'.strip(), reviewer=reviewer)
+    eid = f'actv-{cand_id}'
+    has_event = db.execute('SELECT kind FROM events WHERE event_id=?', (eid,)).fetchone()
+    if verified_action == 'ignored':
+        if has_event is not None:
+            feedback.mark(db, eid, 'false_positive', note=f'[ignored] {note}'.strip(), reviewer=reviewer, now=t)
+            db.execute('UPDATE event_clips SET pinned=0 WHERE event_id=?', (eid,))
+    elif eff_clip:
+        if has_event is None:
+            feedback.add_event(db, eid, verified_action, ts_event, source='action_verify', end_ts=eff_end_ts, now=t)
+        else:
+            db.execute('UPDATE events SET kind=?, end_ts=? WHERE event_id=?', (verified_action, eff_end_ts, eid))
+        feedback.attach_clip(db, eid, f'clips/{os.path.basename(eff_clip)}', ts_event, eff_end_ts, pinned=1)
+        if not (has_event is not None and prev_action == verified_action):
+            feedback.mark(db, eid, 'correct', note=f'[{verified_action}] {note}'.strip(), reviewer=reviewer, now=t)
         pinned = True
 
     db.execute(
@@ -582,11 +646,12 @@ def confirm_action_candidate(db, cand_id, verified_action, *, day_str=None, sour
         'verified_action, care_log_id, clip_file, reviewer, verified_ts, updated_ts) '
         'VALUES (?,?,?,?,?,?,?,?,?,?,?) '
         'ON CONFLICT(cand_id) DO UPDATE SET verified_action=excluded.verified_action, '
-        'care_log_id=COALESCE(excluded.care_log_id, action_verifications.care_log_id), '
+        'end_ts=excluded.end_ts, '
+        'care_log_id=excluded.care_log_id, '
         'clip_file=COALESCE(excluded.clip_file, action_verifications.clip_file), '
         'reviewer=excluded.reviewer, verified_ts=excluded.verified_ts, updated_ts=excluded.updated_ts',
-        (cand_id, day, source_kind, ts_event, end_ts, verified_action, care_log_id,
-         clip_file or None, reviewer, t, t)
+        (cand_id, day, source_kind, ts_event, eff_end_ts, verified_action, care_log_id,
+         eff_clip or None, reviewer, t, t)
     )
     db.commit()
 

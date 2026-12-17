@@ -276,11 +276,11 @@ class PortalApp:
         with self.lock:
             db = self._connect()
             try:
-                # 60s accidental double-tap guard (unless force=True)
+                # ±60s accidental double-tap guard (unless force=True; allows historical backfill!)
                 if not body.get('force'):
                     recent = db.execute(
-                        'SELECT log_id, ts FROM care_logs WHERE kind=? AND ts>=? ORDER BY ts DESC LIMIT 1',
-                        (kind, ts - 60.0)
+                        'SELECT log_id, ts FROM care_logs WHERE kind=? AND ts>=? AND ts<=? ORDER BY ts DESC LIMIT 1',
+                        (kind, ts - 60.0, ts + 60.0)
                     ).fetchone()
                     if recent:
                         return {'ok': False, 'duplicate': True, 'existing_id': recent[0],
@@ -326,10 +326,13 @@ class PortalApp:
         with self.lock:
             db = self._connect()
             try:
-                if db.execute('SELECT 1 FROM events WHERE event_id=?', (event_id,)).fetchone() is None:
+                existing_ev = db.execute('SELECT kind FROM events WHERE event_id=?', (event_id,)).fetchone()
+                if existing_ev is None:
                     feedback.add_event(db, event_id, kind, start_ts,
                                        source='reviewer' if verdict == 'missed' else 'pipeline',
                                        end_ts=end_ts)
+                elif kind and kind != 'clip' and existing_ev[0] != kind:
+                    db.execute('UPDATE events SET kind=? WHERE event_id=?', (kind, event_id))
                 if clip_file and SAFE_FILE_RE.fullmatch(clip_file):
                     feedback.attach_clip(db, event_id, f'clips/{clip_file}', start_ts, end_ts, pinned=1)
                 feedback.mark(db, event_id, verdict, note=full_note, reviewer=reviewer)
@@ -510,7 +513,8 @@ class PortalApp:
                 fname = meta['file']
                 if not SAFE_FILE_RE.fullmatch(fname) or not (self.clips_dir / fname).is_file():
                     continue
-                eid = meta.get('event_id') or jp.stem
+                eids = meta.get('event_ids') if isinstance(meta.get('event_ids'), list) else []
+                eid = meta.get('event_id') or (eids[0] if eids else None) or jp.stem
                 clips.append({
                     'type': 'clip',
                     'event_id': eid,
@@ -523,14 +527,17 @@ class PortalApp:
                     'pinned': f'clips/{fname}' in pinned_paths,
                 })
 
-        # Keep ALL core items + clips intact, then blend bounded sound items
-        items = list(core_items) + list(clips) + sound_items
+        # Preserve ALL core items (care_logs, cries, caregivers, sleep) and clips unconditionally;
+        # fill only remaining budget up to `limit` with newest sound_items so early care logs are never dropped!
+        must_keep = list(core_items) + list(clips)
+        sound_budget = max(0, int(limit) - len(must_keep))
+        items = must_keep + sound_items[:sound_budget]
         items.sort(key=lambda x: x.get('ts') or 0.0, reverse=True)
         snaps = self.get_day_snapshots(day)
         cont = self.get_continuous_segments(day)
         return {
             'day': day,
-            'items': items[:max(limit, len(core_items) + len(clips))],
+            'items': items,
             'clips': clips[:300],
             'snapshots': snaps,
             'continuous': cont,

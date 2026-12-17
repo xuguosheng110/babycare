@@ -74,32 +74,66 @@ def merge_spans(spans, max_gap_s):
 
 
 def _analyze_sleep_and_wakes(rows, win_s, win_e, now_ts, rules):
-    asleep_raw = []
-    awake_raw = []
+    """Sessionize sleep episodes across midnight boundaries and require AWAKE evidence for wakes."""
+    horizon = min(win_e, now_ts)
+    # Only cap closed cross-midnight spans when querying a live/in-progress window (now_ts < win_e);
+    # for completed days (now_ts >= win_e), preserve full closed spans past midnight before clipping.
+    stitch_cap = float(now_ts) if now_ts < win_e else None
+    asleep_full = []
+    awake_full = []
     for state, s, e in rows:
-        sp = _clip_span(s, e, win_s, win_e, now_ts)
-        if not sp:
+        s_f = float(s)
+        e_f = float(now_ts) if e is None else float(e)
+        if stitch_cap is not None and e_f > stitch_cap:
+            e_f = stitch_cap
+        if e_f <= s_f:
             continue
         if state == 'ASLEEP':
-            asleep_raw.append((sp[0], sp[1], {'state': state}))
+            asleep_full.append((s_f, e_f, {'state': state}))
         elif state == 'AWAKE':
-            awake_raw.append((sp[0], sp[1], {'state': state}))
+            awake_full.append((s_f, e_f))
 
-    # Merge brief stirs into cohesive sleep episodes, then keep >= min_sleep_s.
-    merged_sleeps = merge_spans(asleep_raw, rules['sleep_merge_gap_s'])
-    valid_sleeps = [ep for ep in merged_sleeps if ep['duration_s'] >= rules['min_sleep_s']]
+    # Merge brief stirs & enforce min_sleep_s on UNCLIPPED episodes so cross-midnight sleep
+    # (e.g. 23:54 -> 00:06 = 12 min) is never discarded by midnight splitting.
+    merged_full = merge_spans(asleep_full, rules['sleep_merge_gap_s'])
+    valid_full = [ep for ep in merged_full if ep['duration_s'] >= rules['min_sleep_s']]
 
-    # Count formal wakes: a sleep episode followed by either >= min_wake_s gap/AWAKE
-    # before next sleep, or an explicit AWAKE span >= min_wake_s starting after sleep end.
+    valid_sleeps = []
+    for ep in valid_full:
+        cs = max(ep['start_ts'], win_s)
+        ce = min(ep['end_ts'], horizon)
+        if ce <= cs:
+            continue
+        valid_sleeps.append({
+            'start_ts': cs,
+            'end_ts': ce,
+            'duration_s': round(ce - cs, 2),
+            'orig_start_ts': ep['start_ts'],
+            'orig_end_ts': ep['end_ts'],
+        })
+
+    # Count formal wakes: require genuine AWAKE observation (>= min_wake_s) after a sleep
+    # episode that actually ended inside [win_s, horizon) (NO_PERSON / offline is NOT a wake).
     wakes = []
     for i, ep in enumerate(valid_sleeps):
-        end_t = ep['end_ts']
-        next_start = valid_sleeps[i + 1]['start_ts'] if i + 1 < len(valid_sleeps) else min(win_e, now_ts)
-        # If the sleep is still open at window/now boundary, baby hasn't woken up yet.
-        if abs(end_t - min(win_e, now_ts)) < 1.0:
+        end_t = ep['orig_end_ts']
+        if not (win_s <= end_t < horizon) or abs(end_t - now_ts) < 1.0:
             continue
+        # Next full sleep episode start (if any) or window horizon
+        next_start = horizon
+        for nxt in valid_full:
+            if nxt['start_ts'] > end_t:
+                next_start = min(horizon, nxt['start_ts'])
+                break
+        if next_start <= end_t:
+            continue
+        awake_s = 0.0
+        for aw_s, aw_e in awake_full:
+            ov = min(aw_e, next_start) - max(aw_s, end_t)
+            if ov > 0.0:
+                awake_s += ov
         wake_dur = next_start - end_t
-        if wake_dur >= rules['min_wake_s']:
+        if awake_s >= rules['min_wake_s']:
             wakes.append({
                 'ts': round(end_t, 2),
                 'wake_window_s': round(wake_dur, 2),
@@ -222,15 +256,22 @@ def _analyze_care_logs(log_rows, win_s, win_e, rules):
         'private_count': 0,
         'other_count': 0,
     }
-    last_ts = {}
+    last_seen = {}
     items = []
     for log_id, kind, ts, amount_ml, note, is_priv, reviewer in sorted(log_rows, key=lambda r: r[2]):
         if not (win_s <= ts < win_e):
             continue
-        # Guard against accidental duplicate tap of exact same kind within care_dedup_s
-        if kind in last_ts and ts - last_ts[kind] < rules['care_dedup_s']:
+        # Guard against accidental duplicate double-tap ONLY when (kind, amount_ml, note) match;
+        # intentional distinct/supplemental entries (e.g. force=True 20ml + 40ml) are preserved!
+        prev = last_seen.get(kind)
+        if (
+            prev is not None
+            and ts - prev[0] < rules['care_dedup_s']
+            and prev[1] == amount_ml
+            and (prev[2] or '') == (note or '')
+        ):
             continue
-        last_ts[kind] = ts
+        last_seen[kind] = (ts, amount_ml, note or '')
         items.append({
             'log_id': log_id, 'kind': kind, 'ts': ts, 'amount_ml': amount_ml,
             'note': note, 'is_private': bool(is_priv), 'reviewer': reviewer,
@@ -323,9 +364,12 @@ def summarize_day(db, day_str, now_ts=None, rules=None):
     else:
         now = float(now_ts)
 
+    # Fetch ±12h padded sleep rows so cross-midnight episodes are stitched before daily clipping
+    sleep_pad_s = 43200.0
     sleep_rows = db.execute(
         'SELECT state, start_ts, end_ts FROM sleep_intervals '
-        'WHERE start_ts < ? AND (end_ts IS NULL OR end_ts > ?)', (win_e, win_s)
+        'WHERE start_ts < ? AND (end_ts IS NULL OR end_ts > ?)',
+        (win_e + sleep_pad_s, win_s - sleep_pad_s),
     ).fetchall()
     interval_rows = db.execute(
         'SELECT state, start_ts, end_ts FROM intervals '

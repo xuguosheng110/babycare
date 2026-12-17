@@ -100,6 +100,55 @@ Key verified training & OpenExplorer v1.2.8 BPU lessons baked into `export_rdk_x
 2. **Lock `calibration_type: 'max'`, `max_percentile: 0.99995`, `per_channel: False`** (`--precision int8_max`, now the default in `export_rdk_x5_bpu.py`) with 120 interleaved 50% Night-IR / 50% Daylight letterbox-127 `.rgbchw` frames — prevents `hb_mapper` from falling into `kl` (which inflates `cls_40` Chebyshev error 11×) and yields **15.87 ms (62.9 FPS)** single-subgraph BPU inference with **0.0% `cup_trap` & 0.0% `chair_trap` FPR** on zero-overlap `Babycare-Eval-V1` (1,151 images).
 3. Run objective real-hardware grading on RDK X5 with `accept_bpu_model.py` before promoting any candidate `.bin` to production.
 
+## Product-Grade V7 & V7.1 Balanced-Calibration Workflow (36 Classes · RDK X5 Champion)
+
+V7 benchmarks 6 real RDK X5 `bayes-e` BPU models (`YOLO11s`, `YOLO11m`, `YOLO26s o2o/o2m`, `YOLO26m o2o/o2m`) head-to-head on zero-leakage screened OOD (`eval_screened.json`, 1,136 images) and 57 Pigeon bottles across 320 / 100 / 48 px scales.
+
+**Pre-compiled V7.1 BPU `.bin`, 6-head FP32 `.onnx`, PyTorch `best.pt`, OpenExplorer `v1.2.8` configs & hardware reports** are hosted on Baidu Netdisk (version-isolated, `V8` will live in its own subfolder):
+- 🔗 **Baidu Netdisk (`babycare_release`)**: <https://pan.baidu.com/s/5GCW0t0hullM4NdQcmhEXEQ>
+
+### Real RDK X5 Hardware Scoreboard (`score_thr=0.28`, Screened 1,136 OOD + 57 Pigeon)
+
+| Model (`bayes-e` BPU `.bin`) | Size | BPU Latency | `bottle_IR` | `formula` | `HH5` Retention | `cup+thermos` FPR (↓) | `chair` FPR (↓) | Pigeon `48px` S1 | Pigeon `48px` + Wrist Zoom |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `V6-YOLO11s` (Fast Edition) | 9.9 MB | **15.9 ms** | 44.4% | 92.0% | 75.8% | 5.3% | **0.0%** | 31.6% | 80.7% |
+| `V7-YOLO26m-o2m` (DFL-free) | 20.0 MB | 48.2 ms | 54.8% | 92.0% | 75.8% | **2.5%** | **0.0%** | **64.9%** | 87.7% |
+| `V7-YOLO11m` (Orig Bottle-Skewed Cal) | 20.2 MB | 44.9 ms | 56.2% | 92.0% | 80.0% | 4.5% | **0.0%** | 40.4% | 91.2% |
+| 🏆 **`V7.1-YOLO11m-BalCal` (12-Class 50/50 Cal)** | 20.2 MB | 44.9 ms | **58.5%** | **96.0%** | **81.1%** | **3.8%** | **0.0%** | **57.9%** | **98.2% (56/57)** |
+
+### Key Verified Engineering Lessons (V6 → V7 → V7.1)
+
+1. **12-Class Balanced 50% Day / 50% IR Calibration (`BalCal`)**: Replacing bottle-skewed calibration tensors (110/120 from `baby bottle`) with 12 classes × 10 images (60 Day + 60 IR) lifted 48px Pigeon Stage-1 recall by **+17.5%** (`40.4% → 57.9%`), `bottle_IR` by **+2.3%**, `formula` by **+4.0%**, and cut `cup+thermos` FPR to **3.8%** with **zero retraining**.
+2. **Pose-Guided Wrist-Zone Stage-2 Zoom (`pose_wrist_zoom`)**: Coupling `YOLO26m-Pose` wrist keypoints (`#9/#10`) with a `220×220` Stage-2 crop rescales tiny 48px handheld bottles to ~140px in the 640×640 BPU input, raising 57-bottle Pigeon recall to **98.2% (56/57)**.
+3. **Dual-Head YOLO26 Export Fix**: Always set `head.end2end = True` (`--head one2one`) or `False` (`--head one2many`) **before** `pt_model.fuse()` in `export_rdk_x5_bpu.py`.
+4. **Fail-Closed Acceptance (`accept_bpu_model.py`)**: All mandatory daylight, Night-IR, hard-negative, household, and `--user-bottle-img` buckets fail closed if empty or missing; pass `--manifest /path/to/eval_screened.json` for zero-leakage evaluation.
+
+### Reproduce V7.1 BPU Compilation from `.pt` / `.onnx`
+
+```bash
+# 1. Export 6-head BPU-compatible ONNX (opset 11, C-dim Softmax attention)
+python3 training/nursery_det/export_rdk_x5_bpu.py \
+  --weights babycare_nursery_v7_yolo11m_best.pt \
+  --out-dir ./export_v71 \
+  --prefix babycare_nursery_v7_yolo11m_balcal_bayese_640x640_nv12 \
+  --precision int8_max
+
+# 2. Place 120 balanced float32 NCHW (0..255, 60 Day + 60 IR) .rgbchw tensors in
+#    ./export_v71/calibration_data_rgb_f32_640/ and compile via OpenExplorer v1.2.8:
+docker run --rm -v "$PWD/export_v71:/work" \
+  openexplorer/ai_toolchain_ubuntu_20_x5_cpu:v1.2.8 \
+  bash /work/compile_balcal.sh
+
+# 3. Grade on real RDK X5 hardware against screened zero-leakage OOD suite:
+PYTHONPATH=/opt/babycare/app python3 training/nursery_det/accept_bpu_model.py \
+  --model ./export_v71/babycare_nursery_v7_yolo11m_balcal_bayese_640x640_nv12.bin \
+  --vocab ./export_v71/nursery_v7_vocab.json \
+  --eval-dir /tmp/eval_v1_ood \
+  --manifest /tmp/eval_v1_ood/eval_screened.json \
+  --user-bottle-img /path/to/real_ipc_bottle.jpg \
+  --name V7.1-YOLO11m-BalCal
+```
+
 ## Optional: Compile V2 ONNX to RDK X5 BPU `.bin`
 
 Inside the official D-Robotics OpenExplorer Docker image (`openexplorer/ai_toolchain_ubuntu_20_x5_cpu`):

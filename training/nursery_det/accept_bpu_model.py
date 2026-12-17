@@ -115,8 +115,8 @@ def load_bpu_detector(model_path, vocab_path, score_thr, nursery_only):
     return DosodBpuDetector(model_path, vocab_path=vocab_path, score_threshold=score_thr, nursery_only=nursery_only)
 
 
-def eval_acceptance(model_path, vocab_path, eval_dir, name, score_thr=0.28, user_bottle_img=None):
-    manifest_p = os.path.join(eval_dir, "eval_v1_manifest.json")
+def eval_acceptance(model_path, vocab_path, eval_dir, name, score_thr=0.28, user_bottle_img=None, manifest_path=None):
+    manifest_p = manifest_path or os.path.join(eval_dir, "eval_v1_manifest.json")
     manifest = json.load(open(manifest_p, encoding="utf-8"))
     items = manifest["items"]
 
@@ -227,12 +227,25 @@ def eval_acceptance(model_path, vocab_path, eval_dir, name, score_thr=0.28, user
 
     cup_fp_hits = sum(bucket_scores.get(k, {}).get("hits", 0) for k in ("cup_trap", "ood_distractor_cup_thermos"))
     cup_fp_tot = sum(bucket_scores.get(k, {}).get("total", 0) for k in ("cup_trap", "ood_distractor_cup_thermos"))
-    cup_fpr = round(100.0 * cup_fp_hits / cup_fp_tot, 1) if cup_fp_tot else 0.0
-    chair_fpr = bucket_scores.get("chair_trap", {}).get("rate_pct", 0.0)
+    cup_fpr = round(100.0 * cup_fp_hits / cup_fp_tot, 1) if cup_fp_tot else 100.0
+    chair_tot = bucket_scores.get("chair_trap", {}).get("total", 0)
+    chair_fpr = bucket_scores.get("chair_trap", {}).get("rate_pct", 100.0) if chair_tot else 100.0
 
     hh_hits = sum(v["hits"] for v in bucket_scores.values() if v["kind"] == "household")
     hh_tot = sum(v["total"] for v in bucket_scores.values() if v["kind"] == "household")
     hh_ret = round(100.0 * hh_hits / hh_tot, 1) if hh_tot else 0.0
+
+    g2_nonempty = all(
+        bucket_scores.get(k, {}).get("total", 0) > 0
+        for k in ("ood_baby_bottle_real", "ood_diaper_real", "ood_wet_wipes_real", "ood_pacifier_real")
+    )
+    g3_nonempty = all(
+        night_scores.get(k, {}).get("total", 0) > 0
+        for k in ("ood_baby_bottle_real_night_ir_ipc", "ood_diaper_real_night_ir_ipc")
+    )
+    capped_tot = bucket_scores.get("ood_baby_bottle_capped", {}).get("total", 0)
+    # Fail closed if user_bottle_img is missing or unreadable (never silently default to True!)
+    user_ipc_pass = bool(user_bottle_res.get("tested") and user_bottle_res.get("caught_baby_bottle"))
 
     gates = {
         "G1_bpu_speed": {
@@ -241,28 +254,28 @@ def eval_acceptance(model_path, vocab_path, eval_dir, name, score_thr=0.28, user
             "actual": f"hrt_avg={perf.get('avg_ms')}ms ({perf.get('fps')} FPS), bpu_p50={bpu_p50}ms, e2e_p50={e2e_p50}ms",
         },
         "G2_ood_daylight_nursery": {
-            "pass": bottle_day >= 80.0 and diaper_day >= 65.0 and wipes_day >= 75.0 and pacifier_day >= 60.0,
-            "target": "bottle>=80%, diaper>=65%, wipes>=75%, pacifier>=60%",
+            "pass": g2_nonempty and bottle_day >= 80.0 and diaper_day >= 65.0 and wipes_day >= 75.0 and pacifier_day >= 60.0,
+            "target": "bottle>=80%, diaper>=65%, wipes>=75%, pacifier>=60% (non-empty)",
             "actual": f"bottle={bottle_day}%, diaper={diaper_day}%, wipes={wipes_day}%, pacifier={pacifier_day}%",
         },
         "G3_night_ir_ipc_stress": {
-            "pass": bottle_ir >= 70.0 and diaper_ir >= 50.0,
-            "target": "bottle_IR_Q55>=70%, diaper_IR_Q55>=50%",
+            "pass": g3_nonempty and bottle_ir >= 70.0 and diaper_ir >= 50.0,
+            "target": "bottle_IR_Q55>=70%, diaper_IR_Q55>=50% (non-empty)",
             "actual": f"bottle_IR={bottle_ir}%, diaper_IR={diaper_ir}%",
         },
         "G4_capped_and_user_bottle": {
-            "pass": bucket_scores.get("ood_baby_bottle_capped", {}).get("rate_pct", 0.0) >= 65.0 and bool(user_bottle_res.get("caught_baby_bottle", True)),
-            "target": "capped_bottle>=65% & user_real_IPC_bottle=True",
-            "actual": f"capped={bucket_scores.get('ood_baby_bottle_capped', {}).get('rate_pct')}%, user_IPC={user_bottle_res.get('caught_baby_bottle')}",
+            "pass": capped_tot > 0 and bucket_scores.get("ood_baby_bottle_capped", {}).get("rate_pct", 0.0) >= 65.0 and user_ipc_pass,
+            "target": "capped_bottle>=65% & user_real_IPC_bottle=True (tested)",
+            "actual": f"capped={bucket_scores.get('ood_baby_bottle_capped', {}).get('rate_pct')}% (n={capped_tot}), user_IPC={user_bottle_res.get('caught_baby_bottle') if user_bottle_res.get('tested') else 'UNTESTED'}",
         },
         "G5_hard_negative_fpr": {
-            "pass": cup_fpr <= 10.0 and chair_fpr <= 2.5,
-            "target": "cup+thermos_FPR<=10%, chair_FPR<=2.5%",
-            "actual": f"cup+thermos_FPR={cup_fpr}% ({cup_fp_hits}/{cup_fp_tot}), chair_FPR={chair_fpr}%",
+            "pass": cup_fp_tot > 0 and chair_tot > 0 and cup_fpr <= 10.0 and chair_fpr <= 2.5,
+            "target": "cup+thermos_FPR<=10%, chair_FPR<=2.5% (non-empty)",
+            "actual": f"cup+thermos_FPR={cup_fpr}% ({cup_fp_hits}/{cup_fp_tot}), chair_FPR={chair_fpr}% (n={chair_tot})",
         },
         "G6_household_retention": {
-            "pass": hh_ret >= 65.0,
-            "target": "unseen OpenImages household>=65%",
+            "pass": hh_tot > 0 and hh_ret >= 65.0,
+            "target": "unseen OpenImages household>=65% (non-empty)",
             "actual": f"{hh_ret}% ({hh_hits}/{hh_tot})",
         },
         "G7_prop_group_coverage": {
@@ -271,8 +284,8 @@ def eval_acceptance(model_path, vocab_path, eval_dir, name, score_thr=0.28, user
             "actual": f"{len(supported_groups)}/5 supported, missing={unsupported_groups}",
         },
         "G8_stability": {
-            "pass": errors == 0,
-            "target": "0 runtime errors",
+            "pass": errors == 0 and len(e2e_times) > 0,
+            "target": "0 runtime errors & >0 inferences",
             "actual": f"errors={errors}, total_inferences={len(e2e_times)}",
         },
     }
@@ -304,13 +317,18 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--vocab", required=True)
     ap.add_argument("--eval-dir", required=True)
+    ap.add_argument("--manifest", default="", help="Optional custom manifest JSON (e.g. eval_screened.json)")
     ap.add_argument("--name", default="candidate")
     ap.add_argument("--score-thr", type=float, default=0.28)
     ap.add_argument("--user-bottle-img", default="")
     ap.add_argument("--out", default="/tmp/acceptance_report.json")
     args = ap.parse_args()
 
-    res = eval_acceptance(args.model, args.vocab, args.eval_dir, args.name, args.score_thr, args.user_bottle_img or None)
+    res = eval_acceptance(
+        args.model, args.vocab, args.eval_dir, args.name,
+        args.score_thr, args.user_bottle_img or None,
+        manifest_path=args.manifest or None,
+    )
     Path(args.out).write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"\n================ BABYCARE RDK X5 BPU ACCEPTANCE REPORT ================")

@@ -178,7 +178,12 @@ def _safe_close(db, table, t, extra_where='', params=()):
 
 
 def close_open(db, t):
+    """Close all open runtime interval rows on clean shutdown or replay end."""
     _safe_close(db, 'intervals', t)
+    _safe_close(db, 'sleep_intervals', t)
+    _safe_close(db, 'cry_events', t)
+    _safe_close(db, 'action_events', t)
+    _safe_close(db, 'caregiver_interactions', t)
 
 
 def apply(db, actions):
@@ -187,7 +192,7 @@ def apply(db, actions):
     for a in actions:
         if a[0] == 'transition':
             _, old, new, t = a
-            close_open(db, t)
+            _safe_close(db, 'intervals', t)
             db.execute('INSERT INTO intervals(state, start_ts) VALUES (?,?)', (new, t))
         elif a[0] == 'event_start':
             db.execute('UPDATE intervals SET event_id=? WHERE end_ts IS NULL', (a[1],))
@@ -263,10 +268,13 @@ def action_apply(db, actions):
     for a in actions:
         if a[0] == 'action_start':
             _, kind, eid, t0, t1, dur = a
+            dur_val = float(dur) if dur is not None else (
+                max(0.0, float(t1) - float(t0)) if t1 is not None else None
+            )
             db.execute(
                 'INSERT INTO action_events(kind, event_id, start_ts, end_ts, duration_s, note) '
                 'VALUES (?,?,?,?,?,?)',
-                (kind, eid, t0, t1, dur if t1 is not None else None,
+                (kind, eid, t0, t1, dur_val,
                  'whole-frame person→empty' if kind == 'leaving' else None))
         elif a[0] == 'action_end':
             _, kind, eid, t = a
@@ -288,14 +296,32 @@ def interaction_apply(db, actions):
                 (s['person_id'], s['person_name'], s['role'], s['kind'],
                  s['start_ts'], s['cry_response_latency_s']))
         elif a[0] == 'interaction_reopen':
-            _, pid, role, start_ts = a
-            db.execute(
-                'UPDATE caregiver_interactions SET end_ts=NULL, duration_s=NULL '
-                'WHERE role=? AND start_ts=?', (role, start_ts))
+            pid, role, start_ts = a[1], a[2], a[3]
+            ikind = a[4] if len(a) > 4 else None
+            latency = a[5] if len(a) > 5 else None
+            if pid is not None:
+                where_sql, wparams = 'person_id=? AND role=? AND start_ts=?', (pid, role, start_ts)
+            else:
+                where_sql, wparams = 'person_id IS NULL AND role=? AND start_ts=?', (role, start_ts)
+            if ikind is not None:
+                db.execute(
+                    f'UPDATE caregiver_interactions SET end_ts=NULL, duration_s=NULL, '
+                    f'kind=?, cry_response_latency_s=? WHERE {where_sql}',
+                    (ikind, latency) + wparams)
+            else:
+                db.execute(
+                    f'UPDATE caregiver_interactions SET end_ts=NULL, duration_s=NULL WHERE {where_sql}',
+                    wparams)
         elif a[0] == 'interaction_end':
             _, pid, role, start_ts, end_ts = a
-            _safe_close(db, 'caregiver_interactions', end_ts,
-                        extra_where='role=? AND start_ts=?', params=(role, start_ts))
+            if pid is not None:
+                _safe_close(db, 'caregiver_interactions', end_ts,
+                            extra_where='person_id=? AND role=? AND start_ts=?',
+                            params=(pid, role, start_ts))
+            else:
+                _safe_close(db, 'caregiver_interactions', end_ts,
+                            extra_where='person_id IS NULL AND role=? AND start_ts=?',
+                            params=(role, start_ts))
     db.commit()
 
 

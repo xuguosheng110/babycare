@@ -145,6 +145,53 @@ def _upper_hand_roi(pbox: Tuple[float, float, float, float]) -> Tuple[float, flo
     return (x1 - 0.12 * bw, y1, x2 + 0.12 * bw, y1 + 0.72 * bh)
 
 
+def _pose_wrist_roi(person_tracks: Sequence[dict]) -> Optional[Tuple[float, float, float, float]]:
+    """Build a focused hand-zone box from the largest tracked caregiver's wrist keypoints (#9/#10)."""
+    best_area = -1.0
+    best_roi = None
+    for tr in person_tracks or ():
+        if not isinstance(tr, dict):
+            continue
+        tbox = tr.get('box')
+        wrists = tr.get('wrists')
+        if not tbox or len(tbox) < 4 or not wrists:
+            continue
+        bw = max(1.0, float(tbox[2]) - float(tbox[0]))
+        bh = max(1.0, float(tbox[3]) - float(tbox[1]))
+        area = bw * bh
+        if (bw * bw + bh * bh) ** 0.5 < 70.0 or area <= best_area:
+            continue
+        pts = [(float(w[0]), float(w[1])) for w in wrists if len(w) >= 2]
+        if not pts:
+            continue
+        if len(pts) == 2 and ((pts[0][0] - pts[1][0]) ** 2 + (pts[0][1] - pts[1][1]) ** 2) ** 0.5 <= 160.0:
+            cx = (pts[0][0] + pts[1][0]) * 0.5
+            cy = (pts[0][1] + pts[1][1]) * 0.5
+        else:
+            # Pick the higher/more active wrist (smaller y in image coordinates)
+            cx, cy = min(pts, key=lambda p: p[1])
+        half = max(44.0, min(90.0, 0.28 * max(bw, bh)))
+        best_area = area
+        best_roi = (cx - half, cy - half, cx + half, cy + half)
+    return best_roi
+
+
+def _canonical_vote_label(label: str) -> str:
+    """Normalize synonym labels while preventing distinct props (e.g. bottle+bib, diaper+wipes) from merging."""
+    low = str(label or '').strip().lower()
+    if low in ('baby bottle', 'feeding bottle', 'bottle'):
+        return 'baby_bottle'
+    if low in ('cup', 'mug', 'sippy cup', 'thermos'):
+        return 'cup'
+    if low in ('diaper', 'nappy'):
+        return 'diaper'
+    if low in ('wet wipes', 'baby wipes', 'tissue', 'tissue box'):
+        return 'wet_wipes'
+    if low in ('pacifier', 'teether', 'dummy'):
+        return 'pacifier'
+    return low or 'prop'
+
+
 class DosodActionSupplement:
     """Rate-limited, motion-burst, 2-stage ROI-recheck DOSOD wrapper for live `babycare-gate`."""
 
@@ -434,24 +481,33 @@ class DosodActionSupplement:
                     min_side=self.recheck_min_crop_px,
                 )
                 s2_mode = 'candidate_verify'
-            # Priority 2: During motion/cry burst when Stage 1 saw 0 strong props, zoom into active person's
-            # upper torso/hand region (or crib ROI) to catch tiny handheld bottles/pacifiers/wipes!
-            elif is_burst and not strong_s1:
-                if pboxes:
-                    largest_p = max(pboxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+            # Priority 2: Pose-guided caregiver wrist zoom (rescues tiny 48px Pigeon bottles even when
+            # Stage-1 missed completely!) or motion/cry upper-hand / crib zoom when Stage 1 saw 0 strong props.
+            elif not strong_s1:
+                wrist_roi = _pose_wrist_roi(person_tracks)
+                if wrist_roi is not None:
                     crop_box = _square_crop_box(
-                        _upper_hand_roi(largest_p), fw, fh,
-                        scale=1.25,
-                        min_side=self.recheck_min_crop_px,
+                        wrist_roi, fw, fh,
+                        scale=1.6,
+                        min_side=min(self.recheck_min_crop_px, 220),
                     )
-                    s2_mode = 'motion_hand_zoom'
-                elif crib_px is not None:
-                    crop_box = _square_crop_box(
-                        crib_px, fw, fh,
-                        scale=1.15,
-                        min_side=self.recheck_min_crop_px,
-                    )
-                    s2_mode = 'motion_crib_zoom'
+                    s2_mode = 'pose_wrist_zoom'
+                elif is_burst:
+                    if pboxes:
+                        largest_p = max(pboxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+                        crop_box = _square_crop_box(
+                            _upper_hand_roi(largest_p), fw, fh,
+                            scale=1.25,
+                            min_side=min(self.recheck_min_crop_px, 220),
+                        )
+                        s2_mode = 'motion_hand_zoom'
+                    elif crib_px is not None:
+                        crop_box = _square_crop_box(
+                            crib_px, fw, fh,
+                            scale=1.15,
+                            min_side=self.recheck_min_crop_px,
+                        )
+                        s2_mode = 'motion_crib_zoom'
 
             if crop_box is not None:
                 s2_results = self._run_stage2_crop(t, frame_bgr, crop_box, main_thr, pboxes, crib_px)
@@ -485,7 +541,9 @@ class DosodActionSupplement:
             fused.append((s2_det, s2_np, s2_ic, True))
 
         overlay_props = []
-        best_by_group: Dict[str, Tuple[DosodDet, bool, bool, bool, bool, Optional[float]]] = {}
+        # Key per-frame winners by (group, canonical_label) so distinct props inside the same group
+        # (e.g. baby bottle + bib, or diaper + wet wipes) NEVER combine into a false 2-hit confirmation!
+        best_by_key: Dict[Tuple[str, str], Tuple[DosodDet, bool, bool, bool, bool, Optional[float]]] = {}
         for d, near_p, in_crib, is_rc in fused:
             handheld, wrist_dist = self._wrist_hoi(d.box, person_tracks)
             overlay_props.append({
@@ -499,9 +557,10 @@ class DosodActionSupplement:
                 'rechecked': bool(is_rc),
                 **({'handheld': True, 'wrist_dist': wrist_dist} if handheld else {}),
             })
-            prev = best_by_group.get(d.group)
+            vkey = (d.group, _canonical_vote_label(d.label))
+            prev = best_by_key.get(vkey)
             if prev is None or (is_rc and not prev[3] and d.score >= prev[0].score * 0.9) or d.score > prev[0].score:
-                best_by_group[d.group] = (d, near_p, in_crib, is_rc, handheld, wrist_dist)
+                best_by_key[vkey] = (d, near_p, in_crib, is_rc, handheld, wrist_dist)
 
         if overlay_props:
             self.last_dets = overlay_props[:10]
@@ -509,24 +568,34 @@ class DosodActionSupplement:
         elif (t - self._last_dets_t) > self.overlay_hold_s:
             self.last_dets = []
 
+        frame_diag = max(1.0, (float(fw) ** 2 + float(fh) ** 2) ** 0.5)
+        max_jump_px = max(240.0, 0.45 * frame_diag)
         emitted: List[dict] = []
-        for grp, (det, near_p, in_crib, is_rc, handheld, wrist_dist) in best_by_group.items():
-            q = self._group_hits.setdefault(grp, deque())
+        for (grp, canon_lbl), (det, near_p, in_crib, is_rc, handheld, wrist_dist) in best_by_key.items():
+            q = self._group_hits.setdefault((grp, canon_lbl), deque())
             q.append((t, det, near_p, in_crib, is_rc, handheld, wrist_dist))
             while q and (t - q[0][0]) > self.window_s:
                 q.popleft()
-            if len(q) < self.min_hits:
+            # Spatial continuity check: require >= min_hits within max_jump_px of the latest detection
+            dcx = (float(det.box[0]) + float(det.box[2])) * 0.5
+            dcy = (float(det.box[1]) + float(det.box[3])) * 0.5
+            coherent = [
+                item for item in q
+                if (((float(item[1].box[0]) + float(item[1].box[2])) * 0.5 - dcx) ** 2
+                    + ((float(item[1].box[1]) + float(item[1].box[3])) * 0.5 - dcy) ** 2) ** 0.5 <= max_jump_px
+            ]
+            if len(coherent) < self.min_hits:
                 continue
             if (t - self._last_emitted.get(grp, -1e9)) < self.emit_cooldown_s:
                 continue
             self._last_emitted[grp] = t
             self.stats['confirmed_events'] += 1
-            peak_det = max((item[1] for item in q), key=lambda x: x.score)
-            any_near_p = any(item[2] for item in q)
-            any_in_crib = any(item[3] for item in q)
-            any_rechecked = any(item[4] for item in q)
-            any_handheld = any(item[5] for item in q)
-            min_wdist = min((item[6] for item in q if item[6] is not None), default=None)
+            peak_det = max((item[1] for item in coherent), key=lambda x: x.score)
+            any_near_p = any(item[2] for item in coherent)
+            any_in_crib = any(item[3] for item in coherent)
+            any_rechecked = any(item[4] for item in coherent)
+            any_handheld = any(item[5] for item in coherent)
+            min_wdist = min((item[6] for item in coherent if item[6] is not None), default=None)
             loc_parts = []
             if any_handheld:
                 loc_parts.append('手腕关键点确认手持')
@@ -543,7 +612,7 @@ class DosodActionSupplement:
                 'label_zh': peak_det.label_zh,
                 'icon': peak_det.icon,
                 'score': round(float(peak_det.score), 3),
-                'hits': len(q),
+                'hits': len(coherent),
                 'near_person': any_near_p,
                 'in_crib': any_in_crib,
                 'handheld': any_handheld,
@@ -554,7 +623,7 @@ class DosodActionSupplement:
                 'box': [round(float(v), 1) for v in peak_det.box],
                 'evidence': (
                     f'DOSOD 本地检出{peak_det.label_zh}({peak_det.label} {int(round(peak_det.score * 100))}%)，'
-                    f'{loc_txt}（{int(round(self.window_s))} 秒内检出 {len(q)} 次{rc_tag}）'
+                    f'{loc_txt}（{int(round(self.window_s))} 秒内检出 {len(coherent)} 次{rc_tag}）'
                 ),
             }
             self.last_confirmed[grp] = ev

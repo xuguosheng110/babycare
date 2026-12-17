@@ -71,15 +71,33 @@ class CaregiverInteractionTracker:
                 self.active[key]['last_face_ts'] = t
                 continue
             # If the same caregiver briefly left and returned within reentry_merge_gap_s,
-            # reopen/merge into their existing visit rather than double-counting visits.
+            # reopen/merge into their existing visit rather than double-counting visits,
+            # while still crediting an unresponded cry wave to the returning caregiver!
             prev = self._recently_closed.pop(key, None)
             if prev is not None and (t - prev[0]) <= self.reentry_merge_gap_s:
                 sess = prev[1]
                 sess['last_seen_ts'] = t
                 sess['last_face_ts'] = t
+                reopen_kind = None
+                reopen_lat = None
+                if role != 'baby' and not self._cry_responded:
+                    cry_ref = self._open_cry_ts or (
+                        self._last_cry_ts if self._last_cry_ts is not None
+                        and t - self._last_cry_ts <= self.cry_match_window_s else None)
+                    if cry_ref is not None and t >= cry_ref:
+                        reopen_lat = round(t - cry_ref, 2)
+                        reopen_kind = 'cry_response'
+                        sess['kind'] = reopen_kind
+                        sess['cry_response_latency_s'] = reopen_lat
+                        self._cry_responded = True
+                        self.stats['cry_responses'] += 1
                 self.active[key] = sess
                 self.stats['sessions_merged'] += 1
-                out.append(('interaction_reopen', sess['person_id'], sess['role'], sess['start_ts']))
+                if reopen_kind is not None:
+                    out.append(('interaction_reopen', sess['person_id'], sess['role'],
+                                sess['start_ts'], reopen_kind, reopen_lat))
+                else:
+                    out.append(('interaction_reopen', sess['person_id'], sess['role'], sess['start_ts']))
                 continue
             latency = None
             ikind = 'bedside_care' if role != 'baby' else 'baby_seen'
