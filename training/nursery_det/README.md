@@ -115,9 +115,11 @@ V7 benchmarks 6 real RDK X5 `bayes-e` BPU models (`YOLO11s`, `YOLO11m`, `YOLO26s
 | `V7-YOLO26m-o2m` (DFL-free) | 20.0 MB | 48.2 ms | 54.8% | 92.0% | 75.8% | **2.5%** | **0.0%** | **64.9%** | 87.7% |
 | `V7-YOLO11m` (Orig Bottle-Skewed Cal) | 20.2 MB | 44.9 ms | 56.2% | 92.0% | 80.0% | 4.5% | **0.0%** | 40.4% | 91.2% |
 | **`V7.1-YOLO11m-BalCal` (12-Class 50/50 Cal)** | 20.2 MB | 44.9 ms | 58.5% | **96.0%** | 81.1% | **3.8%** | **0.0%** | 57.9% | 98.2% (4/5 CN) |
-| 🏆 **`V8-YOLO11m-BalCal` (18.9k Clean + Small-Scale CP)** | 20.2 MB | **40.0 ms** | **59.2%** | 92.0% | **82.1%** | **4.5%** (@0.35) | **0.0%** (@0.35) | **75.4%** | **98.2% (5/5 CN)** |
+| `V7.1-YOLO26m-o2m-BalCal` (12-Class 50/50 Cal) | 20.0 MB | 42.3 ms | 72.3% / 53.8% | 86.0% | 77.4% | 4.5% | 2.5% | 66.7% | 87.7% |
+| `V8-YOLO26m-o2m-BalCal` (18.9k Clean · DFL-free) | 20.1 MB | **38.1 ms** | 73.1% / 55.4% | 76.0% | 74.2% | 7.1% | 2.5% | 56.1% | 91.2% (5/5 CN) |
+| 🏆 **`V8-YOLO11m-BalCal` (18.9k Clean + Small-Scale CP)** | 20.2 MB | 40.0 ms | **79.2% / 59.2%** | 92.0% | **82.1%** | **4.5%** (@0.35) | **0.0%** (@0.35) | **75.4%** | **98.2% (5/5 CN)** |
 
-> **V8 Release Highlight (`v8/` version-isolated folder)**: Built on **18,927** zero-leakage images (`44` near-dups quarantined, **1,734** high-IoU conflict boxes sanitized including 682 `cup/bottle|thermos`, 406 `diaper|person`, 312 `baby bottle|person`, 186 `bed|crib`, +530 fresh glass/capped bottle/warmer/pad/hard-neg RGB + 1,000 small-scale 38–108px Copy-Paste rooms). First model to pass **G4–G8 (5/8 hard gates)** and detect the real TP-LINK IPC handheld white-cap Pigeon glass bottle directly in **Stage-1 at `0.650`** (`V7.1` missed at `0.063`). Recommended production threshold: `score_threshold=0.33`, `recheck_blind_min_score=0.42`.
+> **Why `YOLO26m` wins FP32 (`mAP50 0.5633` vs `0.5548`) yet `V8-YOLO11m` wins on RDK X5 `bayes-e` INT8 BPU**: Under identical 18,927-image `yolo_dataset_v8` training and identical 120 balanced (60 RGB + 60 IR) calibration tensors, `YOLO26m`'s DFL-free 4-channel box head and wider classification activation range (`30.97` vs `18.88`) incur **+35%–54% higher INT8 L1 quantization drift** (`cls_80/40/20 L1 = 1.05/1.13/1.20` vs `0.78/0.87/0.78` on `YOLO11m`). Thus the optimal RDK X5 heterogeneous pair is **`YOLO26m-Pose`** (person tracking + wrists) + **`V8-YOLO11m-BalCal`** (36-class nursery props, `5/8` hard gates, real TP-LINK Pigeon white-cap bottle caught in **Stage-1 at `0.650`**). `V8-YOLO26m-o2m-BalCal` (`diaper_IR 60.2%`, `pacifier_RGB 100%`) is shipped right beside it in `v8/` for 1-line switching.
 
 ### Key Verified Engineering Lessons (V6 → V7 → V7.1)
 
