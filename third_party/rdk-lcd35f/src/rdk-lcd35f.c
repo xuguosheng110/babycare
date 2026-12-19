@@ -35,15 +35,17 @@ typedef struct {
 extern CursorImage *XFixesGetCursorImage(Display *);
 
 enum { W=480, H=320, CHUNK=3840 };
-static int fd;
+static int fd, use_words;
 static struct gpiod_line *dc, *rst, *bl;
-static volatile sig_atomic_t stopped, redraw;
+static volatile sig_atomic_t stopped, redraw, dump_stats;
 static uint16_t pixels[H][W], previous[H][W];
 static uint32_t canvas[H][W];
+static unsigned long written_frames, payload_bytes;
 
 static void die(const char *where) { perror(where); exit(1); }
 static void on_signal(int sig) {
     if (sig == SIGUSR1) redraw = 1;
+    else if (sig == SIGUSR2) dump_stats = 1;
     else stopped = 1;
 }
 static long ms(void) {
@@ -71,6 +73,31 @@ static void send_bytes(const void *data, size_t n) {
         p += len;
         n -= len;
     }
+}
+// ST7796S expects the high byte first. For an MSB-first 16-bit SPI transfer
+// use native words; commands and unsupported controllers stay in 8-bit mode.
+static void send_pixels(const void *data, size_t n) {
+    const uint8_t *p = data;
+    uint16_t words[CHUNK / 2];
+    uint8_t bits = 16;
+    if (use_words && ioctl(fd, SPI_IOC_WR_BITS_PER_WORD, &bits) < 0) {
+        use_words = 0;
+        fprintf(stderr, "16-bit pixels not supported, using 8-bit SPI\n");
+    }
+    if (!use_words) {
+        send_bytes(data, n);
+        return;
+    }
+    while (n) {
+        size_t len = n > CHUNK ? CHUNK : n;
+        for (size_t i = 0; i < len / 2; i++)
+            words[i] = (uint16_t)(((uint16_t)p[i * 2] << 8) | p[i * 2 + 1]);
+        send_bytes(words, len);
+        p += len;
+        n -= len;
+    }
+    bits = 8;
+    if (ioctl(fd, SPI_IOC_WR_BITS_PER_WORD, &bits) < 0) die("SPI command mode");
 }
 static void command(uint8_t op, const uint8_t *args, int n) {
     level(dc, 0);
@@ -110,30 +137,65 @@ static void setup(void) {
     CMD(0x21); CMD(0x11); usleep(150000);
     CMD(0x29); usleep(100000); CMD(0x13); usleep(20000);
     const char *freq = getenv("LCD_HZ");
-    unsigned long hz = freq ? strtoul(freq,NULL,10) : 12000000;
+    unsigned long hz = freq ? strtoul(freq,NULL,10) : 25000000;
     if (hz < 1000000 || hz > 32000000) { fprintf(stderr,"Invalid LCD_HZ\n"); exit(2); }
+    const char *wb = getenv("LCD_WORD_BITS");
+    use_words = (!wb || !strcmp(wb, "16"));
     speed(hz);
-    printf("SPI1.1 %lu Hz, ST7796S MADCTL 0x%02x\n",hz,madctl);
+    printf("SPI1.1 %lu Hz (%d-bit pixels), ST7796S MADCTL 0x%02x\n",
+           hz, use_words ? 16 : 8, madctl);
 }
-static void flush(int full) {
-    // Send only changed rows. Coalesce nearby rows to reduce address commands.
-    int first = -1, last = -1;
-    for (int y=0; y<=H; ++y) {
-        if (y<H && (full || memcmp(previous[y],pixels[y],sizeof pixels[y]))) {
+static void update_rows(int lo, int hi, int full) {
+    // Send tight 2D bounding boxes; coalesce nearby changed rows (<=3px gap).
+    int first = -1, last = -1, x0 = W, x1 = -1;
+    for (int y = lo; y <= hi; ++y) {
+        if (y < hi && (full || memcmp(previous[y], pixels[y], sizeof pixels[y]))) {
             if (first < 0) first = y;
             last = y;
+            if (full) {
+                x0 = 0; x1 = W - 1;
+            } else {
+                for (int x = 0; x < x0; ++x)
+                    if (previous[y][x] != pixels[y][x]) { x0 = x; break; }
+                for (int x = W - 1; x > x1; --x)
+                    if (previous[y][x] != pixels[y][x]) { x1 = x; break; }
+            }
         }
-        if (first >= 0 && (y==H || y-last>3)) {
-            CMD(0x2a,0,0,(W-1)>>8,(W-1)&255);
-            CMD(0x2b,first>>8,first&255,last>>8,last&255);
+        if (first >= 0 && (y == hi || y - last > 3)) {
+            CMD(0x2a, (uint8_t)(x0 >> 8), (uint8_t)(x0 & 255),
+                      (uint8_t)(x1 >> 8), (uint8_t)(x1 & 255));
+            CMD(0x2b, (uint8_t)(first >> 8), (uint8_t)(first & 255),
+                      (uint8_t)(last >> 8), (uint8_t)(last & 255));
             CMD(0x2c);
-            size_t n = (last-first+1)*sizeof pixels[0];
-            send_bytes(pixels[first],n);
-            memcpy(previous[first],pixels[first],n);
-            first = -1;
+            size_t stride = (size_t)(x1 - x0 + 1) * sizeof(uint16_t);
+            size_t n = (size_t)(last - first + 1) * stride;
+            if (stride == sizeof pixels[0]) {
+                send_pixels(pixels[first], n);
+                memcpy(previous[first], pixels[first], n);
+            } else {
+                static uint8_t region[sizeof pixels];
+                for (int i = first; i <= last; i++) {
+                    memcpy(region + (size_t)(i - first) * stride, &pixels[i][x0], stride);
+                    memcpy(&previous[i][x0], &pixels[i][x0], stride);
+                }
+                send_pixels(region, n);
+            }
+            payload_bytes += n;
+            first = -1; x0 = W; x1 = -1;
         }
     }
-    if (full) level(bl,1);
+}
+static void flush(int full) {
+    unsigned long before = payload_bytes;
+    if (full) {
+        update_rows(0, H, 1);
+    } else {
+        // Flush bottom navigation/controls first so touch feedback appears immediately.
+        update_rows(260, H, 0);
+        update_rows(0, 260, 0);
+    }
+    if (payload_bytes != before) written_frames++;
+    if (full) level(bl, 1);
 }
 static void capture(Display *d, Window root, int sw, int sh, int cursor) {
     XImage *im = XGetImage(d,root,0,0,sw,sh,AllPlanes,ZPixmap);
@@ -161,6 +223,18 @@ static void capture(Display *d, Window root, int sw, int sh, int cursor) {
         }
         XFree(cur);
     }
+    // Native 480x320 fast path: skip pixman allocation & bilinear composite.
+    if (sw == W && sh == H) {
+        for (int y = 0; y < H; y++) {
+            const uint32_t *row = (const uint32_t *)(im->data + y * im->bytes_per_line);
+            for (int x = 0; x < W; x++) {
+                uint32_t v = row[x];
+                pixels[y][x] = htons(((v >> 8) & 0xf800) | ((v >> 5) & 0x7e0) | ((v >> 3) & 31));
+            }
+        }
+        XDestroyImage(im);
+        return;
+    }
     int w=W, h=H;
     if (sw*H>sh*W) h=(sh*W+sw/2)/sw;
     else w=(sw*H+sh/2)/sh;
@@ -182,17 +256,16 @@ static void capture(Display *d, Window root, int sw, int sh, int cursor) {
         pixels[y][x]=htons(((v>>8)&0xf800)|((v>>5)&0x7e0)|((v>>3)&31));
     }
 }
-// Wake on damage instead of sleeping through a short press. Keep the
-// previous idle cadence for cursor checks and servers without XDamage.
-static void wait_for_frame(Display *d, XID damage, long start, int flushed) {
+// Wake immediately on XDamage when idle; pace back-to-back refreshes by min_ms.
+static void wait_for_frame(Display *d, XID damage, long start, int flushed, int min_ms) {
     long elapsed=ms()-start;
     if (!damage) {
-        if (elapsed<100) usleep((100-elapsed)*1000);
+        if (elapsed<min_ms) usleep((useconds_t)((min_ms-elapsed)*1000));
         return;
     }
-    if (flushed && elapsed<15) usleep((15-elapsed)*1000);
+    if (flushed && elapsed<min_ms) usleep((useconds_t)((min_ms-elapsed)*1000));
     long remaining=100-(ms()-start);
-    if (remaining>0 && !stopped && !redraw && !XPending(d)) {
+    if (remaining>0 && !stopped && !redraw && !dump_stats && !XPending(d)) {
         struct pollfd p={.fd=ConnectionNumber(d),.events=POLLIN};
         if (poll(&p,1,(int)remaining)<0 && errno!=EINTR) die("poll X11");
     }
@@ -202,6 +275,9 @@ int main(void) {
     signal(SIGTERM,on_signal);
     signal(SIGINT,on_signal);
     signal(SIGUSR1,on_signal);
+    signal(SIGUSR2,on_signal);
+    int min_ms = getenv("LCD_MIN_MS") ? atoi(getenv("LCD_MIN_MS")) : 15;
+    if (min_ms < 8 || min_ms > 250) min_ms = 15;
     Display *d=NULL;
     while (!stopped && !(d=XOpenDisplay(NULL))) sleep(2);
     if (!d) return 0;
@@ -216,6 +292,10 @@ int main(void) {
     long next_check=0, next_full=0;
     while (!stopped) {
         long now=ms();
+        if (dump_stats) {
+            dump_stats = 0;
+            printf("Stats: written_frames=%lu payload_bytes=%lu\n", written_frames, payload_bytes);
+        }
         int full=redraw || now>=next_full;
         redraw=0;
         int changed=full || !damage || now>=next_check;
@@ -237,7 +317,8 @@ int main(void) {
             if (!XGetWindowAttributes(d,root,&attrs)) return 1;
             if (sw!=attrs.width || sh!=attrs.height) {
                 sw=attrs.width; sh=attrs.height; full=1;
-                printf("X11 %dx%d -> 480x320, cursor=%d, damage=%d\n",sw,sh,fixes,!!damage);
+                printf("X11 %dx%d -> 480x320, cursor=%d, damage=%d, min_ms=%d\n",
+                       sw,sh,fixes,!!damage,min_ms);
             }
             capture(d,root,sw,sh,fixes);
             flush(full);
@@ -247,7 +328,7 @@ int main(void) {
                 next_full=now+60000;
             }
         }
-        wait_for_frame(d,damage,now,changed);
+        wait_for_frame(d,damage,now,changed,min_ms);
     }
     level(bl,0);
     CMD(0x28);

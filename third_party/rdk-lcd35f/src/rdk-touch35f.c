@@ -355,7 +355,7 @@ int main(void) {
             break;
         }
         expire_contact(now-last);
-        int delay=state==UP ? 12000 : (state==DIRECT ? 3500 : 6500);
+        int delay=state==UP ? 5000 : (state==DIRECT ? 3500 : 6500);
         usleep(errors ? 30000 : delay);
     }
     cancel_contact();

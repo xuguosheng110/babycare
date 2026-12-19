@@ -30,6 +30,7 @@ PREFIX="$PREFIX" APPLY_XFCE_TUNE="$APPLY_XFCE_TUNE" bash "$DRIVER_LIB/scripts/in
 
 # Step 2: Install Babycare Kiosk client & cold-boot DRM/X11 resilience drop-ins
 install -m 0755 "$ACC_DIR/kiosk_app.py" "$PREFIX/kiosk_app.py"
+install -m 0644 "$ACC_DIR/kiosk_native.py" "$PREFIX/kiosk_native.py"
 install -m 0644 "$ACC_DIR/babycare-kiosk.service.example" /etc/systemd/system/babycare-kiosk.service
 
 # Prevent RDK X5 cold-boot race where Xorg aborts before vs-drm registers /dev/dri/card0,

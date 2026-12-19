@@ -48,10 +48,17 @@ make -C "$LIB_DIR" BUILD_DIR="$BUILD_TMP" all check
 make -C "$LIB_DIR" BUILD_DIR="$BUILD_TMP" PREFIX="$PREFIX" install
 
 # Also keep source archive in PREFIX/src for on-board reference/rebuild
-install -d "$PREFIX/src" "$PREFIX/tests"
+install -d "$PREFIX/src" "$PREFIX/tests" /etc/tmpfiles.d
 install -m 0644 "$LIB_DIR/src/rdk-lcd35f.c" "$LIB_DIR/src/rdk-touch35f.c" "$PREFIX/src/"
 install -m 0644 "$LIB_DIR/tests/test-touch.c" "$PREFIX/tests/"
 install -m 0644 "$LIB_DIR/Makefile" "$PREFIX/Makefile"
+if [ -f "$LIB_DIR/config/rdk-lcd35f-debug.conf" ]; then
+  install -m 0644 "$LIB_DIR/config/rdk-lcd35f-debug.conf" /etc/tmpfiles.d/rdk-lcd35f-debug.conf
+  systemd-tmpfiles --create /etc/tmpfiles.d/rdk-lcd35f-debug.conf 2>/dev/null || true
+fi
+if [ ! -f /etc/default/rdk-lcd35f ] && [ -f "$LIB_DIR/config/rdk-lcd35f.env.example" ]; then
+  install -m 0644 "$LIB_DIR/config/rdk-lcd35f.env.example" /etc/default/rdk-lcd35f
+fi
 
 systemctl daemon-reload
 systemctl enable --now rdk-lcd35f.service
