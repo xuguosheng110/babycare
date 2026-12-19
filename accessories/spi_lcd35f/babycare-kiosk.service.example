@@ -13,7 +13,7 @@ ExecStartPre=/bin/sleep 2
 ExecStart=/usr/bin/python3 /opt/rdk-lcd35f/kiosk_app.py --url http://127.0.0.1:8088/kiosk
 Restart=on-failure
 RestartSec=5
-Nice=5
+Nice=-5
 
 [Install]
 WantedBy=graphical.target

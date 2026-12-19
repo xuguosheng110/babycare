@@ -27,6 +27,8 @@ case "$MODE" in
     run_xfconf -c xsettings -p /Net/DndDragThreshold -n -t int -s 12
     run_xfconf -c xfwm4 -p /general/double_click_time -n -t int -s 550
     run_xfconf -c xfwm4 -p /general/double_click_distance -n -t int -s 16
+    # Disable CPU software compositing so XDamage fires immediately on root for rdk-lcd35f
+    run_xfconf -c xfwm4 -p /general/use_compositing -n -t bool -s false || true
     # Readable font & compact top bar for 480x320
     run_xfconf -c xsettings -p /Gtk/FontName -n -t string -s 'Sans 12'
     run_xfconf -c xfwm4 -p /general/title_font -n -t string -s 'Sans Bold 10'

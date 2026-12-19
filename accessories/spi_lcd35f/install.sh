@@ -47,7 +47,7 @@ cat >/etc/systemd/system/rdk-lcd35f.service.d/10-wait-x11.conf <<'EOF'
 [Service]
 Environment=XAUTHORITY=/home/sunrise/.Xauthority
 ExecStartPre=
-ExecStartPre=/bin/sh -c 'for i in $(seq 1 40); do DISPLAY=:0 XAUTHORITY=/home/sunrise/.Xauthority xset q >/dev/null 2>&1 && break; sleep 0.5; done; DISPLAY=:0 XAUTHORITY=/home/sunrise/.Xauthority xset s off -dpms s noblank >/dev/null 2>&1 || true'
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 40); do DISPLAY=:0 XAUTHORITY=/home/sunrise/.Xauthority xset q >/dev/null 2>&1 && break; sleep 0.5; done; DISPLAY=:0 XAUTHORITY=/home/sunrise/.Xauthority xset s off -dpms s noblank >/dev/null 2>&1 || true; DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus xfconf-query -c xfwm4 -p /general/use_compositing -s false >/dev/null 2>&1 || true'
 ExecStartPre=-/opt/rdk-lcd35f/rdk-screen35f auto
 EOF
 cat >/etc/systemd/system/babycare-kiosk.service.d/10-wait-x11.conf <<'EOF'

@@ -15,14 +15,33 @@ single-process native Cairo 2D canvas (~28 MB RAM, ~5-15 ms/frame):
 from datetime import datetime
 import json
 import math
+import os
 import re
 import signal
+import socket
 import sys
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+KIOSK_SOCK = '/tmp/babycare-kiosk.sock'
+
+
+def try_activate_existing():
+    """If an existing Babycare Kiosk is running, bring it to front and return True."""
+    if not os.path.exists(KIOSK_SOCK):
+        return False
+    try:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.settimeout(0.6)
+        s.connect(KIOSK_SOCK)
+        s.sendall(b'SHOW')
+        s.close()
+        return True
+    except OSError:
+        return False
 
 import cairo
 import gi
@@ -440,6 +459,10 @@ class NativeKioskApp:
         self.drag_start_y = None
         self._clip = None
         self._fonts = {}
+        self._data_ver = 0
+        self._last_fp = None
+        self._surf_cache = {}
+        self._prewarmed = False
         self._build_windows()
 
     def _font(self, size, bold=False, mono=False):
@@ -598,13 +621,75 @@ class NativeKioskApp:
     def _run_bg(self, fn):
         threading.Thread(target=fn, daemon=True).start()
 
+    def _data_fingerprint(self):
+        with self._lock:
+            st = self.status
+            ov = self.overlay
+            sm = self.summary
+            sy = self.system
+            wf = self.wifi
+            return (
+                (st.get('sleep') or {}).get('state'),
+                int(round(float((st.get('sleep') or {}).get('duration_s') or 0) / 60.0)),
+                st.get('gate_state'),
+                bool((st.get('cry') or {}).get('open')),
+                int(st.get('open_alerts') or 0),
+                bool(st.get('private_mode_active')),
+                (st.get('faceid') or {}).get('last_person'),
+                (st.get('last_care') or {}).get('feed_ts'),
+                (st.get('last_care') or {}).get('diaper_ts'),
+                ov.get('persons'),
+                (sm.get('sleep') or {}).get('total_sleep_s'),
+                (sm.get('sleep') or {}).get('night_wake_count'),
+                (sm.get('care') or {}).get('feed_count'),
+                (sm.get('care') or {}).get('feed_ml_total'),
+                (sm.get('care') or {}).get('diaper_wet_count'),
+                (sm.get('care') or {}).get('diaper_dirty_count'),
+                (sm.get('cry') or {}).get('cry_count'),
+                (sm.get('away') or {}).get('away_count'),
+                (sy.get('thermal') or {}).get('cpu_c'),
+                (sy.get('bpu') or {}).get('pct'),
+                (sy.get('cpu') or {}).get('pct'),
+                (sy.get('memory') or {}).get('used_pct'),
+                (sy.get('network') or {}).get('rx_mbps'),
+                wf.get('online'), wf.get('ap_active'), wf.get('ssid'), wf.get('rssi_dbm'),
+                self.pending_cnt,
+                len(self.timeline),
+                (self.timeline[0].get('ts') if self.timeline else None),
+                len(self.candidates),
+                len(self.sys_logs),
+                (self.sys_logs[-1].get('text') if self.sys_logs else None),
+            )
+
+    def _bump_if_changed(self, force=False):
+        fp = self._data_fingerprint()
+        if force or fp != self._last_fp:
+            self._last_fp = fp
+            self._data_ver += 1
+            self._surf_cache.clear()
+            GLib.idle_add(self.redraw_full)
+            if not self._prewarmed:
+                self._prewarmed = True
+                GLib.idle_add(self._prewarm_tabs)
+
+    def _prewarm_tabs(self):
+        if self.modal is not None:
+            return False
+        saved = self.tab
+        for t in ('ov', 'quick', 'logs', 'cfg'):
+            if t != saved:
+                self.tab = t
+                self._get_cached_surface(datetime.now().strftime('%H:%M'))
+        self.tab = saved
+        return False
+
     def _poll_loop(self):
         last_fast = 0.0
         last_slow = 0.0
         while not self._stop.is_set():
             now = time.monotonic()
-            dirty = False
-            if now - last_fast >= 6.0:
+            fetched = False
+            if now - last_fast >= 8.0:
                 last_fast = now
                 for key, path in (
                     ('status', '/api/status'),
@@ -616,16 +701,16 @@ class NativeKioskApp:
                         val = self.api.get_json(path, timeout=2.5)
                         with self._lock:
                             setattr(self, key, val)
-                        dirty = True
+                        fetched = True
                     except Exception:
                         pass
-            if now - last_slow >= 15.0:
+            if now - last_slow >= 16.0:
                 last_slow = now
                 try:
                     val = self.api.get_json('/api/summary', timeout=3.0)
                     with self._lock:
                         self.summary = val
-                    dirty = True
+                    fetched = True
                 except Exception:
                     pass
                 try:
@@ -635,14 +720,14 @@ class NativeKioskApp:
                         self.timeline = (tl.get('items') or [])[:25]
                         self.candidates = [c for c in (cand.get('candidates') or []) if not c.get('verified_action')][:10]
                         self.pending_cnt = int(cand.get('pending_count') or 0)
-                    dirty = True
+                    fetched = True
                 except Exception:
                     pass
                 if self.tab == 'logs' and self.log_mode == 'sys':
                     self._fetch_sys_logs_sync()
-                    dirty = True
-            if dirty:
-                GLib.idle_add(self.redraw_full)
+                    fetched = True
+            if fetched:
+                self._bump_if_changed()
             self._poll_wake.wait(1.0)
             self._poll_wake.clear()
 
@@ -682,7 +767,7 @@ class NativeKioskApp:
                 pass
             if self.tab == 'logs' and self.log_mode == 'sys':
                 self._fetch_sys_logs_sync()
-            GLib.idle_add(self.redraw_full)
+            self._bump_if_changed(force=show_msg)
             if show_msg:
                 GLib.idle_add(self.show_toast, '已刷新全部状态与日志')
         self._run_bg(_job)
@@ -697,26 +782,22 @@ class NativeKioskApp:
             self.log_scroll = 0
             self.redraw_full()
             if tab == 'logs' and self.log_mode == 'sys':
-                self._run_bg(lambda: (self._fetch_sys_logs_sync(), GLib.idle_add(self.redraw_full)))
-            elif tab in ('logs', 'cfg'):
-                self._refresh_now(False)
+                self._run_bg(lambda: (self._fetch_sys_logs_sync(), self._bump_if_changed(force=True)))
 
     def act_log_mode(self, mode):
         self.log_mode = mode
         self.log_scroll = 0
         self.redraw_full()
         if mode == 'sys':
-            self._run_bg(lambda: (self._fetch_sys_logs_sync(), GLib.idle_add(self.redraw_full)))
-        else:
-            self._refresh_now(False)
+            self._run_bg(lambda: (self._fetch_sys_logs_sync(), self._bump_if_changed(force=True)))
 
     def act_toggle_theme(self):
         self.theme_name = 'light' if self.theme_name == 'dark' else 'dark'
+        self._surf_cache.clear()
         self.redraw_full()
 
     def act_care_log(self, kind, ml=None, note='', priv=False):
         lbl = KIND_ZH.get(kind, kind) + (f' {ml}ml' if ml else '')
-        self.show_toast(f'正在记录 {lbl}…')
         def _job():
             try:
                 j = self.api.post_json('/api/care_log', {
@@ -753,6 +834,8 @@ class NativeKioskApp:
         with self._lock:
             self.candidates = [c for c in self.candidates if c.get('cand_id') != cid]
             self.pending_cnt = max(0, self.pending_cnt - 1)
+        self._data_ver += 1
+        self._surf_cache.clear()
         self.redraw_full()
         def _job():
             try:
@@ -812,6 +895,8 @@ class NativeKioskApp:
             except Exception:
                 with self._lock:
                     self.wifi_busy_msg = '扫描失败，请重试'
+            self._data_ver += 1
+            self._surf_cache.clear()
             GLib.idle_add(self.redraw_full)
         self._run_bg(_job)
 
@@ -957,13 +1042,52 @@ class NativeKioskApp:
             cr.set_line_width(1.1)
             cr.stroke()
 
+    def _cache_key(self, clock_hm):
+        return (
+            self.theme_name, self.tab, self.log_mode, self.sys_warn_only,
+            self.log_scroll, self.modal, self.kb_mode, self.kb_ssid,
+            self.kb_val, self.wifi_scroll, self.wifi_busy_msg,
+            clock_hm, self._data_ver,
+        )
+
+    def _get_cached_surface(self, clock_hm):
+        key = self._cache_key(clock_hm)
+        hit = self._surf_cache.get(key)
+        if hit is not None:
+            return hit
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, self.w, self.h)
+        cr = cairo.Context(surf)
+        saved_pressed = self.pressed_id
+        self.pressed_id = None
+        self._clip = None
+        self.hitboxes = []
+        self._render_scene(cr, THEMES[self.theme_name])
+        self.pressed_id = saved_pressed
+        boxes = list(self.hitboxes)
+        if len(self._surf_cache) >= 10:
+            self._surf_cache.clear()
+        self._surf_cache[key] = (surf, boxes)
+        return surf, boxes
+
     def _on_draw(self, _widget, cr):
         T = THEMES[self.theme_name]
-        self.hitboxes = []
-        cx1, cy1, cx2, cy2 = cr.clip_extents()
-        is_partial = (cx2 - cx1) < (self.w - 4) or (cy2 - cy1) < (self.h - 4)
-        self._clip = (cx1, cy1, cx2, cy2) if is_partial else None
+        surf, boxes = self._get_cached_surface(datetime.now().strftime('%H:%M'))
+        self.hitboxes = list(boxes)
+        cr.set_source_surface(surf, 0, 0)
+        cr.paint()
+        if self.pressed_rect:
+            px, py, pw, ph = self.pressed_rect
+            rrect(cr, px, py, pw, ph, 10)
+            set_col(cr, T['press_overlay'])
+            cr.fill_preserve()
+            set_col(cr, T['teal'])
+            cr.set_line_width(2.2)
+            cr.stroke()
+        self._clip = None
+        self._draw_toast(cr, T)
+        return False
 
+    def _render_scene(self, cr, T):
         with self._lock:
             st = dict(self.status)
             ov = dict(self.overlay)
@@ -982,12 +1106,10 @@ class NativeKioskApp:
 
         if self.modal == 'kb':
             self._draw_kb_modal(cr, T)
-            self._draw_toast(cr, T)
-            return False
+            return
         if self.modal == 'wifi':
             self._draw_wifi_modal(cr, T, wf, wnets)
-            self._draw_toast(cr, T)
-            return False
+            return
 
         # 1. Top 32px Care & Network Bar
         self._draw_top_bar(cr, T, st, wf)
@@ -1021,10 +1143,6 @@ class NativeKioskApp:
 
         # 4. Bottom 52px Caregiver Nav Bar (Instant Touch-Down Switch!)
         self._draw_bottom_nav(cr, T, pend)
-
-        # 5. Floating Night Toast + Large Undo
-        self._draw_toast(cr, T)
-        return False
 
     def _draw_top_bar(self, cr, T, st, wf):
         set_col(cr, T['card'])
@@ -1717,34 +1835,81 @@ class NativeKioskApp:
     # -----------------------------------------------------------------------
     # Offscreen Micro-Benchmark & Main Entrypoint
     # -----------------------------------------------------------------------
+    def _start_ipc_server(self):
+        if self.windowed:
+            return
+        try:
+            if os.path.exists(KIOSK_SOCK):
+                os.unlink(KIOSK_SOCK)
+            srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            srv.bind(KIOSK_SOCK)
+            srv.listen(4)
+            srv.settimeout(1.0)
+        except OSError:
+            return
+
+        def _serve():
+            try:
+                while not self._stop.is_set():
+                    try:
+                        conn, _ = srv.accept()
+                    except socket.timeout:
+                        continue
+                    except OSError:
+                        break
+                    try:
+                        data = conn.recv(32)
+                        conn.close()
+                        if data.startswith(b'SHOW'):
+                            GLib.idle_add(self.show_kiosk)
+                    except OSError:
+                        pass
+            finally:
+                try:
+                    srv.close()
+                    if os.path.exists(KIOSK_SOCK):
+                        os.unlink(KIOSK_SOCK)
+                except OSError:
+                    pass
+
+        threading.Thread(target=_serve, daemon=True).start()
+
     def run_benchmark(self):
-        """Measure pure Cairo repaint latency across all 4 pages + single-button dirty rect (ms)."""
+        """Measure cold paint + warm cached tab-switch + button-press highlight latency (ms)."""
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, self.w, self.h)
         cr = cairo.Context(surf)
         times = {}
+        self._surf_cache.clear()
         for tab in ('ov', 'logs', 'quick', 'cfg'):
             self.tab = tab
-            self._on_draw(self.area, cr)
             t0 = time.perf_counter()
-            for _ in range(10):
+            self._on_draw(self.area, cr)
+            times[f'{tab}_cold'] = round((time.perf_counter() - t0) * 1000.0, 2)
+        # Warm cached tab switching (exact real user experience!)
+        t0 = time.perf_counter()
+        for _ in range(20):
+            for tab in ('ov', 'logs', 'quick', 'cfg'):
+                self.tab = tab
                 self._on_draw(self.area, cr)
-            times[tab] = round((time.perf_counter() - t0) * 100.0, 2)
-        # Single-button press dirty-rect benchmark (110x100 button on quick page)
+        times['tab_switch_cached_avg'] = round((time.perf_counter() - t0) * 1000.0 / 80.0, 2)
+        # Button press highlight over cached surface
         self.tab = 'quick'
+        self.pressed_rect = (8, 37, 110, 106)
         cr.save()
         cr.rectangle(8, 37, 110, 106)
         cr.clip()
-        self._on_draw(self.area, cr)
         t0 = time.perf_counter()
-        for _ in range(20):
+        for _ in range(40):
             self._on_draw(self.area, cr)
-        times['button_press_dirty_rect'] = round((time.perf_counter() - t0) * 50.0, 2)
+        times['button_press_cached'] = round((time.perf_counter() - t0) * 1000.0 / 40.0, 2)
         cr.restore()
+        self.pressed_rect = None
         return times
 
     def run(self):
+        self._start_ipc_server()
         threading.Thread(target=self._poll_loop, daemon=True).start()
-        # Tick clock every 15s (localized top-bar redraw only)
+        # Tick clock every 15s (localized top-bar redraw only when minute changes)
         GLib.timeout_add_seconds(15, lambda: (self.redraw_rect((340, 0, 60, 32)), True)[1])
         self.win.show_all()
         if not self.windowed:

@@ -118,7 +118,9 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     if here not in sys.path:
         sys.path.insert(0, here)
-    from kiosk_native import NativeKioskApp
+    from kiosk_native import NativeKioskApp, try_activate_existing
+    if not args.bench and not args.windowed and try_activate_existing():
+        return 0
     app = NativeKioskApp(url=args.url, width=args.width, height=args.height, windowed=args.windowed)
     if args.bench:
         import json
