@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/xuguosheng110/babycare/releases/tag/v2.2.0"><img src="https://img.shields.io/badge/Release-v2.2.0-0ea5e9?style=flat-square" alt="Release v2.2.0" /></a>
+  <a href="https://github.com/xuguosheng110/babycare/releases/tag/v2.2.1"><img src="https://img.shields.io/badge/Release-v2.2.1-0ea5e9?style=flat-square" alt="Release v2.2.1" /></a>
   <a href="https://github.com/xuguosheng110/babycare/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/xuguosheng110/babycare/test.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI%20Tests" alt="Core Tests" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-0d9488?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Hardware-RDK%20X5%2010%20TOPS%20BPU-4f46e5?style=flat-square&logo=arm&logoColor=white" alt="RDK X5 BPU" />
@@ -164,12 +164,12 @@ flowchart TB
       </ul>
     </td>
     <td width="33%" valign="top">
-      <h3>📟 3.5 寸床头屏 <code>/kiosk</code></h3>
+      <h3>📟 3.5 寸床头屏（22MB 原生引擎）</h3>
       <ul>
-        <li><b>零视频解码开销</b>：不拉流不发热，夜间柔和护眼</li>
-        <li><b>4 大触控页签</b>：今日总览 / 守护动态与脱敏日志 / 3 秒快记 / 板卡与配网</li>
-        <li><b>悬浮返回胶囊</b>：切回桌面后角落常驻「🍼 返回看板」，一点即回</li>
-        <li><b>屏上离线配网</b>：内置软键盘直连新 Wi-Fi，底层驱动独立复用</li>
+        <li><b>4.8ms 疾速触控</b>：25MHz 16-bit 2D 局部 SPI + 原生 Cairo 预缓存，按下即切零卡顿</li>
+        <li><b>照护节律一目了然</b>：跨午夜距上次喂奶/换片计时、屏上 1 秒确认 AI 候选与 3 秒快记</li>
+        <li><b>悬浮返回胶囊</b>：切桌面保留长按右键，角落常驻「<code>◀ 返回看板</code>」一点即回</li>
+        <li><b>屏上离线配网</b>：顶栏网络胶囊直达 Wi-Fi 扫描与软键盘，底层驱动独立复用</li>
       </ul>
     </td>
     <td width="33%" valign="top">
@@ -270,7 +270,7 @@ make lcd-status       # 检查 3.5 寸 SPI 屏硬件与服务状态
 
 | 子模块 | 路径 | 收录内容 |
 | :--- | :--- | :--- |
-| **📜 版本发布日志** | **[`CHANGELOG.md`](./CHANGELOG.md)** | `v2.2.0` / `v2.1.0` / `v1.x–v2.0` 完整语义化版本变更与里程碑记录 |
+| **📜 版本发布日志** | **[`CHANGELOG.md`](./CHANGELOG.md)** | `v2.2.1` / `v2.2.0` / `v2.1.0` / `v1.x–v2.0` 完整语义化版本变更与里程碑记录 |
 | **🔬 算法演进与真机基准** | **[`docs/BENCHMARKS_AND_EVOLUTION.md`](./docs/BENCHMARKS_AND_EVOLUTION.md)** | V3→V8 演进、6 模型 RDK X5 赛马、FP32 vs INT8 量化实证、18 项加固清单、V7.1/V8 完整 SHA256 |
 | **📖 新手装机手册** | **[`docs/QUICKSTART.md`](./docs/QUICKSTART.md)** | 从烧录到上线：2TB 硬盘挂载、家庭人脸入库、云台防跑偏、飞书与 DeepSeek 配置 |
 | **🏋️ 模型训练与 BPU 编译** | **[`training/nursery_det/README.md`](./training/nursery_det/README.md)** | 36 类数据清洗、Copy-Paste、6-head ONNX 导出、OE 1.2.8 均衡校准与 8-Gate 真机验收 |

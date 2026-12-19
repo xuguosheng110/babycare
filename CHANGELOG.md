@@ -6,6 +6,26 @@
 
 ---
 
+## [v2.2.1] - 2026-12-20
+
+**补丁主题：3.5 寸床头屏全链路疾速升级（25 MHz 16-bit 2D 局部 SPI + 22 MB 原生 GTK3/Cairo 看板 + 4.8 ms 触控响应）与照护视角重塑**
+
+### Added（新增）
+- **原生零浏览器 3.5 寸床头看板 (`accessories/spi_lcd35f/kiosk_native.py`)**：默认替代 257 MB WebKit2GTK，实机仅占 **`22.0 MB`** 内存（降 **11.7×**）；四页离屏 `cairo.ImageSurface` 预渲染缓存（切页拷贝 **`0.94 ms`**、按键高亮 **`0.70 ms`**），导航/子页签/软键盘按键采用 `button-press-event` 按下即切，全矢量 Cairo 图标零 Emoji 缺字方框，自动隐藏全屏鼠标指针，内置单实例 Unix Socket 防止桌面快捷方式叠开重复窗口（保留 `--engine webkit` 兼容回退）。
+- **照护者 + 网络双视角 480×320 床头界面**：
+  - 后端 `/api/status` 新增 **24 小时跨午夜 `last_care`** 字段（凌晨 3 点也能准确计算距上次喂奶/换片时长）。
+  - 首页重塑为「宝宝实时状态 + 持续时长 + 情景一键按钮（消警/确认/记一笔）+ 跨午夜距上次喂奶/换片双卡（超时柔和提醒）+ 今日睡眠/哭闹抱离/守护与网络三联条」，顶栏新增一键直达触控配网的 Wi-Fi/热点状态胶囊。
+  - 「动态」页新增 **屏上 1 秒确认 AI 照护候选**（`瓶喂90 / 亲喂 / 尿湿 / 大便 / 抱哄 / 忽略`），半夜无需找手机即可闭环入库。
+- **独立驱动库 `third_party/rdk-lcd35f` 升级至 `v1.1.0`**（合入 PR #1 并叠加底层提速）：
+  - **GT911 原生按下直传**：通过精确匹配 `WM_WINDOW_ROLE=rdk-touch-direct` 仅对全屏看板即刻上报按下（空闲轮询 `5 ms` / 直传 `3.5 ms`），完整保留 XFCE 桌面图标长按右键与悬浮「`◀ 返回看板`」胶囊手势。
+  - **25 MHz 16-bit 2D 紧包围盒 SPI + `XDamage` 零等待唤醒**：默认 25 MHz 16-bit RGB565 传输、紧包围盒 `(x0..x1, first..last)` 且优先刷新底部 `y=260..320` 触控区、480×320 1:1 零 `pixman` 直转、`SIGUSR2` 流量统计，并附 `/etc/tmpfiles.d/rdk-lcd35f-debug.conf` 静音 kernel 6.1 `spidev` 刷屏日志。
+
+### Fixed（修复）
+- **根治 `xfwm4` 软合成器导致 `XDamage` 丢事件卡顿（`>600–1500 ms → 4.8 ms`）**：在 `xfce-touch-tune.sh` 与开机预检 drop-in 中永久关闭 `xfwm4 /general/use_compositing=false`，并将 `rdk-lcd35f` / `babycare-kiosk` 提升至 `Nice=-5` 防止被后台 AI 推理抢占；实机 6 连切端到端 `Tap -> XDamage` 延迟由 4/5 超时降至中位数 **`4.8 ms`**。
+- **同步优化 Web 预览版 `babycare/kiosk.html`**：全面替换为内联矢量 SVG 图标根除无 Emoji 字体环境缺字方框，补齐深/浅色主题按压反馈与屏上待确认卡片。
+
+---
+
 ## [v2.2.0] - 2026-12-18
 
 **里程碑主题：异构三引擎 BPU 架构（`YOLO26m-Pose` + `V8-YOLO11m-BalCal` + `FaceID`）、18 项端侧可靠性与防误报加固、版本隔离模型仓与模块化文档重构**
