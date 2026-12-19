@@ -9,6 +9,7 @@
 #include <gpiod.h>
 #include <linux/spi/spidev.h>
 #include <pixman.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -181,6 +182,21 @@ static void capture(Display *d, Window root, int sw, int sh, int cursor) {
         pixels[y][x]=htons(((v>>8)&0xf800)|((v>>5)&0x7e0)|((v>>3)&31));
     }
 }
+// Wake on damage instead of sleeping through a short press. Keep the
+// previous idle cadence for cursor checks and servers without XDamage.
+static void wait_for_frame(Display *d, XID damage, long start) {
+    long elapsed=ms()-start;
+    if (!damage) {
+        if (elapsed<100) usleep((100-elapsed)*1000);
+        return;
+    }
+    if (elapsed<15) usleep((15-elapsed)*1000);
+    long remaining=100-(ms()-start);
+    if (remaining>0 && !stopped && !redraw && !XPending(d)) {
+        struct pollfd p={.fd=ConnectionNumber(d),.events=POLLIN};
+        if (poll(&p,1,(int)remaining)<0 && errno!=EINTR) die("poll X11");
+    }
+}
 int main(void) {
     setvbuf(stdout,NULL,_IOLBF,0);
     signal(SIGTERM,on_signal);
@@ -231,8 +247,7 @@ int main(void) {
                 next_full=now+60000;
             }
         }
-        long wait=100-(ms()-now);
-        if (wait>0) usleep(wait*1000);
+        wait_for_frame(d,damage,now);
     }
     level(bl,0);
     CMD(0x28);

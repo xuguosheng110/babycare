@@ -53,6 +53,10 @@ def main():
 
     # 1. Main 480x320 Kiosk window
     win = Gtk.Window(title='Babycare 触控看板')
+    # Opt in only for the full-screen WebKit surface. The desktop return
+    # button and debug windows retain the driver's long-press behaviour.
+    if not args.windowed:
+        win.set_role('rdk-touch-direct')
     win.get_style_context().add_class('kiosk-main')
     win.set_default_size(args.width, args.height)
     win.set_decorated(False)

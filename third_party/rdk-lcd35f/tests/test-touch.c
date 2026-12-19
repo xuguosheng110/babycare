@@ -47,6 +47,12 @@ static void events(int down,int up) {
     }
     assert(!down && !up);
 }
+static int hit_count;
+static int mock_direct(int x,int y) {
+    assert(x==scale(200,480) && y==scale(119,320));
+    hit_count++;
+    return 1;
+}
 static void test_gestures(void) {
     on_menu=mock_menu;
     flip_x=0; flip_y=1;
@@ -89,7 +95,53 @@ static void test_gestures(void) {
     assert(gesture(NULL,0,11000));
     events(0,1);
     assert(menus==1 && !active && state==UP);
+    hold_ms=1000;
+    point(0,4,200,200);
+    wants_direct=mock_direct;
+    assert(gesture(data,1,12000));
+    events(1,0); // Down is visible before lift.
+    assert(gesture(data,1,12100));
+    assert(hit_count==1);
+    wants_direct=direct_at;
+    assert(gesture(NULL,0,13100));
+    events(0,1);
+    assert(menus==1 && state==UP);
+    assert(gesture(data,1,14000));
+    events(0,0);
+    assert(gesture(NULL,0,15000));
+    events(0,0);
+    assert(menus==2 && state==UP);
+    puts("PASS direct press before lift, single release and desktop hold after switching");
     puts("PASS tap jitter, double tap, 999 ms tap, hold on release, no duplicate click, drag, multitouch, cancellation, native mode");
+}
+// Optional integration check on an isolated X server. No uinput or I2C.
+static void test_x11(void) {
+    desktop=XOpenDisplay(NULL);
+    assert(desktop);
+    role=XInternAtom(desktop,"WM_WINDOW_ROLE",False);
+    Window root=DefaultRootWindow(desktop);
+    Window frame=XCreateSimpleWindow(desktop,root,0,0,260,200,0,0,0);
+    Window app=XCreateSimpleWindow(desktop,frame,2,2,245,180,0,0,0);
+    Window overlay=XCreateSimpleWindow(desktop,root,180,100,50,50,0,0,0);
+    XMapWindow(desktop,app);
+    XMapRaised(desktop,frame);
+    viewport(DisplayWidth(desktop,DefaultScreen(desktop)),DisplayHeight(desktop,DefaultScreen(desktop)));
+    int x=scale(200,screen_w), y=scale(119,screen_h);
+    XStoreName(desktop,app,"rdk-touch-direct");
+    assert(!direct_at(x,y)); // A matching title is insufficient.
+    static const unsigned char value[]="rdk-touch-direct-extra";
+    XChangeProperty(desktop,app,role,XA_STRING,8,PropModeReplace,value,sizeof value-1);
+    assert(!direct_at(x,y));
+    XChangeProperty(desktop,app,role,XA_STRING,8,PropModeReplace,value,strlen("rdk-touch-direct"));
+    assert(direct_at(x,y));
+    XMapRaised(desktop,overlay);
+    assert(!direct_at(x,y));
+    XDestroyWindow(desktop,overlay);
+    assert(direct_at(x,y));
+    XUnmapWindow(desktop,frame);
+    assert(!direct_at(x,y));
+    XCloseDisplay(desktop);
+    puts("PASS X11 role, nested window, overlay, hide and desktop fallback");
 }
 int main(void) {
     int fds[2];
@@ -123,5 +175,6 @@ int main(void) {
     point(0,0,25,479); check(1,1,0,0,0); check(0,0,1,-1,-1);
     puts("PASS corners, tap, drag, release, margins, five contacts, reordered IDs, malformed data, rotation, resize");
     test_gestures();
+    if (getenv("TEST_TOUCH_X11")) test_x11();
     return 0;
 }

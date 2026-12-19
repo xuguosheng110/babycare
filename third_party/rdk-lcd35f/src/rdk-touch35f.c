@@ -1,6 +1,7 @@
 // GT911 on the Waveshare 3.5inch RPi LCD (F), RDK X5 I2C5.
 // Type B multitouch, without changing calibration in the controller's flash.
 #include <X11/Xlib.h>
+#include <X11/Xatom.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <grp.h>
@@ -161,6 +162,41 @@ extern Bool XTestFakeMotionEvent(Display *,int,int,int,unsigned long);
 extern Bool XTestFakeButtonEvent(Display *,unsigned int,Bool,unsigned long);
 extern Bool XTestQueryExtension(Display *,int *,int *,int *,int *);
 static Display *desktop;
+static Atom role;
+static XErrorHandler previous_handler;
+static int on_xerror(Display *d,XErrorEvent *e) {
+    // A window can close between the coordinate and property requests.
+    if (e->error_code==BadWindow) return 0;
+    return previous_handler(d,e);
+}
+static int direct_at(int x,int y) {
+    if (!desktop || !role) return 0;
+    static const char opt_in[]="rdk-touch-direct";
+    Window root=DefaultRootWindow(desktop), parent=root, child;
+    int sx=(int)(((long)x*(screen_w-1)+LIMIT/2)/LIMIT);
+    int sy=(int)(((long)y*(screen_h-1)+LIMIT/2)/LIMIT);
+    // Follow the actual hit, including reparenting by the window manager.
+    // Check only the first contact, never motion, idle polls or the title.
+    for (int depth=0;depth<8;depth++) {
+        int tx,ty,format;
+        Atom type;
+        unsigned long n,extra;
+        unsigned char *value=NULL;
+        if (!XTranslateCoordinates(desktop,root,parent,sx,sy,&tx,&ty,&child) || !child)
+            return 0;
+        // XGetWindowProperty counts 32-bit units, even for string data.
+        int rc=XGetWindowProperty(desktop,child,role,0,(sizeof opt_in-1+3)/4,False,XA_STRING,
+                                  &type,&format,&n,&extra,&value);
+        int match=rc==Success && type==XA_STRING && format==8 && !extra &&
+                  n==sizeof opt_in-1 && value && !memcmp(value,opt_in,n);
+        if (value) XFree(value);
+        if (match) return 1;
+        if (rc!=Success) return 0;
+        parent=child;
+    }
+    return 0;
+}
+static int (*wants_direct)(int,int)=direct_at;
 static void menu_at(int x,int y) {
     Window r,c;
     int px,py,wx,wy;
@@ -206,7 +242,7 @@ static int gesture(const uint8_t *data,int n,long now) {
             if (rx>HEIGHT || ry>WIDTH) return 0;
             if (rx==HEIGHT) --rx;
             if (ry==WIDTH) --ry;
-            if (map(rx,ry,&first_x,&first_y)) {
+            if (map(rx,ry,&first_x,&first_y) && !wants_direct(first_x,first_y)) {
                 state=PENDING;
                 started=now;
                 memcpy(start_point,data,8);
@@ -273,6 +309,8 @@ int main(void) {
     while (!stopping && !(d=XOpenDisplay(NULL))) sleep(2);
     if (!d) return 0;
     desktop=d;
+    previous_handler=XSetErrorHandler(on_xerror);
+    role=XInternAtom(d,"WM_WINDOW_ROLE",False);
     int ev,err,major,minor;
     if (!XTestQueryExtension(d,&ev,&err,&major,&minor)) hold_ms=0;
     printf("Tap on release, hold=%d ms (0=native), movement tolerance=%d px\n",hold_ms,slop);
@@ -317,7 +355,8 @@ int main(void) {
             break;
         }
         expire_contact(now-last);
-        usleep(errors ? 30000 : (state!=UP ? 6500 : 12000));
+        int delay=state==UP ? 12000 : (state==DIRECT ? 3500 : 6500);
+        usleep(errors ? 30000 : delay);
     }
     cancel_contact();
     ioctl(ui,UI_DEV_DESTROY);
