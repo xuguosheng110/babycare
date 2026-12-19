@@ -26,6 +26,8 @@
   --plum:#7c3aed;--plum-bg:#f5f3ff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+button,[onclick]{touch-action:manipulation}
+button:active:not(:disabled){filter:brightness(1.24);box-shadow:inset 0 0 0 2px var(--teal)}
 html,body{margin:0;padding:0;width:480px;height:320px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,"Noto Sans CJK SC","WenQuanYi Micro Hei","PingFang SC",sans-serif}
 .shell{display:flex;flex-direction:column;width:480px;height:320px}
 

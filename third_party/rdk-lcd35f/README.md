@@ -84,6 +84,19 @@ sudo bash third_party/rdk-lcd35f/scripts/uninstall.sh
 | `TOUCH_SLOP_PX` | `8` | 单指防抖像素容差（2–16 px） |
 | `TOUCH_FLIP_X` / `TOUCH_FLIP_Y` | `0` / `1` | 横屏轴翻转开关（`0` 或 `1`） |
 
+## 让指定窗口在按下时响应
+
+GTK3 应用可以在显示主窗口之前调用 `win.set_role('rdk-touch-direct')`。驱动在首个单指触点检查该位置命中的 X11 窗口及其父窗口，精确匹配 `WM_WINDOW_ROLE`。命中后立即上报按下，直到全部抬手才结束这次手势。应用负责处理自己的长按。窗口标题、焦点和被遮挡的窗口不会触发这个模式。
+
+默认桌面仍保留长按右键。触控空闲时每轮等待 12 ms，原生触摸期间等待 3.5 ms。显示服务在 XDamage 可用时等待画面变化，刷新循环最短间隔 15 ms，空闲检查间隔约 100 ms。实际显示时间还包括应用绘制和 SPI 传输。没有 XDamage 时仍按原来的 100 ms 周期检查。
+
+可在本目录运行以下测试。第一条只用管道模拟输入，第二条需要 Xvfb 和 xauth，在虚拟桌面验证窗口嵌套、遮挡与隐藏。两条都不向实际桌面注入触摸。
+
+```sh
+make check
+xvfb-run -a -s "-screen 0 480x320x24 -nolisten tcp" env TEST_TOUCH_X11=1 ./build/test-touch
+```
+
 ## 硬件排针接线参考
 
 按微雪 3.5inch RPi LCD (F) 标准 40-pin 排针直插 RDK X5：
