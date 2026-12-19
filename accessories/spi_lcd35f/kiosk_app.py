@@ -73,7 +73,7 @@ def main():
     pill_win.stick()
     pill_win.set_default_size(116, 34)
 
-    pill_btn = Gtk.Button(label='🍼 返回看板')
+    pill_btn = Gtk.Button(label='◀ 返回看板')
     pill_btn.get_style_context().add_class('return-pill')
     pill_win.add(pill_btn)
 

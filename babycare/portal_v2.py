@@ -171,6 +171,18 @@ class PortalApp:
                 priv_row = db.execute(
                     'SELECT ts FROM care_logs WHERE is_private=1 ORDER BY ts DESC LIMIT 1'
                 ).fetchone()
+                feed_row = db.execute(
+                    "SELECT ts, kind, amount_ml FROM care_logs "
+                    "WHERE kind IN ('feed_bottle','feed_breast','feed') AND ts >= ? "
+                    "ORDER BY ts DESC LIMIT 1",
+                    (now - 86400.0,),
+                ).fetchone()
+                diaper_row = db.execute(
+                    "SELECT ts, kind FROM care_logs "
+                    "WHERE kind IN ('diaper_wet','diaper_dirty','diaper_both') AND ts >= ? "
+                    "ORDER BY ts DESC LIMIT 1",
+                    (now - 86400.0,),
+                ).fetchone()
             finally:
                 db.close()
 
@@ -215,6 +227,13 @@ class PortalApp:
             'open_alerts': open_alerts,
             'muted_until': self.muted_until if self.muted_until > now else 0.0,
             'private_mode_active': private_active,
+            'last_care': {
+                'feed_ts': float(feed_row[0]) if feed_row else None,
+                'feed_kind': feed_row[1] if feed_row else None,
+                'feed_ml': feed_row[2] if feed_row else None,
+                'diaper_ts': float(diaper_row[0]) if diaper_row else None,
+                'diaper_kind': diaper_row[1] if diaper_row else None,
+            },
         }
 
     def get_summary(self, day_str=None):

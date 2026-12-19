@@ -93,9 +93,23 @@ class ActionVerifyAndKioskTests(unittest.TestCase):
                     self.assertIn('Babycare 3.5寸触控看板', body)
                     self.assertIn('守护动态', body)
                     self.assertIn('系统日志', body)
+                    self.assertIn('距上次喂奶', body)
+                    self.assertIn('距上次换片', body)
+                    self.assertIn('/api/action_candidates/confirm', body)
                     self.assertIn('/api/dev/logs', body)
                     self.assertNotIn('<video', body)
                     self.assertNotIn('/api/stream/', body)
+                # Verify /api/status exposes 24h cross-midnight last_care summary
+                db = intervals.connect(os.path.join(d, 'data', 'babycare.sqlite'))
+                intervals.add_care_log(db, 'feed_bottle', time.time() - 7200, amount_ml=90, reviewer='妈妈')
+                intervals.add_care_log(db, 'diaper_wet', time.time() - 3600, reviewer='爸爸')
+                db.close()
+                with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/status', timeout=5) as r:
+                    st = json.loads(r.read())
+                    self.assertIn('last_care', st)
+                    self.assertEqual(st['last_care']['feed_kind'], 'feed_bottle')
+                    self.assertEqual(st['last_care']['feed_ml'], 90)
+                    self.assertEqual(st['last_care']['diaper_kind'], 'diaper_wet')
                 with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/action_candidates', timeout=5) as r:
                     j = json.loads(r.read())
                     self.assertIn('candidates', j)

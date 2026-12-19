@@ -184,13 +184,13 @@ static void capture(Display *d, Window root, int sw, int sh, int cursor) {
 }
 // Wake on damage instead of sleeping through a short press. Keep the
 // previous idle cadence for cursor checks and servers without XDamage.
-static void wait_for_frame(Display *d, XID damage, long start) {
+static void wait_for_frame(Display *d, XID damage, long start, int flushed) {
     long elapsed=ms()-start;
     if (!damage) {
         if (elapsed<100) usleep((100-elapsed)*1000);
         return;
     }
-    if (elapsed<15) usleep((15-elapsed)*1000);
+    if (flushed && elapsed<15) usleep((15-elapsed)*1000);
     long remaining=100-(ms()-start);
     if (remaining>0 && !stopped && !redraw && !XPending(d)) {
         struct pollfd p={.fd=ConnectionNumber(d),.events=POLLIN};
@@ -247,7 +247,7 @@ int main(void) {
                 next_full=now+60000;
             }
         }
-        wait_for_frame(d,damage,now);
+        wait_for_frame(d,damage,now,changed);
     }
     level(bl,0);
     CMD(0x28);

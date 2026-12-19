@@ -6,145 +6,219 @@
 <title>Babycare 3.5寸触控看板</title>
 <style>
 :root{
-  --bg:#0c1218;--card:#151f2b;--card2:#1c2938;--ink:#eef4fa;--muted:#8fa2b8;
-  --line:#253547;--teal:#2dd4bf;--teal-bg:rgba(45,212,191,.16);
-  --sky:#38bdf8;--sky-bg:rgba(56,189,248,.16);
-  --amber:#fbbf24;--amber-bg:rgba(251,191,36,.16);
-  --rose:#fb7185;--rose-bg:rgba(251,113,133,.18);
-  --indigo:#818cf8;--indigo-bg:rgba(129,140,248,.16);
-  --sage:#34d399;--sage-bg:rgba(52,211,153,.16);
-  --plum:#c084fc;--plum-bg:rgba(192,132,252,.16);
+  --bg:#090e14;--card:#131d28;--card2:#1b2838;--ink:#f1f5f9;--muted:#94a8be;
+  --line:#243447;--teal:#2dd4bf;--teal-bg:rgba(45,212,191,.16);--teal-bd:rgba(45,212,191,.42);
+  --sky:#38bdf8;--sky-bg:rgba(56,189,248,.16);--sky-bd:rgba(56,189,248,.40);
+  --amber:#fbbf24;--amber-bg:rgba(251,191,36,.16);--amber-bd:rgba(251,191,36,.44);
+  --rose:#fb7185;--rose-bg:rgba(251,113,133,.18);--rose-bd:rgba(251,113,133,.48);
+  --indigo:#818cf8;--indigo-bg:rgba(129,140,248,.18);--indigo-bd:rgba(129,140,248,.44);
+  --sage:#34d399;--sage-bg:rgba(52,211,153,.16);--sage-bd:rgba(52,211,153,.42);
+  --plum:#c084fc;--plum-bg:rgba(192,132,252,.16);--plum-bd:rgba(192,132,252,.42);
 }
 [data-theme="light"]{
-  --bg:#f4f2ec;--card:#ffffff;--card2:#f9f7f2;--ink:#1c1917;--muted:#78716c;
-  --line:#e4dfd5;--teal:#0d9488;--teal-bg:#f0fdfa;
-  --sky:#0284c7;--sky-bg:#f0f9ff;
-  --amber:#d97706;--amber-bg:#fffbeb;
-  --rose:#e11d48;--rose-bg:#fff1f2;
-  --indigo:#4f46e5;--indigo-bg:#eef2ff;
-  --sage:#059669;--sage-bg:#ecfdf5;
-  --plum:#7c3aed;--plum-bg:#f5f3ff;
+  --bg:#f4f2ec;--card:#ffffff;--card2:#f3efe6;--ink:#1c1917;--muted:#6b635c;
+  --line:#e2dcd0;--teal:#0d9488;--teal-bg:#e6faf7;--teal-bd:rgba(13,148,136,.42);
+  --sky:#0284c7;--sky-bg:#e8f5ff;--sky-bd:rgba(2,132,199,.38);
+  --amber:#d97706;--amber-bg:#fef3c7;--amber-bd:rgba(217,119,6,.45);
+  --rose:#e11d48;--rose-bg:#ffe4e8;--rose-bd:rgba(225,29,72,.45);
+  --indigo:#4f46e5;--indigo-bg:#eaeaff;--indigo-bd:rgba(79,70,229,.40);
+  --sage:#059669;--sage-bg:#e6f9f0;--sage-bd:rgba(5,150,105,.40);
+  --plum:#7c3aed;--plum-bg:#f3ecff;--plum-bd:rgba(124,58,237,.40);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 button,[onclick]{touch-action:manipulation}
-button:active:not(:disabled){filter:brightness(1.24);box-shadow:inset 0 0 0 2px var(--teal)}
-html,body{margin:0;padding:0;width:480px;height:320px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,"Noto Sans CJK SC","WenQuanYi Micro Hei","PingFang SC",sans-serif}
+button:active:not(:disabled),[data-tap]:active{
+  filter:brightness(1.24);box-shadow:inset 0 0 0 2px var(--teal);transform:scale(.97);
+}
+[data-theme="light"] button:active:not(:disabled),[data-theme="light"] [data-tap]:active{
+  filter:brightness(.92);box-shadow:inset 0 0 0 2px var(--teal);transform:scale(.97);
+}
+html,body{margin:0;padding:0;width:480px;height:320px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Noto Sans CJK SC","WenQuanYi Micro Hei","DejaVu Sans",sans-serif}
 .shell{display:flex;flex-direction:column;width:480px;height:320px}
 
-/* Top 32px Bar */
+/* Crisp inline SVG icons (zero emoji font dependency on embedded Linux) */
+.ic{width:14px;height:14px;display:inline-block;vertical-align:-2px;flex-shrink:0}
+.ic.sm{width:12px;height:12px;vertical-align:-1.5px}
+.ic.md{width:18px;height:18px;vertical-align:middle}
+.ic.lg{width:24px;height:24px;vertical-align:middle}
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;background:var(--sage)}
+.sdot.warn{background:var(--amber)}
+.sdot.err{background:var(--rose)}
+
+/* Top 32px Care & Network Bar */
 .top{
-  height:32px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;
+  height:32px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;
   background:var(--card);border-bottom:1px solid var(--line);flex-shrink:0;font-size:12px;
 }
-.top-l{display:flex;align-items:center;gap:6px;font-weight:800}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--sage);display:inline-block}
-.dot.err{background:var(--rose)}
-.badge{padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:var(--card2);color:var(--ink)}
-.badge.ok{background:var(--sage-bg);color:var(--sage)}
-.badge.warn{background:var(--amber-bg);color:var(--amber)}
-.badge.err{background:var(--rose-bg);color:var(--rose)}
-.top-r{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
-.exit-btn{border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:6px;padding:2px 6px;font-size:11px;font-weight:700;cursor:pointer}
+.top-l{display:flex;align-items:center;gap:6px;min-width:0}
+.brand{font-weight:900;letter-spacing:.2px;white-space:nowrap}
+.net-pill{
+  border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;
+  padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:4px;max-width:180px;overflow:hidden;text-overflow:ellipsis;
+}
+.net-pill.ok{background:var(--sage-bg);border-color:var(--sage-bd);color:var(--sage)}
+.net-pill.warn{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
+.net-pill.err{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose)}
+.top-r{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.clock{font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums;margin-right:2px}
+.top-btn{
+  border:1px solid var(--line);background:var(--card2);color:var(--ink);
+  border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;height:24px;
+}
 
-/* Main Viewport (flex fills space between top bar and 52px nav) */
-.body{flex:1;min-height:0;padding:6px 8px;overflow:hidden;position:relative;display:flex}
+/* Main Viewport (480x236 inner -> 464x226 usable) */
+.body{flex:1;min-height:0;padding:5px 8px;overflow:hidden;position:relative;display:flex}
 .page{display:none;height:100%;width:100%;min-height:0}
 .page.on{display:flex;flex-direction:column;gap:5px}
 
-/* Page 1: Zero-Video Status & Feedback Overview */
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex-shrink:0}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 7px;display:flex;flex-direction:column;justify-content:center}
-.kpi-l{font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap}
-.kpi-v{font-size:15px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpi-s{font-size:9.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Page 1: Caregiver-First Baby Home (74 + 5 + 94 + 5 + 44 = 222px <= 226px) */
+.hero{
+  height:74px;flex-shrink:0;background:var(--card);border:1px solid var(--line);
+  border-left:4px solid var(--teal);border-radius:12px;padding:6px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.hero.sleep{border-left-color:var(--indigo);background:linear-gradient(90deg,var(--indigo-bg),var(--card) 58%)}
+.hero.awake{border-left-color:var(--amber);background:linear-gradient(90deg,var(--amber-bg),var(--card) 58%)}
+.hero.cry{border-left-color:var(--rose);background:linear-gradient(90deg,var(--rose-bg),var(--card) 68%)}
+.hero.away{border-left-color:var(--muted)}
+.hero-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hero-top{display:flex;align-items:center;gap:7px;min-width:0}
+.hero-ico{
+  width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--teal-bg);color:var(--teal);flex-shrink:0;
+}
+.hero.sleep .hero-ico{background:var(--indigo-bg);color:var(--indigo)}
+.hero.awake .hero-ico{background:var(--amber-bg);color:var(--amber)}
+.hero.cry .hero-ico{background:var(--rose-bg);color:var(--rose)}
+.hero.away .hero-ico{background:var(--card2);color:var(--muted)}
+.hero-title{font-size:16.5px;font-weight:900;white-space:nowrap}
+.hero-dur{
+  padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:900;
+  font-variant-numeric:tabular-nums;background:var(--card2);color:var(--ink);white-space:nowrap;
+}
+.hero.sleep .hero-dur{background:var(--indigo-bg);color:var(--indigo)}
+.hero.awake .hero-dur{background:var(--amber-bg);color:var(--amber)}
+.hero.cry .hero-dur{background:var(--rose-bg);color:var(--rose)}
+.hero-sub{
+  font-size:11px;font-weight:700;color:var(--ink);opacity:.92;
+  display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hero-meta{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-cta{
+  width:88px;height:56px;flex-shrink:0;border-radius:11px;border:1px solid var(--teal-bd);
+  background:var(--teal-bg);color:var(--teal);font-size:12px;font-weight:900;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;
+}
+.hero-cta.warn{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
+.hero-cta.err{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose)}
 
-.fb-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-height:0}
-.fb-card{
+/* Care Rhythm Twin Cards (Feed & Diaper Elapsed) */
+.rhythm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-height:0}
+.rcard{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:7px 10px;display:flex;flex-direction:column;justify-content:space-between;
+  cursor:pointer;text-align:left;color:var(--ink);min-height:0;
+}
+.rcard.due{border-color:var(--amber-bd);background:linear-gradient(180deg,var(--amber-bg),var(--card) 58%)}
+.rcard.overdue{border-color:var(--rose-bd);background:linear-gradient(180deg,var(--rose-bg),var(--card) 62%)}
+.rc-hdr{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--muted)}
+.rc-lbl{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.rc-tag{padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;background:var(--card2);color:var(--ink);white-space:nowrap}
+.rcard.due .rc-tag{background:var(--amber-bg);color:var(--amber)}
+.rcard.overdue .rc-tag{background:var(--rose-bg);color:var(--rose)}
+.rc-val{font-size:19.5px;font-weight:900;letter-spacing:-.2px;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
+.rc-sub{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Compact Care & Health Glance Strip */
+.glance-row{height:44px;flex-shrink:0;display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:6px}
+.gcard{
   background:var(--card);border:1px solid var(--line);border-radius:10px;
-  padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;min-height:0;
+  padding:4px 8px;display:flex;flex-direction:column;justify-content:center;gap:2px;
+  cursor:pointer;text-align:left;color:var(--ink);min-width:0;
 }
-.fb-hdr{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--muted);font-weight:800}
-.fb-line{font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fb-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .gl{font-size:10px;font-weight:800;color:var(--muted);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.gcard .gv{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.hw-strip{
-  background:var(--card);border:1px solid var(--line);border-radius:9px;
-  padding:5px 8px;display:flex;justify-content:space-between;align-items:center;
-  font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0;
-}
-.phone-hint{
-  background:var(--teal-bg);border:1px solid rgba(45,212,191,.28);color:var(--teal);
-  border-radius:8px;padding:3px 8px;font-size:10.5px;font-weight:700;
-  display:flex;justify-content:space-between;align-items:center;flex-shrink:0;
-}
-
-/* Page 2: Live Events & System Logs */
+/* Page 2: Confirm Queue + Care Timeline + System Logs */
 .log-bar{display:flex;gap:5px;align-items:center;flex-shrink:0}
 .seg-btn{
   border:1px solid var(--line);background:var(--card);color:var(--muted);
-  border-radius:7px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;
+  border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
 }
 .seg-btn.on{background:var(--teal-bg);border-color:var(--teal);color:var(--teal)}
-.log-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px}
+.seg-btn.alert{border-color:var(--amber-bd);color:var(--amber)}
+.seg-btn.alert.on{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.log-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
 .ev-row{
-  background:var(--card);border:1px solid var(--line);border-radius:8px;
-  padding:5px 8px;display:flex;align-items:center;gap:7px;font-size:11px;
+  background:var(--card);border:1px solid var(--line);border-radius:9px;
+  padding:6px 9px;display:flex;align-items:center;gap:7px;font-size:11.5px;flex-shrink:0;
 }
-.ev-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.ev-time{font-size:10.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;flex-shrink:0}
+.ev-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ev-time{font-size:11px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;flex-shrink:0}
 .ev-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
-.pend-tip{
-  background:var(--amber-bg);border:1px solid rgba(251,191,36,.35);color:var(--amber);
-  border-radius:8px;padding:4px 8px;font-size:10.5px;font-weight:800;flex-shrink:0;
+.cand-card{
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);
+  border-radius:10px;padding:7px 8px;display:flex;flex-direction:column;gap:5px;flex-shrink:0;
 }
+.cand-hdr{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;font-weight:800}
+.cand-ev{font-size:10.5px;color:var(--sky);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cand-acts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.cact{
+  border:1px solid var(--line);background:var(--card2);color:var(--ink);
+  border-radius:7px;padding:6px 2px;font-size:10.5px;font-weight:800;cursor:pointer;text-align:center;
+}
+.cact.pri{background:var(--teal-bg);border-color:var(--teal-bd);color:var(--teal)}
+.cact.no{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose)}
 .sys-term{
   flex:1;min-height:0;overflow-y:auto;background:#070c12;border:1px solid var(--line);
-  border-radius:8px;padding:5px 7px;font-family:ui-monospace,Consolas,monospace;font-size:10px;line-height:1.42;
+  border-radius:9px;padding:6px 8px;font-family:"DejaVu Sans Mono",monospace;font-size:10.5px;line-height:1.45;
 }
 [data-theme="light"] .sys-term{background:#111827;color:#e5e7eb}
 .sl-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 0;color:#cbd5e1}
 .sl-line.err{color:#fda4af;font-weight:700}
 .sl-line.warn{color:#fde68a}
 
-/* Page 3: 3s Touch Quick Log */
+/* Page 3: 3s One-Hand Touch Quick Log */
 .log-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:7px;height:100%}
 .tbtn{
-  border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  font-weight:800;font-size:14px;cursor:pointer;padding:6px;
+  font-weight:900;font-size:14.5px;cursor:pointer;padding:6px;
 }
-.tbtn:active{transform:scale(.95)}
-.tbtn .ico{font-size:24px;line-height:1}
-.tbtn .sub{font-size:10px;color:var(--muted);font-weight:600}
-.tbtn.sky{background:var(--sky-bg);border-color:rgba(56,189,248,.35);color:var(--sky)}
-.tbtn.teal{background:var(--teal-bg);border-color:rgba(45,212,191,.35);color:var(--teal)}
-.tbtn.amber{background:var(--amber-bg);border-color:rgba(251,191,36,.35);color:var(--amber)}
-.tbtn.plum{background:var(--plum-bg);border-color:rgba(192,132,252,.35);color:var(--plum)}
-.tbtn.sage{background:var(--sage-bg);border-color:rgba(52,211,153,.35);color:var(--sage)}
+.tbtn .sub{font-size:10.5px;color:var(--muted);font-weight:700}
+.tbtn.sky{background:var(--sky-bg);border-color:var(--sky-bd);color:var(--sky)}
+.tbtn.teal{background:var(--teal-bg);border-color:var(--teal-bd);color:var(--teal)}
+.tbtn.amber{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
+.tbtn.plum{background:var(--plum-bg);border-color:var(--plum-bd);color:var(--plum)}
+.tbtn.sage{background:var(--sage-bg);border-color:var(--sage-bd);color:var(--sage)}
 
-/* Page 4: Board Hardware & Controls */
-.cfg-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;height:100%}
+/* Page 4: Device Telemetry, Network & Controls */
+.cfg-grid{display:grid;grid-template-columns:1.22fr 1fr;gap:8px;height:100%}
 .hw-list{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:start}
 .hw-box{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 7px}
-.hw-box .l{font-size:9.5px;color:var(--muted);font-weight:700}
-.hw-box .v{font-size:13px;font-weight:800;margin-top:1px;font-variant-numeric:tabular-nums}
-.hw-box .s{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-box .l{font-size:10px;color:var(--muted);font-weight:800;display:inline-flex;align-items:center;gap:3px}
+.hw-box .v{font-size:13.5px;font-weight:900;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-box .s{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctrl-col{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:start}
 .cbtn{
-  border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);
-  padding:8px 5px;font-size:11.5px;font-weight:800;cursor:pointer;text-align:center;
+  border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);
+  padding:8px 4px;font-size:11px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:4px;
 }
-.cbtn:active{transform:scale(.96)}
-.cbtn.teal{background:var(--teal-bg);border-color:rgba(45,212,191,.35);color:var(--teal)}
-.cbtn.amber{background:var(--amber-bg);border-color:rgba(251,191,36,.35);color:var(--amber)}
+.cbtn.teal{background:var(--teal-bg);border-color:var(--teal-bd);color:var(--teal)}
+.cbtn.amber{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
 
 .btn-xs{
   border:1px solid var(--line);background:var(--card2);color:var(--ink);
-  border-radius:7px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer;
+  border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;
 }
-.btn-xs.teal{background:var(--teal-bg);border-color:rgba(45,212,191,.35);color:var(--teal)}
-.btn-xs.amber{background:var(--amber-bg);border-color:rgba(251,191,36,.35);color:var(--amber)}
-.btn-xs.rose{background:var(--rose-bg);border-color:rgba(251,113,133,.35);color:var(--rose)}
+.btn-xs.teal{background:var(--teal-bg);border-color:var(--teal-bd);color:var(--teal)}
+.btn-xs.amber{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
+.btn-xs.rose{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose)}
 
 /* 480x320 Touch Wi-Fi Provisioning & On-Screen Keyboard Modal */
 .wmodal{
@@ -152,13 +226,13 @@ html,body{margin:0;padding:0;width:480px;height:320px;overflow:hidden;background
   padding:6px 8px;gap:5px;
 }
 .wmodal.on{display:flex}
-.w-hdr{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800}
+.w-hdr{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900}
 .w-top{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.w-card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 8px;font-size:11px;line-height:1.35}
-.w-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.w-card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:11px;line-height:1.38}
+.w-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
 .w-row{
   display:flex;justify-content:space-between;align-items:center;
-  background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:800;cursor:pointer;
 }
 .w-row:active{background:var(--teal-bg);border-color:var(--teal)}
 .kb-wrap{
@@ -172,156 +246,181 @@ html,body{margin:0;padding:0;width:480px;height:320px;overflow:hidden;background
 .kb-row{display:flex;gap:3px;flex:1}
 .kb-k{
   flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);
-  border-radius:6px;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  border-radius:7px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;
 }
 .kb-k:active{background:var(--teal-bg);color:var(--teal)}
 .kb-k.act{background:var(--teal);color:#042f2e;border-color:var(--teal)}
 
-/* Bottom 52px Touch Nav */
+/* Bottom 52px Caregiver Touch Nav */
 .nav{
   height:52px;display:grid;grid-template-columns:repeat(4,1fr);
   background:var(--card);border-top:1px solid var(--line);flex-shrink:0;
 }
 .nav button{
   border:none;background:transparent;color:var(--muted);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  font-size:11.5px;font-weight:800;cursor:pointer;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:11px;font-weight:800;cursor:pointer;position:relative;
 }
-.nav button .ni{font-size:18px;line-height:1}
-.nav button.on{color:var(--teal);background:var(--teal-bg)}
+.nav button.on{color:var(--teal);background:var(--teal-bg);box-shadow:inset 0 2px 0 0 var(--teal)}
 .nav .cnt{
-  position:absolute;top:4px;right:18px;background:var(--rose);color:#fff;
-  font-size:10px;font-weight:800;padding:0 5px;border-radius:999px;display:none;
+  position:absolute;top:4px;right:20px;background:var(--rose);color:#fff;
+  font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;display:none;
 }
 
-/* Toast */
+/* Large-Undo Night Toast */
 #toast{
   position:fixed;left:50%;bottom:58px;transform:translateX(-50%);
-  background:#020617;color:#fff;border:1px solid #334155;
-  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;
-  display:none;align-items:center;gap:8px;z-index:40;white-space:nowrap;
+  background:#020617;color:#fff;border:1px solid var(--teal-bd);
+  padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;
+  display:none;align-items:center;gap:10px;z-index:40;white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,.45);
 }
-#toast button{background:var(--teal);color:#042f2e;border:none;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer}
+#toast button{
+  background:var(--teal);color:#042f2e;border:none;border-radius:999px;
+  padding:4px 11px;font-size:12px;font-weight:900;cursor:pointer;
+}
 </style>
 </head>
 <body>
 <div class="shell">
   <div class="top">
     <div class="top-l">
-      <span id="kDot" class="dot"></span>
-      <span>Babycare</span>
-      <span id="kState" class="badge ok">加载中</span>
+      <span id="kDot" class="sdot"></span>
+      <span class="brand">Babycare</span>
+      <button id="kNetPill" class="net-pill" onclick="openWifiModal()"><span id="kNetIco"></span><span id="kNetTxt">读取网络…</span></button>
     </div>
     <div class="top-r">
-      <span id="kIp" style="color:var(--muted)">127.0.0.1</span>
-      <span id="kClock" style="font-weight:800">--:--</span>
-      <button class="exit-btn" onclick="window.close()">桌面</button>
+      <span id="kClock" class="clock">--:--</span>
+      <button id="kThemeBtn" class="top-btn" onclick="toggleTheme()" aria-label="切换主题"></button>
+      <button class="top-btn" onclick="window.close()">桌面</button>
     </div>
   </div>
-  <div id="apBanner" onclick="openWifiModal()" style="display:none;background:#b45309;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;text-align:center;cursor:pointer;flex-shrink:0"></div>
+  <div id="apBanner" data-tap onclick="openWifiModal()" style="display:none;background:#b45309;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;text-align:center;cursor:pointer;flex-shrink:0"></div>
 
   <div class="body">
-    <!-- Page 1: Zero-Video Status, Feedback & Board Glance -->
+    <!-- Page 1: Caregiver-First Baby Glance -->
     <div id="pg-ov" class="page on">
-      <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-l">😴 今日睡眠</div><div class="kpi-v" id="kSleep">-</div><div class="kpi-s" id="kSleepS">-</div></div>
-        <div class="kpi"><div class="kpi-l">🍼 今日奶量</div><div class="kpi-v" id="kMilk">-</div><div class="kpi-s" id="kMilkS">-</div></div>
-        <div class="kpi"><div class="kpi-l">💧 尿 / 💩 便</div><div class="kpi-v" id="kDiaper">-</div><div class="kpi-s">今日照护统计</div></div>
-        <div class="kpi"><div class="kpi-l">😭 哭 / 离开</div><div class="kpi-v" id="kCry">-</div><div class="kpi-s" id="kNoise">底噪 -- dB</div></div>
+      <div id="kHero" class="hero">
+        <div class="hero-l">
+          <div class="hero-top">
+            <span id="kHeroIco" class="hero-ico"></span>
+            <span id="kHeroTitle" class="hero-title">守护监测中</span>
+            <span id="kHeroDur" class="hero-dur">--</span>
+          </div>
+          <div id="kHeroSub" class="hero-sub">正在同步宝宝作息与环境声音…</div>
+          <div id="kHeroMeta" class="hero-meta">最新动态加载中…</div>
+        </div>
+        <button id="kHeroCta" class="hero-cta" onclick="heroAction()">
+          <span id="kHeroCtaIco"></span>
+          <span id="kHeroCtaTxt">记一笔</span>
+        </button>
       </div>
 
-      <div class="fb-grid">
-        <div class="fb-card">
-          <div class="fb-hdr"><span>👁 视觉与人脸反馈</span><span id="kGatePill" style="color:var(--teal)">-</span></div>
-          <div class="fb-line" id="kVisMain">检测中…</div>
-          <div class="fb-sub" id="kFace">👤 四级人脸守护中</div>
-        </div>
-        <div class="fb-card" onclick="jumpToLogs()" style="cursor:pointer">
-          <div class="fb-hdr"><span>🎙️ 声学与动态反馈</span><span id="kAlertMini" style="color:var(--sage)">正常</span></div>
-          <div class="fb-line" id="kAudMain">YAMNet 监听中…</div>
-          <div class="fb-sub" id="kLastEv">点击查看今日动态与系统日志 →</div>
-        </div>
+      <div class="rhythm-grid">
+        <button id="kFeedCard" class="rcard" onclick="go('quick',document.getElementById('nav-quick'))">
+          <div class="rc-hdr">
+            <span class="rc-lbl"><span data-ic="bottle" style="color:var(--sky)"></span>距上次喂奶</span>
+            <span id="kFeedBadge" class="rc-tag">今日 0次</span>
+          </div>
+          <div id="kFeedElapsed" class="rc-val">暂无记录</div>
+          <div id="kFeedSub" class="rc-sub">点此 3 秒记一次喂奶 →</div>
+        </button>
+        <button id="kDiaperCard" class="rcard" onclick="go('quick',document.getElementById('nav-quick'))">
+          <div class="rc-hdr">
+            <span class="rc-lbl"><span data-ic="drop" style="color:var(--teal)"></span>距上次换片</span>
+            <span id="kDiaperBadge" class="rc-tag">尿0 · 便0</span>
+          </div>
+          <div id="kDiaperElapsed" class="rc-val">暂无记录</div>
+          <div id="kDiaperSub" class="rc-sub">点此 3 秒记一次换片 →</div>
+        </button>
       </div>
 
-      <div class="hw-strip">
-        <span id="kHwLeft">🌡️ --°C · 🤖 --% · ⚡ --% · 🧠 --%</span>
-        <span id="kHwRight" style="color:var(--teal)">💾 --</span>
-      </div>
-      <div class="phone-hint">
-        <span>📱 实时画面、录像与详细趋势请用手机查看</span>
-        <span id="kPhoneUrl" style="font-variant-numeric:tabular-nums">http://127.0.0.1:8088</span>
+      <div class="glance-row">
+        <button class="gcard" onclick="openLogsTab('ev')">
+          <span class="gl"><span data-ic="moon" data-sz="sm" style="color:var(--indigo)"></span>今日睡眠</span>
+          <span id="kGlanceSleep" class="gv">0.0h · 夜醒 0</span>
+        </button>
+        <button class="gcard" onclick="openLogsTab('ev')">
+          <span class="gl"><span data-ic="bell" data-sz="sm" style="color:var(--rose)"></span>哭闹 / 抱离</span>
+          <span id="kGlanceCry" class="gv">0次 / 0次</span>
+        </button>
+        <button id="kGlanceLink" class="gcard" onclick="openLinkCard()">
+          <span class="gl"><span data-ic="shield" data-sz="sm" style="color:var(--sage)"></span>守护与网络</span>
+          <span id="kGlanceHealth" class="gv"><span class="sdot"></span>检测中…</span>
+        </button>
       </div>
     </div>
 
-    <!-- Page 2: Live Care Events & System Logs -->
+    <!-- Page 2: On-Screen Confirm Queue + Care Timeline + System Logs -->
     <div id="pg-logs" class="page">
       <div class="log-bar">
-        <button id="segEv" class="seg-btn on" onclick="setLogMode('ev')">🍼 守护动态</button>
-        <button id="segSys" class="seg-btn" onclick="setLogMode('sys')">🛠️ 系统日志</button>
-        <button id="sysWarnBtn" class="seg-btn" style="display:none" onclick="toggleSysWarn()">仅告警/错</button>
-        <button class="btn-xs" style="margin-left:auto" onclick="reloadLogs()">🔄 刷新</button>
+        <button id="segCand" class="seg-btn" onclick="setLogMode('cand')"><span data-ic="sparkle" data-sz="sm"></span><span id="segCandTxt">待确认</span></button>
+        <button id="segEv" class="seg-btn on" onclick="setLogMode('ev')"><span data-ic="list" data-sz="sm"></span>守护动态</button>
+        <button id="segSys" class="seg-btn" onclick="setLogMode('sys')"><span data-ic="gear" data-sz="sm"></span>系统日志</button>
+        <button id="sysWarnBtn" class="seg-btn" style="display:none" onclick="toggleSysWarn()">仅告警</button>
+        <button class="btn-xs" style="margin-left:auto" onclick="reloadLogs()" aria-label="刷新"><span data-ic="refresh" data-sz="sm"></span>刷新</button>
       </div>
-      <div id="kPendBanner" class="pend-tip" style="display:none"></div>
-      <div id="kEvList" class="log-list"><div class="ev-row"><span class="ev-txt">正在加载今日事件动态…</span></div></div>
+      <div id="kCandList" class="log-list" style="display:none"><div class="ev-row"><span class="ev-txt" style="color:var(--muted)">当日暂无待确认照护动作</span></div></div>
+      <div id="kEvList" class="log-list"><div class="ev-row"><span class="ev-txt">正在加载今日照护动态…</span></div></div>
       <div id="kSysTerm" class="sys-term" style="display:none">正在加载板端脱敏系统日志…</div>
     </div>
 
-    <!-- Page 3: 3s Touch Quick Log -->
+    <!-- Page 3: 3s One-Hand Touch Quick Log -->
     <div id="pg-quick" class="page">
       <div class="log-grid">
-        <button class="tbtn sky" onclick="kLog('feed_bottle',60)"><span class="ico">🍼</span>60ml<span class="sub">瓶喂</span></button>
-        <button class="tbtn sky" onclick="kLog('feed_bottle',90)"><span class="ico">🍼</span>90ml<span class="sub">瓶喂</span></button>
-        <button class="tbtn sky" onclick="kLog('feed_bottle',120)"><span class="ico">🍼</span>120ml<span class="sub">瓶喂</span></button>
-        <button class="tbtn sky" onclick="kLog('feed_breast',null)"><span class="ico">🤱</span>亲喂<span class="sub">记录一次</span></button>
-        <button class="tbtn teal" onclick="kLog('diaper_wet',null)"><span class="ico">💧</span>尿湿<span class="sub">一点即记</span></button>
-        <button class="tbtn amber" onclick="kLog('diaper_dirty',null,'金黄软便')"><span class="ico">💩</span>大便<span class="sub">金黄软便</span></button>
-        <button class="tbtn plum" onclick="kLog('private',null,'30分钟私密',true)"><span class="ico">🔒</span>私密<span class="sub">30分跳过云</span></button>
-        <button class="tbtn sage" onclick="kLog('happy_moment',null,'开心瞬间')"><span class="ico">✨</span>开心<span class="sub">收藏瞬间</span></button>
+        <button class="tbtn sky" onclick="kLog('feed_bottle',60)"><span data-ic="bottle" data-sz="lg"></span>60ml<span class="sub">瓶喂</span></button>
+        <button class="tbtn sky" onclick="kLog('feed_bottle',90)"><span data-ic="bottle" data-sz="lg"></span>90ml<span class="sub">瓶喂</span></button>
+        <button class="tbtn sky" onclick="kLog('feed_bottle',120)"><span data-ic="bottle" data-sz="lg"></span>120ml<span class="sub">瓶喂</span></button>
+        <button class="tbtn sky" onclick="kLog('feed_breast',null)"><span data-ic="heart" data-sz="lg"></span>亲喂<span class="sub">记录一次</span></button>
+        <button class="tbtn teal" onclick="kLog('diaper_wet',null)"><span data-ic="drop" data-sz="lg"></span>尿湿<span class="sub">一点即记</span></button>
+        <button class="tbtn amber" onclick="kLog('diaper_dirty',null,'金黄软便')"><span data-ic="diaper" data-sz="lg"></span>大便<span class="sub">金黄软便</span></button>
+        <button class="tbtn plum" onclick="kLog('private',null,'30分钟私密',true)"><span data-ic="lock" data-sz="lg"></span>私密<span class="sub">30分跳过云</span></button>
+        <button class="tbtn sage" onclick="kLog('happy_moment',null,'开心瞬间')"><span data-ic="sparkle" data-sz="lg"></span>开心<span class="sub">收藏瞬间</span></button>
       </div>
     </div>
 
-    <!-- Page 4: Hardware & Quick Config -->
+    <!-- Page 4: Device Telemetry, Network & Quick Controls -->
     <div id="pg-cfg" class="page">
       <div class="cfg-grid">
         <div class="hw-list">
-          <div class="hw-box"><div class="l">🌡️ 板卡温度</div><div class="v" id="cTemp">-</div><div class="s" id="cTempS">-</div></div>
-          <div class="hw-box"><div class="l">🤖 BPU 算力</div><div class="v" id="cBpu">-</div><div class="s" id="cBpuS">-</div></div>
-          <div class="hw-box"><div class="l">⚡ CPU 占用</div><div class="v" id="cCpu">-</div><div class="s" id="cCpuS">-</div></div>
-          <div class="hw-box"><div class="l">🧠 内存占用</div><div class="v" id="cMem">-</div><div class="s" id="cMemS">-</div></div>
-          <div class="hw-box"><div class="l">📶 Wi-Fi/带宽</div><div class="v" id="cNet">-</div><div class="s" id="cWifi">-</div></div>
-          <div class="hw-box"><div class="l">💾 2TB 硬盘</div><div class="v" id="cDisk">-</div><div class="s" id="cDiskS">-</div></div>
-          <div class="hw-box" style="grid-column:1/-1"><div class="s" id="cSvc" style="font-size:10px;color:var(--ink)">加载中…</div></div>
+          <div class="hw-box"><div class="l"><span data-ic="thermo" data-sz="sm"></span>板卡温度</div><div class="v" id="cTemp">-</div><div class="s" id="cTempS">-</div></div>
+          <div class="hw-box"><div class="l"><span data-ic="cpu" data-sz="sm"></span>BPU 算力</div><div class="v" id="cBpu">-</div><div class="s" id="cBpuS">-</div></div>
+          <div class="hw-box"><div class="l"><span data-ic="cpu" data-sz="sm"></span>CPU 占用</div><div class="v" id="cCpu">-</div><div class="s" id="cCpuS">-</div></div>
+          <div class="hw-box"><div class="l"><span data-ic="disk" data-sz="sm"></span>内存占用</div><div class="v" id="cMem">-</div><div class="s" id="cMemS">-</div></div>
+          <div class="hw-box"><div class="l"><span data-ic="wifi" data-sz="sm"></span>Wi-Fi/带宽</div><div class="v" id="cNet">-</div><div class="s" id="cWifi">-</div></div>
+          <div class="hw-box"><div class="l"><span data-ic="disk" data-sz="sm"></span>2TB 硬盘</div><div class="v" id="cDisk">-</div><div class="s" id="cDiskS">-</div></div>
+          <div class="hw-box" style="grid-column:1/-1"><div class="s" id="cSvc" style="font-size:10.5px;color:var(--ink)">加载中…</div></div>
         </div>
         <div class="ctrl-col">
-          <button class="cbtn teal" onclick="openWifiModal()">📶 Wi-Fi配网</button>
-          <button class="cbtn amber" onclick="mute15()">🔕 静音15分</button>
-          <button class="cbtn" onclick="ackAll()">✓ 告警消警</button>
-          <button class="cbtn teal" onclick="runAudit()">🩺 7项自检</button>
-          <button class="cbtn" onclick="lockHome()">📌 锁定机位</button>
-          <button class="cbtn" onclick="gotoHome()">🎯 云台归位</button>
-          <button class="cbtn" onclick="toggleTheme()">🌙/☀️ 主题</button>
-          <button class="cbtn" onclick="refreshAll()">🔄 刷新全部</button>
+          <button class="cbtn teal" onclick="openWifiModal()"><span data-ic="wifi" data-sz="sm"></span>Wi-Fi配网</button>
+          <button class="cbtn amber" onclick="mute15()"><span data-ic="bellOff" data-sz="sm"></span>静音15分</button>
+          <button class="cbtn" onclick="ackAll()"><span data-ic="check" data-sz="sm"></span>告警消警</button>
+          <button class="cbtn teal" onclick="runAudit()"><span data-ic="shield" data-sz="sm"></span>7项自检</button>
+          <button class="cbtn" onclick="lockHome()"><span data-ic="pin" data-sz="sm"></span>锁定机位</button>
+          <button class="cbtn" onclick="gotoHome()"><span data-ic="target" data-sz="sm"></span>云台归位</button>
+          <button class="cbtn" onclick="toggleTheme()"><span data-ic="moon" data-sz="sm"></span>日夜主题</button>
+          <button class="cbtn" onclick="refreshAll()"><span data-ic="refresh" data-sz="sm"></span>刷新全部</button>
         </div>
       </div>
     </div>
   </div>
 
   <nav class="nav">
-    <button id="nav-ov" class="on" onclick="go('ov',this)"><span class="ni">🏠</span>总览</button>
-    <button id="nav-logs" onclick="go('logs',this)"><span class="ni">📋</span>日志<span id="kLogCnt" class="cnt">0</span></button>
-    <button id="nav-quick" onclick="go('quick',this)"><span class="ni">🍼</span>快记</button>
-    <button id="nav-cfg" onclick="go('cfg',this)"><span class="ni">⚙️</span>板卡</button>
+    <button id="nav-ov" class="on" onclick="go('ov',this)"><span data-ic="baby" data-sz="md"></span>宝宝</button>
+    <button id="nav-logs" onclick="go('logs',this)"><span data-ic="list" data-sz="md"></span>动态<span id="kLogCnt" class="cnt">0</span></button>
+    <button id="nav-quick" onclick="go('quick',this)"><span data-ic="bottle" data-sz="md"></span>快记</button>
+    <button id="nav-cfg" onclick="go('cfg',this)"><span data-ic="gear" data-sz="md"></span>设备</button>
   </nav>
 </div>
 
 <!-- 480x320 Touch Wi-Fi & Offline Hotspot Overlay -->
 <div id="wifiModal" class="wmodal">
   <div class="w-hdr">
-    <span>📶 Wi-Fi 与离线热点配网</span>
+    <span style="display:inline-flex;align-items:center;gap:5px"><span data-ic="wifi"></span>Wi-Fi 与离线热点配网</span>
     <div style="display:flex;gap:5px">
-      <button class="btn-xs teal" onclick="kScanWifi()">🔍 扫描</button>
-      <button class="btn-xs amber" onclick="kToggleAp(true)">📡 开热点</button>
-      <button class="btn-xs" onclick="kToggleAp(false)">🔄 连WiFi</button>
+      <button class="btn-xs teal" onclick="kScanWifi()">扫描</button>
+      <button class="btn-xs amber" onclick="kToggleAp(true)">开热点</button>
+      <button class="btn-xs" onclick="kToggleAp(false)">连WiFi</button>
       <button class="btn-xs rose" onclick="closeWifiModal()">关闭</button>
     </div>
   </div>
@@ -329,7 +428,7 @@ html,body{margin:0;padding:0;width:480px;height:320px;overflow:hidden;background
     <div class="w-card" id="wCurInfo">当前网络：读取中…</div>
     <div class="w-card" id="wApInfo">离线热点：读取中…</div>
   </div>
-  <div id="wNetList" class="w-list"><div class="w-card">点击上方「🔍 扫描」搜索周边 Wi-Fi，轻点列表项即可在屏幕上直接输密码连接。</div></div>
+  <div id="wNetList" class="w-list"><div class="w-card">点击上方「扫描」搜索周边 Wi-Fi，轻点列表项即可在屏幕上直接输密码连接。</div></div>
 </div>
 
 <!-- 480x320 Compact Touch Keyboard for Wi-Fi Password -->
@@ -337,43 +436,121 @@ html,body{margin:0;padding:0;width:480px;height:320px;overflow:hidden;background
   <div class="w-hdr">
     <span id="kbTitle">连接 Wi-Fi：-</span>
     <div style="display:flex;gap:5px">
-      <button class="btn-xs" onclick="kbToggleCase()">⇧ 大小写/符号</button>
+      <button class="btn-xs" onclick="kbToggleCase()">大小写/符号</button>
       <button class="btn-xs rose" onclick="closeKb()">取消</button>
     </div>
   </div>
-  <div class="kb-in"><span id="kbText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">（点击下方按键输入密码）</span><button class="btn-xs" onclick="kbBack()">⌫</button></div>
+  <div class="kb-in"><span id="kbText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">（点击下方按键输入密码）</span><button class="btn-xs" onclick="kbBack()">退格</button></div>
   <div id="kbRows" style="display:flex;flex-direction:column;gap:3px;flex:1"></div>
 </div>
 
 <div id="toast"></div>
 
 <script>
-const STATE_ZH={EMPTY:'无人',STILL:'静置',ACTIVE:'活动',ASLEEP:'睡眠中',AWAKE:'清醒',UNCERTAIN:'待确认',NO_PERSON:'不在床',UNKNOWN:'未知'};
-const KIND_ZH={feed_bottle:'瓶喂',feed_breast:'亲喂',feed:'喂奶',diaper_wet:'尿湿',diaper_dirty:'大便',diaper_both:'尿+便',private:'私密时段',happy_moment:'开心瞬间',note:'备注'};
+const SVG_PATHS={
+  baby:'<circle cx="12" cy="12" r="9"/><path d="M9 12h.01M15 12h.01M9.5 16a3.5 3.5 0 0 0 5 0M12 3c-1 2 0 3 1 3"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>',
+  cry:'<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 16c1-1.3 5-1.3 6 0M8 13v2M16 13v2"/>',
+  crib:'<path d="M3 7v11M21 7v11M3 14h18M3 10h18M8 10v4M12 10v4M16 10v4"/>',
+  bottle:'<path d="M10 2h4v3l2 2v13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V7l2-2V2zM8 11h8M10 15h3"/>',
+  heart:'<path d="M12 20s-7-4.5-9-8.5A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9 5.5c-2 4-9 8.5-9 8.5z"/>',
+  drop:'<path d="M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z"/>',
+  diaper:'<path d="M4 7h16v4a8 8 0 0 1-8 8 8 8 0 0 1-8-8V7zM4 11h4M16 11h4"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>',
+  wifi:'<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/>',
+  wifiOff:'<path d="M2 2l20 20M8.5 16a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 5.2-2.6M12 19.5h.01"/>',
+  hotspot:'<circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.5 18.5a9 9 0 0 1 0-13M18.5 5.5a9 9 0 0 1 0 13"/>',
+  shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>',
+  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 0 0 4 0"/>',
+  bellOff:'<path d="M2 2l20 20M18 8a6 6 0 0 0-9.3-5M6 8c0 7-3 8-3 8h11M10 20a2 2 0 0 0 4 0"/>',
+  check:'<path d="M5 13l4 4L19 7"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0 2 5.3M20 4v7h-7"/>',
+  thermo:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
+  cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  disk:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18M7 16h.01"/>',
+  pin:'<path d="M12 17v5M8 4h8l-1 5 3 3H6l3-3-1-5z"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  alert:'<path d="M12 3L2 20h20L12 3zM12 10v4M12 17h.01"/>',
+};
+function ic(name,sz=''){
+  const p=SVG_PATHS[name]||SVG_PATHS.sparkle;
+  return `<svg class="ic ${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+}
+function hydrateIcons(){
+  document.querySelectorAll('[data-ic]').forEach(el=>{
+    el.innerHTML=ic(el.dataset.ic,el.dataset.sz||'');
+  });
+  document.getElementById('kThemeBtn').innerHTML=ic('moon','sm');
+  document.getElementById('kNetIco').innerHTML=ic('wifi','sm');
+  document.getElementById('kHeroIco').innerHTML=ic('baby','md');
+  document.getElementById('kHeroCtaIco').innerHTML=ic('bottle','md');
+}
+
+const STATE_ZH={EMPTY:'暂不在床',STILL:'安静静置',ACTIVE:'活动',ASLEEP:'安睡中',AWAKE:'清醒中',UNCERTAIN:'观察中',NO_PERSON:'暂不在床',UNKNOWN:'监测中'};
+const KIND_ZH={feed_bottle:'瓶喂',feed_breast:'亲喂',feed:'喂奶',diaper_wet:'尿湿',diaper_dirty:'大便',diaper_both:'尿+便',private:'私密时段',happy_moment:'开心瞬间',note:'备注',holding_soothe:'抱哄',cry_soothe:'安抚'};
 const EV_COL={cry:'#fb7185',sleep:'#818cf8',care_log:'#38bdf8',caregiver:'#c084fc',sound:'#fbbf24',clip:'#2dd4bf'};
+
+let curTab='ov', logMode='ev', sysWarnOnly=false;
+let latestStatus=null, latestSummary=null, latestWifi=null, latestCands=[], pendingCnt=0, heroMode='quick';
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtT(ts){if(!ts)return '--:--';const d=new Date(ts*1000);return d.toLocaleTimeString('zh-CN',{hour12:false}).slice(0,5);}
-function fmtDur(s){if(s==null)return '';s=Math.round(s);if(s<60)return s+'秒';return Math.floor(s/60)+'分'+(s%60?s%60+'秒':'');}
+function fmtDur(s){
+  if(s==null||!isFinite(s))return '';
+  s=Math.max(0,Math.round(s));
+  if(s<60)return s+'秒';
+  const m=Math.floor(s/60);
+  if(m<60)return m+'分'+(s%60&&m<5?(s%60)+'秒':'');
+  const h=Math.floor(m/60), rm=m%60;
+  return h+'小时'+(rm?rm+'分':'');
+}
+function fmtAgo(ts, nowSec){
+  if(!ts)return null;
+  const diff=Math.max(0,(nowSec||Date.now()/1000)-Number(ts));
+  if(diff<60)return '刚刚';
+  const m=Math.floor(diff/60);
+  if(m<60)return m+'分钟';
+  const h=Math.floor(m/60), rm=m%60;
+  return rm?`${h}小时${rm}分`:`${h}小时`;
+}
 function toast(msg,undoId=null){
   const t=document.getElementById('toast');
   t.innerHTML=`<span>${esc(msg)}</span>`+(undoId?`<button onclick="undoLog(${undoId})">撤销</button>`:'');
-  t.style.display='flex';clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.display='none',undoId?4800:2600);
+  t.style.display='flex';clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.display='none',undoId?5200:2600);
 }
 
-let curTab='ov', logMode='ev', sysWarnOnly=false;
 function go(id,btn){
   curTab=id;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));
   document.getElementById('pg-'+id).classList.add('on');
-  btn.classList.add('on');
+  if(btn)btn.classList.add('on');
   if(id==='logs')reloadLogs();
   if(id==='cfg')loadSystem();
 }
-function jumpToLogs(){go('logs',document.getElementById('nav-logs'));}
+function openLogsTab(mode){
+  go('logs',document.getElementById('nav-logs'));
+  setLogMode(mode);
+}
+function openLinkCard(){
+  if(latestWifi && (!latestWifi.online || latestWifi.ap_active)) openWifiModal();
+  else go('cfg',document.getElementById('nav-cfg'));
+}
+function heroAction(){
+  if(heroMode==='ack') ackAll();
+  else if(heroMode==='cand') openLogsTab('cand');
+  else go('quick',document.getElementById('nav-quick'));
+}
 function toggleTheme(){
   const cur=document.documentElement.getAttribute('data-theme');
-  document.documentElement.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  const nxt=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',nxt);
+  document.getElementById('kThemeBtn').innerHTML=ic(nxt==='dark'?'moon':'sun','sm');
 }
 function tickClock(){
   const d=new Date();
@@ -384,27 +561,120 @@ async function kLog(kind,ml,note='',priv=false){
   const r=await fetch('/api/care_log',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({kind,amount_ml:ml,note,is_private:priv,reviewer:'触控屏'})});
   const j=await r.json();
-  if(j.ok){toast('已记录'+(ml?` ${ml}ml`:''),j.log_id);loadSummary();loadEvents();}
-  else toast(j.message||j.error||'记录失败');
+  if(j.ok){
+    toast('已记录 '+(KIND_ZH[kind]||kind)+(ml?` ${ml}ml`:''),j.log_id);
+    loadStatus();loadSummary();loadEvents();
+  }else toast(j.message||j.error||'记录失败');
 }
 async function undoLog(id){
   await fetch('/api/care_log/'+id,{method:'DELETE'});
-  toast('已撤销');loadSummary();loadEvents();
+  toast('已撤销刚才记录');loadStatus();loadSummary();loadEvents();
+}
+async function confirmCand(cid,act,ml,startTs,clipFile){
+  try{
+    const r=await fetch('/api/action_candidates/confirm',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({cand_id:cid,verified_action:act,amount_ml:ml,start_ts:startTs,clip_file:clipFile||'',reviewer:'触控屏'}),
+    });
+    const j=await r.json();
+    if(j.ok){
+      toast(act==='ignored'?'已忽略该候选':`已确认：${j.label||KIND_ZH[act]||act}`);
+      loadStatus();loadSummary();loadEvents();
+    }else toast('操作失败：'+(j.error||''));
+  }catch(e){toast('确认请求失败');}
 }
 async function lockHome(){
   const r=await fetch('/api/camera/lock_home',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-  const j=await r.json();toast(j.ok?'✅ 婴儿床机位已锁定':'锁定失败');
+  const j=await r.json();toast(j.ok?'婴儿床机位已锁定':'锁定失败');
 }
 async function gotoHome(){
   const r=await fetch('/api/camera/goto_home',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-  const j=await r.json();toast(j.ok?'🎯 已发送云台归位':'归位失败');
+  const j=await r.json();toast(j.ok?'已发送云台归位':'归位失败');
 }
-async function mute15(){await fetch('/api/alerts/mute',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({minutes:15})});toast('🔕 已静音 15 分钟');}
-async function ackAll(){await fetch('/api/alerts/ack',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});toast('✓ 全部告警已消警');loadStatus();}
+async function mute15(){await fetch('/api/alerts/mute',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({minutes:15})});toast('已静音 15 分钟');}
+async function ackAll(){await fetch('/api/alerts/ack',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});toast('全部告警已消警');loadStatus();}
 async function runAudit(){
   const r=await (await fetch('/api/soak_audit?hours=24')).json();
   const okCnt=(r.checks||[]).filter(c=>c.pass).length;
-  toast(r.passed?`✅ 7项自检全绿 (${okCnt}/${r.checks.length})`:`⚠️ 自检 ${okCnt}/${r.checks.length} 通过`);
+  toast(r.passed?`7项自检全绿 (${okCnt}/${r.checks.length})`:`自检 ${okCnt}/${r.checks.length} 通过`);
+}
+
+function renderCareRhythm(){
+  const nowSec=(latestStatus&&latestStatus.ts)||Date.now()/1000;
+  const lc=(latestStatus&&latestStatus.last_care)||{};
+  const care=(latestSummary&&latestSummary.care)||{};
+
+  let fTs=lc.feed_ts, fKind=lc.feed_kind, fMl=lc.feed_ml;
+  if(!fTs && Array.isArray(care.logs)){
+    const fl=care.logs.filter(x=>x.kind==='feed_bottle'||x.kind==='feed_breast'||x.kind==='feed').sort((a,b)=>b.ts-a.ts)[0];
+    if(fl){fTs=fl.ts;fKind=fl.kind;fMl=fl.amount_ml;}
+  }
+  const fCard=document.getElementById('kFeedCard');
+  const fEl=document.getElementById('kFeedElapsed');
+  const fSub=document.getElementById('kFeedSub');
+  const fBdg=document.getElementById('kFeedBadge');
+  fCard.classList.remove('due','overdue');
+  const mlTot=Math.round(Number(care.feed_ml_total||0));
+  const fCnt=Number(care.feed_count||0);
+  if(fTs){
+    const hrs=(nowSec-fTs)/3600;
+    fEl.textContent=fmtAgo(fTs,nowSec);
+    const kindTxt=KIND_ZH[fKind]||'喂奶';
+    const mlTxt=fMl?` ${Math.round(fMl)}ml`:'';
+    fSub.textContent=`上次 ${fmtT(fTs)} · ${kindTxt}${mlTxt}`+(fCnt?` · 今日${fCnt}次`:'');
+    if(hrs>=3.5){fCard.classList.add('overdue');fBdg.textContent='超3.5h 留意饿了';}
+    else if(hrs>=2.5){fCard.classList.add('due');fBdg.textContent='快到喂奶点';}
+    else{fBdg.textContent=mlTot?`今日 ${mlTot}ml`:`今日 ${fCnt}次`;}
+  }else{
+    fEl.textContent='暂无记录';
+    fSub.textContent='点此 3 秒记一次喂奶 →';
+    fBdg.textContent=mlTot?`今日 ${mlTot}ml`:'今日 0次';
+  }
+
+  let dTs=lc.diaper_ts, dKind=lc.diaper_kind;
+  if(!dTs && Array.isArray(care.logs)){
+    const dl=care.logs.filter(x=>x.kind==='diaper_wet'||x.kind==='diaper_dirty'||x.kind==='diaper_both').sort((a,b)=>b.ts-a.ts)[0];
+    if(dl){dTs=dl.ts;dKind=dl.kind;}
+  }
+  const dCard=document.getElementById('kDiaperCard');
+  const dEl=document.getElementById('kDiaperElapsed');
+  const dSub=document.getElementById('kDiaperSub');
+  const dBdg=document.getElementById('kDiaperBadge');
+  dCard.classList.remove('due','overdue');
+  dBdg.textContent=`尿${care.diaper_wet_count||0} · 便${care.diaper_dirty_count||0}`;
+  if(dTs){
+    const hrs=(nowSec-dTs)/3600;
+    dEl.textContent=fmtAgo(dTs,nowSec);
+    dSub.textContent=`上次 ${fmtT(dTs)} · ${KIND_ZH[dKind]||'换片'}`;
+    if(hrs>=3.0){dCard.classList.add('due');dSub.textContent=`上次 ${fmtT(dTs)} · 建议摸摸尿布`;}
+  }else{
+    dEl.textContent='暂无记录';
+    dSub.textContent='点此 3 秒记一次换片 →';
+  }
+}
+
+function updateHeroCta(){
+  const btn=document.getElementById('kHeroCta');
+  const ico=document.getElementById('kHeroCtaIco');
+  const txt=document.getElementById('kHeroCtaTxt');
+  const openAlerts=Number((latestStatus&&latestStatus.open_alerts)||0);
+  const crying=Boolean(latestStatus&&latestStatus.cry&&latestStatus.cry.open);
+  btn.classList.remove('warn','err');
+  if(crying || openAlerts>0){
+    heroMode='ack';
+    btn.classList.add('err');
+    ico.innerHTML=ic('check','md');
+    txt.textContent=openAlerts>0?`消警(${openAlerts})`:'消警';
+  }else if(pendingCnt>0){
+    heroMode='cand';
+    btn.classList.add('warn');
+    ico.innerHTML=ic('sparkle','md');
+    txt.textContent=`确认(${pendingCnt})`;
+  }else{
+    heroMode='quick';
+    ico.innerHTML=ic('bottle','md');
+    txt.textContent='记一笔';
+  }
 }
 
 async function loadStatus(){
@@ -413,60 +683,84 @@ async function loadStatus(){
       fetch('/api/status').then(r=>r.json()),
       fetch('/api/overlay').then(r=>r.json()).catch(()=>({})),
     ]);
-    const ok=st.health&&st.health.audio_online&&st.health.gate_online;
-    document.getElementById('kDot').className='dot '+(ok?'':'err');
-    const ss=(st.sleep&&st.sleep.state)||st.gate_state||'UNKNOWN';
-    const gs=ov.gate_state||st.gate_state||'UNKNOWN';
-    const sb=document.getElementById('kState');
-    if(st.cry&&st.cry.open){sb.textContent='😭 哭闹中';sb.className='badge err';}
-    else{sb.textContent=STATE_ZH[ss]||ss;sb.className='badge '+(ss==='ASLEEP'?'ok':ss==='AWAKE'?'warn':'ok');}
+    latestStatus=st;
+    const ok=Boolean(st.health&&st.health.audio_online&&st.health.gate_online);
+    document.getElementById('kDot').className='sdot '+(ok?'':'err');
 
-    const coast=Array.isArray(ov.tracks)&&ov.tracks.some(t=>t.coasting);
-    document.getElementById('kGatePill').textContent=(STATE_ZH[gs]||gs)+(coast?' · 追踪保持':'');
-    document.getElementById('kVisMain').textContent=`人数 ${ov.persons??0} · 睡眠 ${STATE_ZH[ss]||ss} · 动作 ${(ov.motion||0).toFixed(2)}`;
-    if(st.faceid){
-      document.getElementById('kFace').textContent=st.faceid.last_person
-        ?`👤 最近入画：${st.faceid.last_person} (${fmtT(st.faceid.last_seen_ts)})`
-        :(st.faceid.enabled?'👤 四级人脸识别守护中':'👤 人脸识别未启用');
+    const ss=(st.sleep&&st.sleep.state)||st.gate_state||'UNKNOWN';
+    const cryOpen=Boolean(st.cry&&st.cry.open);
+    const hero=document.getElementById('kHero');
+    hero.classList.remove('sleep','awake','cry','away');
+
+    let hIcon='baby', hTitle='守护监测中', hDur='--';
+    if(cryOpen){
+      hero.classList.add('cry');
+      hIcon='cry'; hTitle='宝宝哭闹中';
+      const cd=st.cry.open_since?Math.max(0,st.ts-st.cry.open_since):0;
+      hDur=cd>=5?fmtDur(cd):'刚触发';
+    }else if(ss==='ASLEEP'){
+      hero.classList.add('sleep');
+      hIcon='moon'; hTitle='安睡中';
+      hDur=fmtDur(st.sleep&&st.sleep.duration_s)||'刚入睡';
+    }else if(ss==='AWAKE'){
+      hero.classList.add('awake');
+      hIcon='eye'; hTitle='清醒活动中';
+      hDur=fmtDur(st.sleep&&st.sleep.duration_s)||'刚醒';
+    }else if(ss==='NO_PERSON'||st.gate_state==='EMPTY'){
+      hero.classList.add('away');
+      hIcon='crib'; hTitle='暂不在床';
+      const gd=st.gate_since?Math.max(0,st.ts-st.gate_since):null;
+      hDur=gd!=null?fmtDur(gd):'--';
+    }else{
+      hIcon='baby'; hTitle=STATE_ZH[ss]||ss;
+      hDur=fmtDur(st.sleep&&st.sleep.duration_s)||'--';
+    }
+    document.getElementById('kHeroIco').innerHTML=ic(hIcon,'md');
+    document.getElementById('kHeroTitle').textContent=hTitle;
+    document.getElementById('kHeroDur').textContent=hDur;
+
+    const parts=[];
+    if(Number(st.open_alerts||0)>0) parts.push(`[告警] ${st.open_alerts}条未消警`);
+    else if(!ok) parts.push('[断流] 音视频待恢复');
+    if(st.private_mode_active) parts.push('[私密] 跳过云复核');
+    if(st.faceid&&st.faceid.last_person){
+      parts.push(`${st.faceid.last_person} ${fmtT(st.faceid.last_seen_ts)}陪护`);
+    }else if(ov&&ov.persons>0){
+      parts.push(`画面 ${ov.persons} 人`);
     }
     if(st.cry){
       const top=(st.cry.top_labels&&st.cry.top_labels[0])?st.cry.top_labels[0]:null;
-      const topTxt=top&&top.score>=0.08?`${top.zh} ${Math.round(top.score*100)}%`:'环境安静';
-      document.getElementById('kAudMain').textContent=`${st.cry.open?'😭 持续哭闹中':topTxt} · ${st.cry.noise_floor_db??'--'} dB`;
-      document.getElementById('kNoise').textContent=`底噪 ${st.cry.noise_floor_db??'--'} dB`;
+      const snd=cryOpen?'持续哭声':(top&&top.score>=0.12&&top.label!=='Silence'?`声音：${top.zh}`:'房间安静');
+      parts.push(snd);
     }
-    const openAlerts=Number(st.open_alerts||0);
-    const alEl=document.getElementById('kAlertMini');
-    if(openAlerts>0){alEl.textContent=`⚠️ ${openAlerts}条未消警`;alEl.style.color='var(--rose)';}
-    else if(!ok){alEl.textContent='🔴 检测到断流';alEl.style.color='var(--rose)';}
-    else{alEl.textContent='🟢 守护正常';alEl.style.color='var(--sage)';}
+    document.getElementById('kHeroSub').textContent=parts.join(' · ')||'全天候静默守护中';
+
+    renderCareRhythm();
+    updateHeroCta();
   }catch(e){}
 }
 
 async function loadSummary(){
   try{
     const s=await (await fetch('/api/summary')).json();
-    document.getElementById('kSleep').textContent=(s.sleep.total_sleep_s/3600).toFixed(1)+'h';
-    document.getElementById('kSleepS').textContent=`${s.sleep.sleep_count}次 · 夜醒${s.sleep.night_wake_count}`;
-    document.getElementById('kMilk').textContent=Math.round(s.care.feed_ml_total)+' ml';
-    document.getElementById('kMilkS').textContent=`喂奶 ${s.care.feed_count} 次`;
-    document.getElementById('kDiaper').textContent=`${s.care.diaper_wet_count} / ${s.care.diaper_dirty_count}`;
-    document.getElementById('kCry').textContent=`${s.cry.cry_count} / ${s.away.away_count}`;
+    latestSummary=s;
+    const h=(Number(s.sleep.total_sleep_s||0)/3600).toFixed(1);
+    document.getElementById('kGlanceSleep').textContent=`${h}h · 夜醒 ${s.sleep.night_wake_count||0}`;
+    document.getElementById('kGlanceCry').textContent=`${s.cry.cry_count||0}次 / ${s.away.away_count||0}次`;
+    renderCareRhythm();
   }catch(e){}
 }
 
 async function loadSystem(){
+  let tempTxt='--', svcOk=true;
   try{
     const s=await (await fetch('/api/system')).json();
     const ip=s.lan_ip||'127.0.0.1';
-    document.getElementById('kIp').textContent=ip+':8088';
-    document.getElementById('kPhoneUrl').textContent=`http://${ip}:8088`;
     const th=s.thermal||{}, cpu=s.cpu||{}, bpu=s.bpu||{}, mem=s.memory||{}, net=s.network||{}, dd=s.disks&&s.disks.data, bk=s.disks&&s.disks.breakdown;
     const svcs=s.services||[];
     const actCnt=svcs.filter(x=>x.active).length;
-    const bpuStr=bpu.available?`${bpu.pct??0}%`:'-';
-    document.getElementById('kHwLeft').textContent=`🌡️ ${th.cpu_c??'--'}°C · 🤖 ${bpuStr} · ⚡ ${cpu.pct??'--'}% · 🧠 ${mem.used_pct??'--'}%`;
-    document.getElementById('kHwRight').textContent=`💾 余${dd?dd.free_gib:'-'}G · 🟢 ${actCnt}/${svcs.length}`;
+    svcOk=(actCnt===svcs.length && svcs.length>0);
+    tempTxt=`${th.cpu_c??'--'}°C`;
     document.getElementById('cTemp').textContent=`${th.cpu_c??'--'}°C`;
     document.getElementById('cTempS').textContent=`BPU ${th.bpu_c??'--'}°C · DDR ${th.ddr_c??'--'}°C`;
     document.getElementById('cBpu').textContent=bpu.available?`${bpu.pct??0}%`:'N/A';
@@ -476,60 +770,111 @@ async function loadSystem(){
     document.getElementById('cMem').textContent=`${mem.used_pct??'--'}%`;
     document.getElementById('cMemS').textContent=mem.used_mib?`${(mem.used_mib/1024).toFixed(1)}/${(mem.total_mib/1024).toFixed(1)}G`:'-';
     document.getElementById('cNet').textContent=net.rx_mbps!=null?`↓${net.rx_mbps}M`:'-';
-    document.getElementById('cWifi').textContent=net.wifi?`Wi-Fi ${net.wifi.rssi_dbm}dBm`:'-';
+    document.getElementById('cWifi').textContent=net.wifi?`Wi-Fi ${net.wifi.rssi_dbm}dBm`:ip;
     document.getElementById('cDisk').textContent=bk?bk.data_human:'-';
     document.getElementById('cDiskS').textContent=bk?`录像${bk.clips_count}·抓拍${bk.snapshots_count}·余${dd?dd.free_gib:'-'}G`:'-';
-    document.getElementById('cSvc').textContent=`🟢 ${actCnt}/${svcs.length} 服务在线 · 运行 ${s.uptime_human||'-'} · http://${ip}:8088`;
+    document.getElementById('cSvc').textContent=`服务 ${actCnt}/${svcs.length} 在线 · 运行 ${s.uptime_human||'-'} · 手机 http://${ip}:8088`;
   }catch(e){}
   try{
     const w=await (await fetch('/api/wifi/status')).json();
+    latestWifi=w;
+    const np=document.getElementById('kNetPill');
+    const ni=document.getElementById('kNetIco');
+    const nt=document.getElementById('kNetTxt');
+    const gh=document.getElementById('kGlanceHealth');
+    np.classList.remove('ok','warn','err');
     const b=document.getElementById('apBanner');
     if(w.ap_active){
+      np.classList.add('warn');
+      ni.innerHTML=ic('hotspot','sm');
+      nt.textContent=`热点 ${w.ap_ssid||'配网'}`;
       b.style.display='block';
-      b.textContent=`📡 离线热点已开：${w.ap_ssid} · 密码 ${w.ap_password} · ${w.ap_ip}:8088/wifi（点此配网）`;
+      b.textContent=`离线热点已开：${w.ap_ssid} · 密码 ${w.ap_password} · ${w.ap_ip}:8088/wifi（点此配网）`;
+      gh.innerHTML=`<span class="sdot warn"></span>热点 · ${esc(tempTxt)}`;
     }else if(!w.online){
+      np.classList.add('err');
+      ni.innerHTML=ic('wifiOff','sm');
+      nt.textContent='离线(点此配网)';
       b.style.display='block';
-      b.textContent=`⚠️ 未联网（90秒自动开热点 ${w.ap_ssid} · 密码 ${w.ap_password}）点此配网`;
+      b.textContent=`未联网（90秒自动开热点 ${w.ap_ssid} · 密码 ${w.ap_password}）点此配网`;
+      gh.innerHTML=`<span class="sdot err"></span>未联网 · ${esc(tempTxt)}`;
     }else{
+      np.classList.add('ok');
+      ni.innerHTML=ic('wifi','sm');
+      const sig=w.rssi_dbm!=null?` ${w.rssi_dbm}dBm`:'';
+      nt.textContent=`${w.ssid||'已联网'}${sig}`;
       b.style.display='none';
+      const stOk=!(latestStatus&&latestStatus.health&&(!latestStatus.health.audio_online||!latestStatus.health.gate_online));
+      gh.innerHTML=(svcOk&&stOk)
+        ? `<span class="sdot"></span>正常 · ${esc(tempTxt)}`
+        : `<span class="sdot err"></span>异常 · ${esc(tempTxt)}`;
     }
   }catch(e){}
 }
 
+function stripEmoji(s){
+  return String(s||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,'').replace(/\s+/g,' ').trim();
+}
 function describeEvent(it){
-  if(it.type==='cry')return `😭 哭声波次 ${fmtDur(it.duration_s)} (置信 ${it.score??'-'})`;
-  if(it.type==='sleep')return `💤 睡眠 → ${STATE_ZH[it.state]||it.state} ${fmtDur(it.duration_s)}`;
-  if(it.type==='care_log')return `🍼 ${KIND_ZH[it.kind]||it.kind}${it.amount_ml?' '+it.amount_ml+'ml':''} ${it.note||''}`.trim();
-  if(it.type==='caregiver')return `👤 ${it.person_name||'家人'} ${it.kind==='cry_response'?'响应安抚':'床边陪护'} ${fmtDur(it.duration_s)}`;
-  if(it.type==='sound')return `${it.icon||'🎙️'} ${it.zh||it.scene} · ${it.top_zh||it.top_label||''}`;
-  if(it.type==='clip')return `🎬 事件录像 ${fmtDur(it.duration_s)} ${it.pinned?'📌':''}`.trim();
+  if(it.type==='cry')return `哭声 ${fmtDur(it.duration_s)}`;
+  if(it.type==='sleep')return `睡眠 → ${STATE_ZH[it.state]||it.state} ${fmtDur(it.duration_s)}`;
+  if(it.type==='care_log')return `${KIND_ZH[it.kind]||it.kind}${it.amount_ml?' '+it.amount_ml+'ml':''} ${stripEmoji(it.note)}`.trim();
+  if(it.type==='caregiver')return `${it.person_name||'家人'} ${it.kind==='cry_response'?'响应安抚':'床边陪护'} ${fmtDur(it.duration_s)}`;
+  if(it.type==='sound')return `${stripEmoji(it.zh||it.scene)} · ${stripEmoji(it.top_zh||it.top_label)}`;
+  if(it.type==='clip')return `事件录像 ${fmtDur(it.duration_s)}${it.pinned?' [已收藏]':''}`.trim();
   return `${it.type}`;
+}
+
+function renderCandidates(){
+  const el=document.getElementById('kCandList');
+  const pend=latestCands.filter(c=>!c.verified_action);
+  if(!pend.length){
+    el.innerHTML='<div class="ev-row"><span class="ev-txt" style="color:var(--muted)">当日照护候选已全部核验完毕，暂无待确认项。</span></div>';
+    return;
+  }
+  el.innerHTML=pend.slice(0,8).map(c=>{
+    const ev=stripEmoji(c.dosod_evidence||((c.hints||[]).join(' · '))||'');
+    const sug=c.suggested_action||'feed_bottle';
+    const cid=esc(c.cand_id), cf=esc(c.clip_file||'');
+    return `<div class="cand-card">
+      <div class="cand-hdr"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(stripEmoji(c.title))}</span><span class="ev-time">${fmtT(c.start_ts)}</span></div>
+      ${ev?`<div class="cand-ev">${esc(ev)}</div>`:''}
+      <div class="cand-acts">
+        <button class="cact ${sug==='feed_bottle'?'pri':''}" onclick="confirmCand('${cid}','feed_bottle',90,${c.start_ts},'${cf}')">瓶喂90</button>
+        <button class="cact ${sug==='feed_breast'?'pri':''}" onclick="confirmCand('${cid}','feed_breast',null,${c.start_ts},'${cf}')">亲喂</button>
+        <button class="cact ${sug==='diaper_wet'?'pri':''}" onclick="confirmCand('${cid}','diaper_wet',null,${c.start_ts},'${cf}')">尿湿</button>
+        <button class="cact ${sug==='diaper_dirty'?'pri':''}" onclick="confirmCand('${cid}','diaper_dirty',null,${c.start_ts},'${cf}')">大便</button>
+        <button class="cact ${sug==='holding_soothe'||sug==='cry_soothe'?'pri':''}" onclick="confirmCand('${cid}','holding_soothe',null,${c.start_ts},'${cf}')">抱哄</button>
+        <button class="cact no" onclick="confirmCand('${cid}','ignored',null,${c.start_ts},'')">忽略</button>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 async function loadEvents(){
   try{
     const [tl, cand]=await Promise.all([
       fetch('/api/timeline').then(r=>r.json()),
-      fetch('/api/action_candidates').then(r=>r.json()).catch(()=>({pending_count:0})),
+      fetch('/api/action_candidates').then(r=>r.json()).catch(()=>({pending_count:0,candidates:[]})),
     ]);
-    const pend=Number(cand.pending_count||0);
+    latestCands=cand.candidates||[];
+    pendingCnt=Number(cand.pending_count||0);
+
     const badge=document.getElementById('kLogCnt');
-    if(pend>0){badge.style.display='inline';badge.textContent=pend;}
+    if(pendingCnt>0){badge.style.display='inline';badge.textContent=pendingCnt;}
     else badge.style.display='none';
 
-    const pb=document.getElementById('kPendBanner');
-    if(pend>0){
-      pb.style.display='block';
-      pb.textContent=`⏳ 有 ${pend} 条照护候选（喂奶/换片/抱哄）待核验，请在手机 :8088 确认`;
-    }else{
-      pb.style.display='none';
-    }
+    const sc=document.getElementById('segCand');
+    document.getElementById('segCandTxt').textContent=pendingCnt>0?`待确认(${pendingCnt})`:'待确认';
+    sc.classList.toggle('alert',pendingCnt>0);
+    renderCandidates();
+    updateHeroCta();
 
-    const items=(tl.items||[]).slice(0,18);
+    const items=(tl.items||[]).slice(0,20);
     if(items.length){
-      document.getElementById('kLastEv').textContent=`最新 ${fmtT(items[0].ts)} · ${describeEvent(items[0])}`;
+      document.getElementById('kHeroMeta').textContent=`最新 ${fmtT(items[0].ts)} · ${describeEvent(items[0])}`;
     }else{
-      document.getElementById('kLastEv').textContent='今日暂无事件动态 · 点击查系统日志';
+      document.getElementById('kHeroMeta').textContent='今日暂无事件动态 · 宝宝安稳守护中';
     }
     const el=document.getElementById('kEvList');
     el.innerHTML=items.length
@@ -554,9 +899,11 @@ async function loadSysLogs(){
 
 function setLogMode(m){
   logMode=m;
+  document.getElementById('segCand').classList.toggle('on',m==='cand');
   document.getElementById('segEv').classList.toggle('on',m==='ev');
   document.getElementById('segSys').classList.toggle('on',m==='sys');
   document.getElementById('sysWarnBtn').style.display=m==='sys'?'inline-block':'none';
+  document.getElementById('kCandList').style.display=m==='cand'?'flex':'none';
   document.getElementById('kEvList').style.display=m==='ev'?'flex':'none';
   document.getElementById('kSysTerm').style.display=m==='sys'?'block':'none';
   reloadLogs();
@@ -566,7 +913,7 @@ function toggleSysWarn(){
   document.getElementById('sysWarnBtn').classList.toggle('on',sysWarnOnly);
   loadSysLogs();
 }
-function reloadLogs(){if(logMode==='ev')loadEvents();else loadSysLogs();}
+function reloadLogs(){if(logMode==='sys')loadSysLogs();else loadEvents();}
 function refreshAll(){loadStatus();loadSummary();loadSystem();loadEvents();if(logMode==='sys')loadSysLogs();toast('已刷新全部状态与日志');}
 
 /* Touch Wi-Fi Provisioning & Compact On-Screen Keyboard */
@@ -581,26 +928,26 @@ async function loadWifiStatus(){
   try{
     const s=await (await fetch('/api/wifi/status')).json();
     document.getElementById('wCurInfo').innerHTML=s.ap_active
-      ? `<b>📡 热点模式</b><br>IP: <code>${esc(s.ip||s.ap_ip)}</code>`
-      : `<b>${s.online?'🟢 已联网':'🔴 离线'}</b> ${esc(s.ssid||'-')}<br>IP: <code>${esc(s.ip||'-')}</code> ${s.rssi_dbm!=null?s.rssi_dbm+'dBm':''}`;
+      ? `<b>[热点模式]</b><br>IP: <code>${esc(s.ip||s.ap_ip)}</code>`
+      : `<b>${s.online?'[已联网]':'[离线]'}</b> ${esc(s.ssid||'-')}<br>IP: <code>${esc(s.ip||'-')}</code> ${s.rssi_dbm!=null?s.rssi_dbm+'dBm':''}`;
     document.getElementById('wApInfo').innerHTML=`<b>手机连热点配网</b><br>${esc(s.ap_ssid)} · 密码 <b>${esc(s.ap_password)}</b>`;
   }catch(e){}
 }
 async function kScanWifi(){
-  document.getElementById('wNetList').innerHTML='<div class="w-card">🔍 正在扫描周边 Wi-Fi…</div>';
+  document.getElementById('wNetList').innerHTML='<div class="w-card">正在扫描周边 Wi-Fi…</div>';
   try{
     const r=await (await fetch('/api/wifi/scan')).json();
     const nets=r.networks||[];
     document.getElementById('wNetList').innerHTML=nets.length
       ? nets.slice(0,12).map(n=>{
           const secLbl=n.wpa3_only?'纯WPA3':(n.security&&n.security!=='OPEN'?n.security:'开放');
-          return `<div class="w-row" onclick="openKb('${esc(n.ssid)}')"><span>${n.in_use?'🟢 ':''}${esc(n.ssid)}</span><span style="color:var(--muted);font-size:10.5px">${esc(secLbl)} ${n.signal}%</span></div>`;
+          return `<div class="w-row" data-tap onclick="openKb('${esc(n.ssid)}')"><span>${n.in_use?'[当前] ':''}${esc(n.ssid)}</span><span style="color:var(--muted);font-size:11px">${esc(secLbl)} ${n.signal}%</span></div>`;
         }).join('')
-      : '<div class="w-card">未发现可用 Wi-Fi（可点「📡 开热点」用手机连接 10.42.0.1:8088/wifi 配置）</div>';
+      : '<div class="w-card">未发现可用 Wi-Fi（可点「开热点」用手机连接 10.42.0.1:8088/wifi 配置）</div>';
   }catch(e){document.getElementById('wNetList').innerHTML='<div class="w-card">扫描失败</div>';}
 }
 async function kToggleAp(on){
-  toast(on?'📡 正在开启离线配网热点…':'🔄 正在切回已保存 Wi-Fi…');
+  toast(on?'正在开启离线配网热点…':'正在切回已保存 Wi-Fi…');
   try{
     const r=await fetch(on?'/api/wifi/ap/start':'/api/wifi/ap/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
     const j=await r.json();
@@ -636,8 +983,8 @@ async function kbSubmit(){
   closeKb();
   const listEl=document.getElementById('wNetList');
   let sec=0;
-  listEl.innerHTML=`<div class="w-card" style="border-color:var(--teal)"><b>🔗 正在切换 Wi-Fi「${esc(ssid)}」…</b><br><span id="wProg">等待关联与 DHCP 分配 IPv4（约 5–20 秒）…</span></div>`;
-  toast('🔗 正在连接 '+ssid+'…');
+  listEl.innerHTML=`<div class="w-card" style="border-color:var(--teal)"><b>正在切换 Wi-Fi「${esc(ssid)}」…</b><br><span id="wProg">等待关联与 DHCP 分配 IPv4（约 5–20 秒）…</span></div>`;
+  toast('正在连接 '+ssid+'…');
   const tm=setInterval(()=>{
     sec++;
     const p=document.getElementById('wProg');
@@ -655,12 +1002,12 @@ async function kbSubmit(){
     const j=await r.json();
     if(j.ok){
       const ip=(j.status&&j.status.ip)||'';
-      toast(`✅ 已连上 ${ssid}${ip?' ('+ip+')':''}`);
-      listEl.innerHTML=`<div class="w-card" style="border-color:var(--sage)"><b>✅ 已成功连接「${esc(ssid)}」</b><br>新 IP：<code>${esc(ip||'-')}</code> · 手机访问 <code>http://${esc(ip||'-')}:8088</code></div>`;
+      toast(`已连上 ${ssid}${ip?' ('+ip+')':''}`);
+      listEl.innerHTML=`<div class="w-card" style="border-color:var(--sage)"><b>已成功连接「${esc(ssid)}」</b><br>新 IP：<code>${esc(ip||'-')}</code> · 手机访问 <code>http://${esc(ip||'-')}:8088</code></div>`;
     }else{
       const err=j.error||'连接失败，请核对密码';
       toast('失败：'+err.slice(0,26));
-      listEl.innerHTML=`<div class="w-card" style="border-color:var(--rose)"><b>❌ 连接失败</b><br>${esc(err)}${j.rolled_back_to_ap?'<br>已自动回退到配网热点，永不失联。':''}</div>`;
+      listEl.innerHTML=`<div class="w-card" style="border-color:var(--rose)"><b>连接失败</b><br>${esc(err)}${j.rolled_back_to_ap?'<br>已自动回退到配网热点，永不失联。':''}</div>`;
     }
     setTimeout(()=>{loadWifiStatus();loadSystem();},1200);
   }catch(e){
@@ -672,6 +1019,7 @@ async function kbSubmit(){
   }
 }
 
+hydrateIcons();
 tickClock();setInterval(tickClock,15000);
 loadStatus();loadSummary();loadSystem();loadEvents();
 setInterval(()=>{loadStatus();loadSystem();},8000);
